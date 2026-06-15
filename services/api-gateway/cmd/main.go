@@ -1,9 +1,16 @@
 package main
 
 import (
-	"fmt"
+	"log"
+	"net/http"
 )
 
+const port = ":8080"
+
 func main() {
-	fmt.Println("Hello World!")
+	log.Println("starting API Gateway...")
+
+	http.HandleFunc("POST /rooms", handleCreateRoom)
+	log.Printf("API Gateway listening on %s", port)
+	log.Fatal(http.ListenAndServe(port, nil))
 }
