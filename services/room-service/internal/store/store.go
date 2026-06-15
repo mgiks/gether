@@ -4,6 +4,7 @@ import "context"
 
 type RoomRepository interface {
 	CreateRoom(context.Context, *Room) error
+	GetRoomByID(ctx context.Context, id uint64) (Room, error)
 }
 
 type Room struct {

@@ -7,7 +7,7 @@ import (
 )
 
 func handleCreateRoom(w http.ResponseWriter, r *http.Request) {
-	resp, err := http.Post("http://localhost:8081/room/create", "application/json", r.Body)
+	resp, err := http.Post("http://localhost:8081/rooms", "application/json", r.Body)
 	if err != nil {
 		log.Printf("handleCreateRoom: failed creating request: %s\n", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)

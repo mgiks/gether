@@ -17,7 +17,8 @@ func main() {
 
 	svc := service.NewService(storage)
 
-	http.HandleFunc("/room/create", newCreateRoomHandler(svc))
+	http.HandleFunc("POST /rooms", newCreateRoomHandler(svc))
+	http.HandleFunc("GET /rooms/{roomID}", newGetRoomHandler(svc))
 
 	log.Printf("Room service listening on %s\n", port)
 	log.Fatal(http.ListenAndServe(port, nil))
