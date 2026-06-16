@@ -4,33 +4,35 @@ import (
 	"context"
 	"fmt"
 	"sync"
+
+	"github.com/mgiks/gether/shared/models"
 )
 
 type InMemStore struct {
-	rooms      map[uint64]*Room
-	lastRoomId uint64
+	rooms      map[uint64]*models.Room
+	lastRoomID uint64
 	sync.Mutex
 }
 
-func (s *InMemStore) CreateRoom(ctx context.Context, room *Room) error {
+func (s *InMemStore) CreateRoom(ctx context.Context, room *models.Room) error {
 	s.Lock()
 	defer s.Unlock()
 
-	defer func() { s.lastRoomId++ }()
-	room.ID = s.lastRoomId
+	defer func() { s.lastRoomID++ }()
+	room.ID = s.lastRoomID
 
-	s.rooms[s.lastRoomId] = room
+	s.rooms[s.lastRoomID] = room
 
 	return nil
 }
 
-func (s *InMemStore) GetRoomByID(ctx context.Context, id uint64) (Room, error) {
+func (s *InMemStore) GetRoomByID(ctx context.Context, id uint64) (models.Room, error) {
 	s.Lock()
 	defer s.Unlock()
 
 	room, exists := s.rooms[id]
 	if !exists {
-		return Room{}, fmt.Errorf("no such room with id '%d'", id)
+		return models.Room{}, fmt.Errorf("no such room with id '%d'", id)
 	}
 
 	return *room, nil
@@ -38,7 +40,7 @@ func (s *InMemStore) GetRoomByID(ctx context.Context, id uint64) (Room, error) {
 
 func NewInMemStore() *InMemStore {
 	return &InMemStore{
-		rooms:      make(map[uint64]*Room),
-		lastRoomId: 0,
+		rooms:      make(map[uint64]*models.Room),
+		lastRoomID: 0,
 	}
 }

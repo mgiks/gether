@@ -7,8 +7,8 @@ import (
 	"strconv"
 
 	"github.com/mgiks/gether/services/room-service/internal/service"
-	"github.com/mgiks/gether/services/room-service/internal/store"
 	"github.com/mgiks/gether/shared"
+	"github.com/mgiks/gether/shared/models"
 )
 
 type createRoomPayload struct {
@@ -27,7 +27,7 @@ func newCreateRoomHandler(s service.Service) http.HandlerFunc {
 			return
 		}
 
-		room := &store.Room{
+		room := &models.Room{
 			OwnerID:    payload.OwnerID,
 			MaxViewers: payload.MaxViewers,
 		}

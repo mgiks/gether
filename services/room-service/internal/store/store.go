@@ -1,15 +1,12 @@
 package store
 
-import "context"
+import (
+	"context"
+
+	"github.com/mgiks/gether/shared/models"
+)
 
 type RoomRepository interface {
-	CreateRoom(context.Context, *Room) error
-	GetRoomByID(ctx context.Context, id uint64) (Room, error)
-}
-
-type Room struct {
-	ID         uint64 `json:"id"`
-	OwnerID    uint64 `json:"owner_id"`
-	MaxViewers uint64 `json:"max_viewers"`
-	RoomCode   string `json:"room_code"`
+	CreateRoom(context.Context, *models.Room) error
+	GetRoomByID(ctx context.Context, id uint64) (models.Room, error)
 }
