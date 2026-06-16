@@ -13,6 +13,21 @@ import (
 	"github.com/mgiks/gether/shared/models"
 )
 
+type wsMsg struct {
+	Type msgType         `json:"type"`
+	Data json.RawMessage `json:"data"`
+}
+
+type msgType string
+
+const (
+	setYTvideoEvent = "set_yt_video"
+)
+
+type setYTlinkEventData struct {
+	Link string `json:"link"`
+}
+
 func handleRoomWebsocket(arMngr *activeRoomManager, w http.ResponseWriter, r *http.Request) {
 	roomID := r.PathValue("roomID")
 	if roomID == "" {
@@ -87,6 +102,24 @@ func handleRoomWebsocket(arMngr *activeRoomManager, w http.ResponseWriter, r *ht
 		if err != nil {
 			fmt.Printf("handleRoomWebsocket: failed to read a message from ws connection: %v\n", err)
 			break
+		}
+
+		var payload wsMsg
+		if err := json.Unmarshal(msg, &payload); err != nil {
+			fmt.Printf("handleRoomWebsocket: failed to unmarshal payload: %v\n", err)
+			continue
+		}
+
+		switch payload.Type {
+		case setYTvideoEvent:
+			var data setYTlinkEventData
+
+			if err := json.Unmarshal(payload.Data, &data); err != nil {
+				fmt.Printf("handleRoomWebsocket: failed to payload data: %v\n", err)
+				continue
+			}
+
+			ar.setYTvideoLink(data.Link, msg)
 		}
 
 		fmt.Println(string(msg))

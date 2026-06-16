@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"sync"
 
@@ -8,9 +9,21 @@ import (
 )
 
 type activeRoom struct {
-	ownerConn *websocket.Conn
-	viewers   []*websocket.Conn
+	ownerConn   *websocket.Conn
+	viewers     []*websocket.Conn
+	ytVideoLink string
 	sync.Mutex
+}
+
+func (r *activeRoom) setYTvideoLink(link string, msg []byte) {
+	r.Lock()
+	defer r.Unlock()
+
+	r.ytVideoLink = link
+
+	for _, v := range r.viewers {
+		v.Write(context.Background(), websocket.MessageText, msg)
+	}
 }
 
 func (r *activeRoom) SetOwnerConn(c *websocket.Conn) {
