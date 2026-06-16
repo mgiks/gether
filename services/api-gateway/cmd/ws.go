@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -100,13 +99,13 @@ func handleRoomWebsocket(arMngr *activeRoomManager, w http.ResponseWriter, r *ht
 	for {
 		_, msg, err := conn.Read(ctx)
 		if err != nil {
-			fmt.Printf("handleRoomWebsocket: failed to read a message from ws connection: %v\n", err)
+			log.Printf("handleRoomWebsocket: failed to read a message from ws connection: %v\n", err)
 			break
 		}
 
 		var payload wsMsg
 		if err := json.Unmarshal(msg, &payload); err != nil {
-			fmt.Printf("handleRoomWebsocket: failed to unmarshal payload: %v\n", err)
+			log.Printf("handleRoomWebsocket: failed to unmarshal payload: %v\n", err)
 			continue
 		}
 
@@ -115,13 +114,13 @@ func handleRoomWebsocket(arMngr *activeRoomManager, w http.ResponseWriter, r *ht
 			var data setYTlinkEventData
 
 			if err := json.Unmarshal(payload.Data, &data); err != nil {
-				fmt.Printf("handleRoomWebsocket: failed to payload data: %v\n", err)
+				log.Printf("handleRoomWebsocket: failed to payload data: %v\n", err)
 				continue
 			}
 
 			ar.setYTvideoLink(data.Link, msg)
 		}
 
-		fmt.Println(string(msg))
+		log.Println(string(msg))
 	}
 }
