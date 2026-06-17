@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -20,7 +21,9 @@ type wsMsg struct {
 type msgType string
 
 const (
-	setYTvideoEvent = "set_yt_video"
+	setYTvideoEvent   = "set_yt_video"
+	playYTvideoEvent  = "play_video"
+	pauseYTvideoEvent = "pause_video"
 )
 
 type setYTlinkEventData struct {
@@ -96,6 +99,37 @@ func handleRoomWebsocket(arMngr *activeRoomManager, w http.ResponseWriter, r *ht
 	}
 
 	ctx := context.Background()
+
+	ytLinkData, err := json.Marshal(setYTlinkEventData{
+		Link: ar.ytVideoLink,
+	})
+
+	if err != nil {
+		fmt.Printf("handleRoomWebsocket: failed to marshal yt link data: %v\n", err)
+		return
+	}
+
+	ytLinkMsg := wsMsg{
+		Type: "set_yt_video",
+		Data: ytLinkData,
+	}
+
+	fmt.Println("new connection!")
+
+	ytLinkMsgAsJson, err := json.Marshal(ytLinkMsg)
+
+	if err != nil {
+		fmt.Printf("handleRoomWebsocket: failed to marshal yt link msg: %v\n", err)
+		return
+	}
+
+	if err := conn.Write(ctx, websocket.MessageText, ytLinkMsgAsJson); err != nil {
+		fmt.Printf("handleRoomWebsocket: failed to write a message to ws connection: %v\n", err)
+		return
+	}
+
+	fmt.Println("initial youtube message link sent!")
+
 	for {
 		_, msg, err := conn.Read(ctx)
 		if err != nil {
@@ -119,6 +153,9 @@ func handleRoomWebsocket(arMngr *activeRoomManager, w http.ResponseWriter, r *ht
 			}
 
 			ar.setYTvideoLink(data.Link, msg)
+
+		case playYTvideoEvent, pauseYTvideoEvent:
+			ar.sendToAllViewers(msg)
 		}
 
 		log.Println(string(msg))

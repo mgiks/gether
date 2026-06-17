@@ -21,6 +21,10 @@ func (r *activeRoom) setYTvideoLink(link string, msg []byte) {
 
 	r.ytVideoLink = link
 
+	r.sendToAllViewers(msg)
+}
+
+func (r *activeRoom) sendToAllViewers(msg []byte) {
 	for _, v := range r.viewers {
 		v.Write(context.Background(), websocket.MessageText, msg)
 	}
