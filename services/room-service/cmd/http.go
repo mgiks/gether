@@ -13,7 +13,7 @@ import (
 
 type createRoomPayload struct {
 	OwnerID    uint64 `json:"owner_id"`
-	MaxViewers uint64 `json:"max_viewers"`
+	MaxViewers uint8  `json:"max_viewers"`
 }
 
 func newCreateRoomHandler(s service.Service) http.HandlerFunc {

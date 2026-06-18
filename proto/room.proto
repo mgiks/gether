@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package room;
+
+option go_package = "shared/proto/room";
+
+service RoomService {
+  rpc CreateRoom(CreateRoomRequest) returns (CreateRoomResponse);
+  rpc GetRoom(GetRoomRequest) returns (GetRoomResponse);
+}
+
+message CreateRoomRequest {
+  uint64 owner_id = 1;
+  uint32 max_viewers = 2;
+}
+
+message CreateRoomResponse {
+  Room room = 1;
+}
+
+message GetRoomRequest {
+  uint64 room_id = 1;
+}
+
+message GetRoomResponse {
+  Room room = 1;
+}
+
+message Room {
+  uint64 id = 1;
+  uint64 owner_id = 2;
+  uint32 max_viewers = 3;
+  uint32 room_code = 4;
+}

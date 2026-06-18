@@ -1,3 +1,6 @@
 nodejs 26.2.0
 golang 1.26.2
 pnpm 11.3.0
+protoc 35.1
+protoc-gen-go 1.36.11
+protoc-gen-go-grpc 1.6.2
