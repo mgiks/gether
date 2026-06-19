@@ -15,9 +15,6 @@ type createRoomPayload struct {
 }
 
 func handleCreateRoom(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
-
 	var payload createRoomPayload
 	if err := shared.ReadJSON(w, r, &payload); err != nil {
 		log.Printf("handleCreateRoom: failed to read json: %v\n", err)
