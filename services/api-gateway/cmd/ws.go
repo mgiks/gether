@@ -4,13 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"strconv"
 
 	"github.com/coder/websocket"
-	"github.com/mgiks/gether/shared/models"
+	grpcclients "github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
+	"github.com/mgiks/gether/shared/proto/room"
 )
 
 type wsMsg struct {
@@ -37,43 +37,40 @@ func handleRoomWebsocket(arMngr *activeRoomManager, w http.ResponseWriter, r *ht
 		return
 	}
 
+	roomIDasUint, err := strconv.ParseUint(roomID, 10, 64)
+	if err != nil {
+		http.Error(w, "can not parse roomID as number", http.StatusBadRequest)
+		return
+	}
+
 	userID := r.URL.Query().Get("userID")
 	if userID == "" {
 		http.Error(w, "no 'userID' query parameter provided", http.StatusBadRequest)
 		return
 	}
 
-	resp, err := http.Get(roomServiceURL + "/rooms/" + roomID)
+	roomService, err := grpcclients.NewRoomServiceClient()
 	if err != nil {
-		log.Printf("handleRoomWebsocket: failed to make a request to room service: %v\n", err)
+		log.Printf("handleCreateRoom: failed to create room service: %v\n", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
 
-	status := resp.StatusCode
-	if status != http.StatusOK {
+	resp, err := roomService.GetRoom(r.Context(), &room.GetRoomRequest{
+		RoomId: roomIDasUint,
+	})
+
+	if err != nil {
 		log.Printf("handleRoomWebsocket: failed to find a room:")
-		http.Error(w, "failed to find a room", status)
+		http.Error(w, "failed to find a room", http.StatusBadRequest)
 		return
 	}
 
-	body, err := io.ReadAll(resp.Body)
+	room := resp.GetRoom()
+
+	ar, err := arMngr.getRoomByID(room.Id)
 	if err != nil {
-		log.Printf("handleRoomWebsocket: failed to read body: %v\n", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
-		return
-	}
-
-	var room models.Room
-	if err := json.Unmarshal(body, &room); err != nil {
-		log.Printf("handleRoomWebsocket: failed to unmarshal json: %v\n", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
-		return
-	}
-
-	ar, err := arMngr.getRoomByID(room.ID)
-	if err != nil {
-		ar = arMngr.createRoom(room.ID)
+		ar = arMngr.createRoom(room.Id)
 	}
 
 	userIDasUint, err := strconv.ParseUint(userID, 10, 64)
@@ -92,7 +89,7 @@ func handleRoomWebsocket(arMngr *activeRoomManager, w http.ResponseWriter, r *ht
 
 	defer conn.CloseNow()
 
-	if room.OwnerID == userIDasUint {
+	if room.OwnerId == userIDasUint {
 		ar.SetOwnerConn(conn)
 	} else {
 		ar.AppendViewerConn(conn)

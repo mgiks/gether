@@ -9,8 +9,7 @@ import (
 )
 
 const (
-	port           = ":8080"
-	roomServiceURL = "http://localhost:8081"
+	port = ":8080"
 )
 
 func main() {
