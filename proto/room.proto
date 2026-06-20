@@ -30,5 +30,5 @@ message Room {
   uint64 id = 1;
   uint64 owner_id = 2;
   uint32 max_viewers = 3;
-  uint32 room_code = 4;
+  string room_code = 4;
 }

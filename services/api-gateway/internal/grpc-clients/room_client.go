@@ -7,6 +7,7 @@ import (
 	"github.com/mgiks/gether/shared/env"
 	pb "github.com/mgiks/gether/shared/proto/room"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 type RoomServiceClient interface {
@@ -34,8 +35,12 @@ func (c roomServiceClient) CloseConn() error {
 func NewRoomServiceClient() (RoomServiceClient, error) {
 	url := env.GetString("ROOM_SERVICE_URL", "localhost:9090")
 
-	// TODO: add proper options
-	opts := []grpc.DialOption{}
+	// TODO: add more proper client options
+	opts := []grpc.DialOption{
+		grpc.WithTransportCredentials(
+			insecure.NewCredentials(),
+		),
+	}
 
 	conn, err := grpc.NewClient(url, opts...)
 	if err != nil {

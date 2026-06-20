@@ -3,10 +3,26 @@ package store
 import (
 	"context"
 
-	"github.com/mgiks/gether/shared/models"
+	"github.com/mgiks/gether/shared/proto/room"
 )
 
 type RoomRepository interface {
-	CreateRoom(context.Context, *models.Room) error
-	GetRoomByID(ctx context.Context, id uint64) (models.Room, error)
+	CreateRoom(context.Context, *Room) error
+	GetRoomByID(ctx context.Context, id uint64) (Room, error)
+}
+
+type Room struct {
+	Id         uint64 `json:"id"`
+	OwnerId    uint64 `json:"owner_id"`
+	MaxViewers uint32 `json:"max_viewers"`
+	RoomCode   string `json:"room_code"`
+}
+
+func (r Room) ToProto() *room.Room {
+	return &room.Room{
+		Id:         r.Id,
+		OwnerId:    r.OwnerId,
+		MaxViewers: r.MaxViewers,
+		RoomCode:   r.RoomCode,
+	}
 }

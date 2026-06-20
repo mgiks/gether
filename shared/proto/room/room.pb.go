@@ -210,7 +210,7 @@ type Room struct {
 	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	OwnerId       uint64                 `protobuf:"varint,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
 	MaxViewers    uint32                 `protobuf:"varint,3,opt,name=max_viewers,json=maxViewers,proto3" json:"max_viewers,omitempty"`
-	RoomCode      uint32                 `protobuf:"varint,4,opt,name=room_code,json=roomCode,proto3" json:"room_code,omitempty"`
+	RoomCode      string                 `protobuf:"bytes,4,opt,name=room_code,json=roomCode,proto3" json:"room_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -266,11 +266,11 @@ func (x *Room) GetMaxViewers() uint32 {
 	return 0
 }
 
-func (x *Room) GetRoomCode() uint32 {
+func (x *Room) GetRoomCode() string {
 	if x != nil {
 		return x.RoomCode
 	}
-	return 0
+	return ""
 }
 
 var File_room_proto protoreflect.FileDescriptor
@@ -296,7 +296,7 @@ const file_room_proto_rawDesc = "" +
 	"\bowner_id\x18\x02 \x01(\x04R\aownerId\x12\x1f\n" +
 	"\vmax_viewers\x18\x03 \x01(\rR\n" +
 	"maxViewers\x12\x1b\n" +
-	"\troom_code\x18\x04 \x01(\rR\broomCode2\x86\x01\n" +
+	"\troom_code\x18\x04 \x01(\tR\broomCode2\x86\x01\n" +
 	"\vRoomService\x12?\n" +
 	"\n" +
 	"CreateRoom\x12\x17.room.CreateRoomRequest\x1a\x18.room.CreateRoomResponse\x126\n" +
