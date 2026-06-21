@@ -33,7 +33,7 @@ func (c roomServiceClient) CloseConn() error {
 }
 
 func NewRoomServiceClient() (roomServiceClient, error) {
-	url := env.GetString("ROOM_SERVICE_URL", "localhost:9090")
+	url := env.GetString("ROOM_SERVICE_URL", "room-service:9090")
 
 	// TODO: add more proper client options
 	opts := []grpc.DialOption{

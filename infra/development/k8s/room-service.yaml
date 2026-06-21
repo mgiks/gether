@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: room-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: room-service
+  template:
+    metadata:
+      labels:
+        app: room-service
+    spec:
+      containers:
+        - name: room-service
+          image: gether/room-service
+          ports:
+            - containerPort: 9090
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "125m"
+            limits:
+              memory: "128Mi"
+              cpu: "125m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: room-service
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9090
+      name: grpc
+      targetPort: 9090
+  selector:
+    app: room-service

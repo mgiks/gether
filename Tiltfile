@@ -1,0 +1,68 @@
+load('ext://restart_process', 'docker_build_with_restart')
+
+k8s_yaml("./infra/development/k8s/app-config.yaml")
+
+### API Gateway ###
+api_gateway_cmd = "./infra/development/docker/api-gateway-build.sh"
+if os.name == "nt":
+    api_gateway_cmd = "./infra/development/docker/api-gateway-build.bat"
+
+local_resource(
+    name="api-gateway-build",
+    cmd=api_gateway_cmd,
+    deps=["./services/api-gateway/cmd/", "./shared/"],
+    labels="build",
+)
+
+docker_build_with_restart(
+    ref="gether/api-gateway",
+    dockerfile="./infra/development/docker/api-gateway.Dockerfile",
+    entrypoint=["/app/build/api-gateway"],
+    live_update=[
+        sync("build/api-gateway", "/app/api-gateway"),
+    ],
+    context="."
+)
+
+k8s_yaml("./infra/development/k8s/api-gateway.yaml")
+
+k8s_resource(
+    workload="api-gateway",
+    port_forwards="8080",
+    resource_deps=["api-gateway-build"],
+    labels="services",
+)
+### API Gateway End ###
+
+
+### Room Service ###
+room_service_cmd = "./infra/development/docker/room-service-build.sh"
+if os.name == "nt":
+    room_service_cmd = "./infra/development/docker/room-service-build.bat"
+
+local_resource(
+    name="room-service-build",
+    cmd=room_service_cmd,
+    deps=["./services/api-gateway/cmd/", "./shared/"],
+    labels="build",
+)
+
+docker_build_with_restart(
+    ref="gether/room-service",
+    dockerfile="./infra/development/docker/room-service.Dockerfile",
+    entrypoint=["/app/build/room-service"],
+    live_update=[
+        sync("build/room-service", "/app/room-service"),
+    ],
+    context="."
+)
+
+k8s_yaml("./infra/development/k8s/room-service.yaml")
+
+k8s_resource(
+    workload="room-service",
+    port_forwards="9090",
+    resource_deps=["room-service-build"],
+    labels="services",
+)
+### Room Service End ###

@@ -7,7 +7,7 @@ import (
 	"strconv"
 
 	"github.com/coder/websocket"
-	grpcclients "github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
+	"github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/proto/room"
 )
