@@ -1,4 +1,4 @@
-package shared
+package main
 
 import (
 	"encoding/json"
@@ -7,7 +7,7 @@ import (
 	"net/http"
 )
 
-func ReadJSON(w http.ResponseWriter, r *http.Request, dst any) error {
+func readJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 	var maxBytes int64 = 1_048_576 // 1 MB
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
@@ -24,7 +24,7 @@ func ReadJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 	return nil
 }
 
-func WriteJSON(w http.ResponseWriter, status int, data any) error {
+func writeJSON(w http.ResponseWriter, status int, data any) error {
 	w.WriteHeader(status)
 	w.Header().Set("Content-Type", "application/json")
 

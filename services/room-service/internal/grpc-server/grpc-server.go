@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/mgiks/gether/services/room-service/internal/service"
-	"github.com/mgiks/gether/services/room-service/internal/store"
 	roomPb "github.com/mgiks/gether/shared/proto/room"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -20,26 +19,19 @@ type roomServiceServer struct {
 }
 
 func (s roomServiceServer) CreateRoom(ctx context.Context, r *roomPb.CreateRoomRequest) (*roomPb.CreateRoomResponse, error) {
-	room := &store.Room{
-		OwnerId:    r.OwnerId,
-		MaxViewers: r.MaxViewers,
-	}
-
-	if err := s.svc.CreateRoom(ctx, room); err != nil {
-		return nil, status.Errorf(codes.Internal, "service failed to create room: %v\n", err)
+	room, err := s.svc.CreateRoom(ctx, r.GetOwnerId(), r.GetMaxViewers())
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
 	}
 
 	return &roomPb.CreateRoomResponse{Room: room.ToProto()}, nil
 }
 
-func (s roomServiceServer) GetRoom(ctx context.Context, r *roomPb.GetRoomRequest) (*roomPb.GetRoomResponse, error) {
-	room, err := s.svc.GetRoomByID(ctx, r.RoomId)
-
-	if err != nil {
-		return nil, status.Errorf(codes.NotFound, "service failed to find room: %v\n", err)
+func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomRequest) (*roomPb.JoinRoomResponse, error) {
+	if err := s.svc.JoinRoom(ctx, r.GetRoomId(), r.GetUserId()); err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
 	}
-
-	return &roomPb.GetRoomResponse{Room: room.ToProto()}, nil
+	return nil, nil
 }
 
 func NewServer(svc service.Service) roomServiceServer {

@@ -24,15 +24,15 @@ func (c roomServiceClient) CreateRoom(ctx context.Context, in *pb.CreateRoomRequ
 	return c.rsc.CreateRoom(ctx, in, opts...)
 }
 
-func (c roomServiceClient) GetRoom(ctx context.Context, in *pb.GetRoomRequest, opts ...grpc.CallOption) (*pb.GetRoomResponse, error) {
-	return c.rsc.GetRoom(ctx, in, opts...)
+func (c roomServiceClient) JoinRoom(ctx context.Context, in *pb.JoinRoomRequest, opts ...grpc.CallOption) (*pb.JoinRoomResponse, error) {
+	return c.rsc.JoinRoom(ctx, in, opts...)
 }
 
 func (c roomServiceClient) CloseConn() error {
 	return c.conn.Close()
 }
 
-func NewRoomServiceClient() (RoomServiceClient, error) {
+func NewRoomServiceClient() (roomServiceClient, error) {
 	url := env.GetString("ROOM_SERVICE_URL", "localhost:9090")
 
 	// TODO: add more proper client options
@@ -44,7 +44,7 @@ func NewRoomServiceClient() (RoomServiceClient, error) {
 
 	conn, err := grpc.NewClient(url, opts...)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create grpc client: %w", err)
+		return roomServiceClient{}, fmt.Errorf("failed to create grpc client: %w", err)
 	}
 
 	rsc := pb.NewRoomServiceClient(conn)

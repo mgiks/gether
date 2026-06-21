@@ -17,8 +17,6 @@ func main() {
 
 	environment := env.GetString("ENVIRONMENT", "development")
 
-	acm := newActiveRoomManager()
-
 	frontEndURL := env.GetString("FRONTEND_URL", "*")
 	if environment != "development" && frontEndURL == "*" {
 		log.Fatal("FRONTEND_URL environment variable not set")
@@ -31,9 +29,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/rooms", handleCreateRoom)
-	mux.HandleFunc("GET /ws/rooms/{roomID}", func(w http.ResponseWriter, r *http.Request) {
-		handleRoomWebsocket(acm, w, r)
-	})
+	mux.HandleFunc("GET /ws/rooms/{roomID}", handleRoomWebsocket)
 
 	cors.Handler(mux)
 

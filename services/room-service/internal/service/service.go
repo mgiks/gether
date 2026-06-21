@@ -3,36 +3,71 @@ package service
 import (
 	"context"
 	"fmt"
+	"sync"
 
 	"github.com/mgiks/gether/services/room-service/internal/store"
 )
 
 type Service interface {
-	CreateRoom(context.Context, *store.Room) error
-	GetRoomByID(ctx context.Context, roomID uint64) (store.Room, error)
+	CreateRoom(ctx context.Context, ownerId uint64, maxViewers uint32) (*store.Room, error)
+	JoinRoom(ctx context.Context, roomId, userId uint64) error
 }
 
 type service struct {
-	repo store.RoomRepository
+	repo      store.RoomRepository
+	liveRooms *struct {
+		rooms map[uint64]*LiveRoom
+		mu    sync.Mutex
+	}
 }
 
-func (s service) CreateRoom(ctx context.Context, room *store.Room) error {
+type LiveRoom struct {
+	ownerId uint64
+	viewers []uint64
+}
+
+func (s service) CreateRoom(ctx context.Context, ownerId uint64, maxViewers uint32) (*store.Room, error) {
+	room := &store.Room{
+		OwnerId:    ownerId,
+		MaxViewers: maxViewers,
+	}
+
 	if err := s.repo.CreateRoom(ctx, room); err != nil {
-		return fmt.Errorf("repo failed to create room: %w", err)
+		return nil, err
 	}
-	return nil
+
+	return room, nil
 }
 
-func (s service) GetRoomByID(ctx context.Context, roomID uint64) (store.Room, error) {
-	room, err := s.repo.GetRoomByID(ctx, roomID)
-	if err != nil {
-		return store.Room{}, fmt.Errorf("failed to get room by id: %w", err)
+func (s service) JoinRoom(ctx context.Context, roomId, userId uint64) error {
+	s.liveRooms.mu.Lock()
+	defer s.liveRooms.mu.Unlock()
+
+	if _, exists := s.liveRooms.rooms[roomId]; !exists {
+		room, err := s.repo.GetRoomByID(ctx, roomId)
+		if err != nil {
+			return fmt.Errorf("failed to get room by id '%v': %w", roomId, err)
+		}
+
+		s.liveRooms.rooms[room.Id] = &LiveRoom{
+			ownerId: room.OwnerId,
+			viewers: make([]uint64, 0),
+		}
 	}
-	return room, nil
+
+	room := s.liveRooms.rooms[roomId]
+	room.viewers = append(room.viewers, userId)
+
+	return nil
 }
 
 func NewService(repo store.RoomRepository) service {
 	return service{
 		repo: repo,
-	}
+		liveRooms: &struct {
+			rooms map[uint64]*LiveRoom
+			mu    sync.Mutex
+		}{
+			rooms: make(map[uint64]*LiveRoom),
+		}}
 }

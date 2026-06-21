@@ -117,27 +117,28 @@ func (x *CreateRoomResponse) GetRoom() *Room {
 	return nil
 }
 
-type GetRoomRequest struct {
+type JoinRoomRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RoomId        uint64                 `protobuf:"varint,1,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	UserId        uint64                 `protobuf:"varint,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetRoomRequest) Reset() {
-	*x = GetRoomRequest{}
+func (x *JoinRoomRequest) Reset() {
+	*x = JoinRoomRequest{}
 	mi := &file_room_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetRoomRequest) String() string {
+func (x *JoinRoomRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetRoomRequest) ProtoMessage() {}
+func (*JoinRoomRequest) ProtoMessage() {}
 
-func (x *GetRoomRequest) ProtoReflect() protoreflect.Message {
+func (x *JoinRoomRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_room_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -149,39 +150,45 @@ func (x *GetRoomRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetRoomRequest.ProtoReflect.Descriptor instead.
-func (*GetRoomRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use JoinRoomRequest.ProtoReflect.Descriptor instead.
+func (*JoinRoomRequest) Descriptor() ([]byte, []int) {
 	return file_room_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *GetRoomRequest) GetRoomId() uint64 {
+func (x *JoinRoomRequest) GetRoomId() uint64 {
 	if x != nil {
 		return x.RoomId
 	}
 	return 0
 }
 
-type GetRoomResponse struct {
+func (x *JoinRoomRequest) GetUserId() uint64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+type JoinRoomResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Room          *Room                  `protobuf:"bytes,1,opt,name=room,proto3" json:"room,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetRoomResponse) Reset() {
-	*x = GetRoomResponse{}
+func (x *JoinRoomResponse) Reset() {
+	*x = JoinRoomResponse{}
 	mi := &file_room_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetRoomResponse) String() string {
+func (x *JoinRoomResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetRoomResponse) ProtoMessage() {}
+func (*JoinRoomResponse) ProtoMessage() {}
 
-func (x *GetRoomResponse) ProtoReflect() protoreflect.Message {
+func (x *JoinRoomResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_room_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -193,16 +200,9 @@ func (x *GetRoomResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetRoomResponse.ProtoReflect.Descriptor instead.
-func (*GetRoomResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use JoinRoomResponse.ProtoReflect.Descriptor instead.
+func (*JoinRoomResponse) Descriptor() ([]byte, []int) {
 	return file_room_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *GetRoomResponse) GetRoom() *Room {
-	if x != nil {
-		return x.Room
-	}
-	return nil
 }
 
 type Room struct {
@@ -285,22 +285,21 @@ const file_room_proto_rawDesc = "" +
 	"maxViewers\"4\n" +
 	"\x12CreateRoomResponse\x12\x1e\n" +
 	"\x04room\x18\x01 \x01(\v2\n" +
-	".room.RoomR\x04room\")\n" +
-	"\x0eGetRoomRequest\x12\x17\n" +
-	"\aroom_id\x18\x01 \x01(\x04R\x06roomId\"1\n" +
-	"\x0fGetRoomResponse\x12\x1e\n" +
-	"\x04room\x18\x01 \x01(\v2\n" +
-	".room.RoomR\x04room\"o\n" +
+	".room.RoomR\x04room\"C\n" +
+	"\x0fJoinRoomRequest\x12\x17\n" +
+	"\aroom_id\x18\x01 \x01(\x04R\x06roomId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\x04R\x06userId\"\x12\n" +
+	"\x10JoinRoomResponse\"o\n" +
 	"\x04Room\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x19\n" +
 	"\bowner_id\x18\x02 \x01(\x04R\aownerId\x12\x1f\n" +
 	"\vmax_viewers\x18\x03 \x01(\rR\n" +
 	"maxViewers\x12\x1b\n" +
-	"\troom_code\x18\x04 \x01(\tR\broomCode2\x86\x01\n" +
+	"\troom_code\x18\x04 \x01(\tR\broomCode2\x89\x01\n" +
 	"\vRoomService\x12?\n" +
 	"\n" +
-	"CreateRoom\x12\x17.room.CreateRoomRequest\x1a\x18.room.CreateRoomResponse\x126\n" +
-	"\aGetRoom\x12\x14.room.GetRoomRequest\x1a\x15.room.GetRoomResponseB\x13Z\x11shared/proto/roomb\x06proto3"
+	"CreateRoom\x12\x17.room.CreateRoomRequest\x1a\x18.room.CreateRoomResponse\x129\n" +
+	"\bJoinRoom\x12\x15.room.JoinRoomRequest\x1a\x16.room.JoinRoomResponseB\x13Z\x11shared/proto/roomb\x06proto3"
 
 var (
 	file_room_proto_rawDescOnce sync.Once
@@ -318,22 +317,21 @@ var file_room_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_room_proto_goTypes = []any{
 	(*CreateRoomRequest)(nil),  // 0: room.CreateRoomRequest
 	(*CreateRoomResponse)(nil), // 1: room.CreateRoomResponse
-	(*GetRoomRequest)(nil),     // 2: room.GetRoomRequest
-	(*GetRoomResponse)(nil),    // 3: room.GetRoomResponse
+	(*JoinRoomRequest)(nil),    // 2: room.JoinRoomRequest
+	(*JoinRoomResponse)(nil),   // 3: room.JoinRoomResponse
 	(*Room)(nil),               // 4: room.Room
 }
 var file_room_proto_depIdxs = []int32{
 	4, // 0: room.CreateRoomResponse.room:type_name -> room.Room
-	4, // 1: room.GetRoomResponse.room:type_name -> room.Room
-	0, // 2: room.RoomService.CreateRoom:input_type -> room.CreateRoomRequest
-	2, // 3: room.RoomService.GetRoom:input_type -> room.GetRoomRequest
-	1, // 4: room.RoomService.CreateRoom:output_type -> room.CreateRoomResponse
-	3, // 5: room.RoomService.GetRoom:output_type -> room.GetRoomResponse
-	4, // [4:6] is the sub-list for method output_type
-	2, // [2:4] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	0, // 1: room.RoomService.CreateRoom:input_type -> room.CreateRoomRequest
+	2, // 2: room.RoomService.JoinRoom:input_type -> room.JoinRoomRequest
+	1, // 3: room.RoomService.CreateRoom:output_type -> room.CreateRoomResponse
+	3, // 4: room.RoomService.JoinRoom:output_type -> room.JoinRoomResponse
+	3, // [3:5] is the sub-list for method output_type
+	1, // [1:3] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_room_proto_init() }

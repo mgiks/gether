@@ -5,7 +5,6 @@ import (
 	"net/http"
 
 	grpcclients "github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
-	"github.com/mgiks/gether/shared"
 	"github.com/mgiks/gether/shared/proto/room"
 )
 
@@ -16,7 +15,7 @@ type createRoomPayload struct {
 
 func handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 	var payload createRoomPayload
-	if err := shared.ReadJSON(w, r, &payload); err != nil {
+	if err := readJSON(w, r, &payload); err != nil {
 		log.Printf("handleCreateRoom: failed to read json: %v\n", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
@@ -42,7 +41,7 @@ func handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := shared.WriteJSON(w, http.StatusCreated, resp.GetRoom()); err != nil {
+	if err := writeJSON(w, http.StatusCreated, resp.GetRoom()); err != nil {
 		log.Printf("handleCreateRoom: failed to write a response: %s\n", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 	}
