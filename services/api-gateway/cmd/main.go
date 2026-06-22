@@ -33,6 +33,6 @@ func main() {
 
 	cors.Handler(mux)
 
-	log.Printf("API Gateway listening on %s", port)
+	log.Printf("API Gateway's http server listening on %s", port)
 	log.Fatal(http.ListenAndServe(port, mux))
 }

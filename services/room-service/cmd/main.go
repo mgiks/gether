@@ -34,7 +34,7 @@ func main() {
 		return
 	}
 
-	log.Printf("Room service listening on %s\n", port)
+	log.Printf("Room service's grpc server listening on %s\n", port)
 
 	log.Fatalf("Room service failed to serve: %v\n", grpcServer.Serve(lis))
 }

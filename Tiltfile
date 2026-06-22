@@ -43,7 +43,7 @@ if os.name == "nt":
 local_resource(
     name="room-service-build",
     cmd=room_service_cmd,
-    deps=["./services/api-gateway/cmd/", "./shared/"],
+    deps=["./services/room-service/cmd/", "./shared/"],
     labels="build",
 )
 
