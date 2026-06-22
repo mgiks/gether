@@ -1,7 +1,7 @@
 package main
 
 import (
-	"log"
+	"fmt"
 	"net/http"
 
 	grpcclients "github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
@@ -13,18 +13,16 @@ type createRoomPayload struct {
 	MaxViewers uint32 `json:"max_viewers"`
 }
 
-func handleCreateRoom(w http.ResponseWriter, r *http.Request) {
+func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 	var payload createRoomPayload
 	if err := readJSON(w, r, &payload); err != nil {
-		log.Printf("handleCreateRoom: failed to read json: %v\n", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		http.Error(w, "invalid json", http.StatusBadRequest)
 		return
 	}
 
 	roomService, err := grpcclients.NewRoomServiceClient()
 	if err != nil {
-		log.Printf("handleCreateRoom: failed to create room service: %v\n", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		h.internalServerError(w, r, fmt.Errorf("failed to create room service: %w", err))
 		return
 	}
 
@@ -36,13 +34,11 @@ func handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 	})
 
 	if err != nil {
-		log.Printf("handleCreateRoom: failed to create room: %v\n", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		h.internalServerError(w, r, fmt.Errorf("failed to create room: %w", err))
 		return
 	}
 
 	if err := writeJSON(w, http.StatusCreated, resp.GetRoom()); err != nil {
-		log.Printf("handleCreateRoom: failed to write a response: %s\n", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }

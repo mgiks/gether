@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"net/http"
 	"strconv"
@@ -17,43 +18,42 @@ type wsMsg struct {
 	Data any                `json:"data"`
 }
 
-func handleRoomWebsocket(w http.ResponseWriter, r *http.Request) {
+func (h transportHandler) handleRoomWebsocket(w http.ResponseWriter, r *http.Request) {
 	roomID := r.PathValue("roomID")
 	if roomID == "" {
-		http.Error(w, "no 'roomID' path value provided", http.StatusBadRequest)
+		h.badRequest(w, "no 'roomId' path value provided")
 		return
 	}
 
 	roomIDasUint, err := strconv.ParseUint(roomID, 10, 64)
 	if err != nil {
-		http.Error(w, "'roomID' path value can not be parsed as an non-negative int", http.StatusBadRequest)
+		h.badRequest(w, "'roomID' path value can not be parsed as an non-negative int")
 		return
 	}
 
 	userID := r.URL.Query().Get("userID")
 	if userID == "" {
-		http.Error(w, "no 'userID' query parameter provided", http.StatusBadRequest)
-		return
-	}
-
-	userIDasUint, err := strconv.ParseUint(userID, 10, 64)
-	if err != nil {
-		http.Error(w, "'userID' path value can not be parsed as an non-negative int", http.StatusBadRequest)
+		h.badRequest(w, "no 'userID' query parameter provided")
 		return
 	}
 
 	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{OriginPatterns: []string{"*"}})
 	if err != nil {
-		log.Printf("failed to establish ws conn: %v\n", err)
+		h.logger.Errorw("failed to establish ws conn", "err", err)
 		return
 	}
 
 	defer conn.CloseNow()
 
+	userIDasUint, err := strconv.ParseUint(userID, 10, 64)
+	if err != nil {
+		h.badRequest(w, "'userID' path value can not be parsed as an non-negative int")
+		return
+	}
+
 	roomService, err := grpcclients.NewRoomServiceClient()
 	if err != nil {
-		log.Printf("handleCreateRoom: failed to create room service: %v\n", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		h.internalServerError(w, r, fmt.Errorf("failed to create room service: %w", err))
 		return
 	}
 
@@ -63,8 +63,8 @@ func handleRoomWebsocket(w http.ResponseWriter, r *http.Request) {
 	})
 
 	if err != nil {
-		log.Printf("handleRoomWebsocket: failed to join a room: %v\n", err)
-		http.Error(w, "failed to join a room", http.StatusInternalServerError)
+		h.logger.Errorw("failed to join a room", "err", err)
+		conn.Close(websocket.StatusInternalError, fmt.Sprintf("failed to join a room: %v\n", err))
 		return
 	}
 

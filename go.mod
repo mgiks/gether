@@ -6,6 +6,8 @@ require (
 	github.com/coder/websocket v1.8.14 // indirect
 	github.com/go-chi/cors v1.2.2 // indirect
 	github.com/rs/cors v1.11.1 // indirect
+	go.uber.org/multierr v1.11.0 // indirect
+	go.uber.org/zap v1.28.0 // indirect
 	golang.org/x/net v0.51.0 // indirect
 	golang.org/x/sys v0.42.0 // indirect
 	golang.org/x/text v0.34.0 // indirect

@@ -6,6 +6,7 @@ import (
 
 	c "github.com/go-chi/cors"
 	"github.com/mgiks/gether/shared/env"
+	"github.com/mgiks/gether/shared/logging"
 )
 
 const (
@@ -13,9 +14,14 @@ const (
 )
 
 func main() {
-	log.Println("starting API Gateway...")
-
 	environment := env.GetString("ENVIRONMENT", "development")
+
+	logger, err := logging.NewZapLogger(environment, "api_gateway")
+	if err != nil {
+		log.Fatalf("failed to initialize logger: %v\n", err)
+	}
+
+	logger.Info("starting service...")
 
 	frontEndURL := env.GetString("FRONTEND_URL", "*")
 	if environment != "development" && frontEndURL == "*" {
@@ -27,12 +33,14 @@ func main() {
 		AllowedMethods: []string{"HEAD", "GET", "POST"},
 	})
 
+	handler := newTransportHandler(logger)
+
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/rooms", handleCreateRoom)
+	mux.HandleFunc("POST /api/rooms", handler.handleCreateRoom)
 	mux.HandleFunc("GET /ws/rooms/{roomID}", handleRoomWebsocket)
 
 	cors.Handler(mux)
 
-	log.Printf("API Gateway's http server listening on %s", port)
-	log.Fatal(http.ListenAndServe(port, mux))
+	logger.Infow("service's http server has started listening", "port", port)
+	logger.Fatalf("service's http server encountered an error: %v\n", http.ListenAndServe(port, mux))
 }
