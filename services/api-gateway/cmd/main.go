@@ -37,7 +37,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/rooms", handler.handleCreateRoom)
-	mux.HandleFunc("GET /ws/rooms/{roomID}", handleRoomWebsocket)
+	mux.HandleFunc("GET /ws/rooms/{roomID}", handler.handleRoomWebsocket)
 
 	cors.Handler(mux)
 
