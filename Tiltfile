@@ -2,6 +2,8 @@ load('ext://restart_process', 'docker_build_with_restart')
 
 k8s_yaml("./infra/development/k8s/app-config.yaml")
 
+k8s_yaml("./infra/development/k8s/secrets.yaml")
+
 ### API Gateway ###
 api_gateway_cmd = "./infra/development/docker/api-gateway-build.sh"
 if os.name == "nt":
@@ -29,7 +31,7 @@ k8s_yaml("./infra/development/k8s/api-gateway.yaml")
 k8s_resource(
     workload="api-gateway",
     port_forwards="8080",
-    resource_deps=["api-gateway-build"],
+    resource_deps=["api-gateway-build", "rabbitmq"],
     labels="services",
 )
 ### API Gateway End ###
@@ -62,7 +64,18 @@ k8s_yaml("./infra/development/k8s/room-service.yaml")
 k8s_resource(
     workload="room-service",
     port_forwards="9090",
-    resource_deps=["room-service-build"],
+    resource_deps=["room-service-build", "rabbitmq"],
     labels="services",
 )
 ### Room Service End ###
+
+
+### RabbitMQ ###
+k8s_yaml("./infra/development/k8s/rabbitmq.yaml")
+
+k8s_resource(
+    workload="rabbitmq",
+    port_forwards=["5672", "15672"],
+    labels="tooling",
+)
+### RabbitMQ End ###

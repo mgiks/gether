@@ -2,10 +2,13 @@ package grpcserver
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/mgiks/gether/services/room-service/internal/service"
+	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/logging"
 	roomPb "github.com/mgiks/gether/shared/proto/room"
+	"github.com/mgiks/gether/shared/rmq"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -18,6 +21,7 @@ type roomServiceServer struct {
 	roomPb.UnimplementedRoomServiceServer
 	svc    service.Service
 	logger logging.Logger
+	q      rmq.RabbitMq
 }
 
 func (s roomServiceServer) CreateRoom(ctx context.Context, r *roomPb.CreateRoomRequest) (*roomPb.CreateRoomResponse, error) {
@@ -36,14 +40,28 @@ func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomReque
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
+	err := s.q.PublishWithContext(
+		ctx,
+		rmq.RoomExchange,
+		string(contracts.RoomEventViewerJoined),
+		contracts.RoomEventViewerJoinedData{
+			UserId: r.UserId,
+		},
+	)
+
+	if err != nil {
+		return nil, status.Error(codes.Internal, fmt.Sprintf("failed to publish message: %v", err.Error()))
+	}
+
 	s.logger.Infow("user joined room", "userId", r.UserId, "roomId", r.RoomId)
 
 	return nil, nil
 }
 
-func NewServer(svc service.Service, logger logging.Logger) roomServiceServer {
+func NewServer(svc service.Service, logger logging.Logger, q rmq.RabbitMq) roomServiceServer {
 	return roomServiceServer{
 		svc:    svc,
 		logger: logger,
+		q:      q,
 	}
 }

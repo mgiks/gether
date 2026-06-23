@@ -6,29 +6,38 @@ import (
 	grpcserver "github.com/mgiks/gether/services/room-service/internal/grpc-server"
 	"github.com/mgiks/gether/services/room-service/internal/service"
 	"github.com/mgiks/gether/services/room-service/internal/store"
-	"github.com/mgiks/gether/shared/env"
 	"github.com/mgiks/gether/shared/logging"
 	"github.com/mgiks/gether/shared/proto/room"
+	"github.com/mgiks/gether/shared/rmq"
 	"google.golang.org/grpc"
 )
 
 const port = ":9090"
 
 func main() {
-	environment := env.GetString("ENVIRONMENT", "development")
-
-	logger, err := logging.NewZapLogger(environment, "room service")
+	logger, err := logging.NewZapLogger("room service")
 	if err != nil {
 		logger.Fatalw("failed to initialize logger", "err", err)
 	}
 
-	logger.Infow("starting...")
+	logger.Info("starting...")
 
 	storage := store.NewInMemStore()
 
 	svc := service.NewService(storage)
 
-	srv := grpcserver.NewServer(svc, logger)
+	logger.Info("connecting to rabbitMq...")
+
+	q, err := rmq.NewRabbitMq()
+	if err != nil {
+		logger.Fatalw("failed to connect to rabbitMq", "err", err)
+	}
+
+	logger.Info("successfully connected to rabbitMq")
+
+	srv := grpcserver.NewServer(svc, logger, q)
+
+	logger.Info("initializing grpc server...")
 
 	// TODO: add appropriate grpc options
 	grpcOpts := []grpc.ServerOption{}

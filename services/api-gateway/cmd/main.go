@@ -13,9 +13,7 @@ const (
 )
 
 func main() {
-	environment := env.GetString("ENVIRONMENT", "development")
-
-	logger, err := logging.NewZapLogger(environment, "api gateway")
+	logger, err := logging.NewZapLogger("api gateway")
 	if err != nil {
 		logger.Fatalw("failed to initialize logger", "err", err)
 	}
@@ -23,6 +21,9 @@ func main() {
 	logger.Info("starting...")
 
 	frontEndURL := env.GetString("FRONTEND_URL", "*")
+
+	environment := env.GetString("ENVIRONMENT", "development")
+
 	if environment != "development" && frontEndURL == "*" {
 		logger.Fatalw("environment variable not set", "key", "FRONTEND_URL")
 	}

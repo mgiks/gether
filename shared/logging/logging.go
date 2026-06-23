@@ -1,6 +1,7 @@
 package logging
 
 import (
+	"github.com/mgiks/gether/shared/env"
 	"go.uber.org/zap"
 )
 
@@ -11,11 +12,13 @@ type Logger interface {
 	Fatalw(msg string, keysAndValues ...any)
 }
 
-func NewZapLogger(environment, serviceName string) (*zap.SugaredLogger, error) {
+func NewZapLogger(serviceName string) (*zap.SugaredLogger, error) {
 	var (
 		l   *zap.Logger
 		err error
 	)
+
+	environment := env.GetString("ENVIRONMENT", "development")
 
 	if environment == "production" {
 		l, err = zap.NewProduction()

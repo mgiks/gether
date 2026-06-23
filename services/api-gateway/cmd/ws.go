@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"fmt"
-	"log"
 	"net/http"
 	"strconv"
 
@@ -75,6 +74,6 @@ func (h transportHandler) handleRoomWebsocket(w http.ResponseWriter, r *http.Req
 		if err != nil {
 			break
 		}
-		log.Println(string(msg))
+		h.logger.Info(string(msg))
 	}
 }
