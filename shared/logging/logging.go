@@ -8,7 +8,7 @@ type Logger interface {
 	Errorw(msg string, keysAndValues ...any)
 	Infow(msg string, keysAndValues ...any)
 	Info(args ...any)
-	Fatal(args ...any)
+	Fatalw(msg string, keysAndValues ...any)
 }
 
 func NewZapLogger(environment, serviceName string) (*zap.SugaredLogger, error) {

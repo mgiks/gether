@@ -1,7 +1,6 @@
 package main
 
 import (
-	"log"
 	"net/http"
 
 	c "github.com/go-chi/cors"
@@ -16,16 +15,16 @@ const (
 func main() {
 	environment := env.GetString("ENVIRONMENT", "development")
 
-	logger, err := logging.NewZapLogger(environment, "api_gateway")
+	logger, err := logging.NewZapLogger(environment, "api gateway")
 	if err != nil {
-		log.Fatalf("failed to initialize logger: %v\n", err)
+		logger.Fatalw("failed to initialize logger", "err", err)
 	}
 
-	logger.Info("starting service...")
+	logger.Info("starting...")
 
 	frontEndURL := env.GetString("FRONTEND_URL", "*")
 	if environment != "development" && frontEndURL == "*" {
-		log.Fatal("FRONTEND_URL environment variable not set")
+		logger.Fatalw("environment variable not set", "key", "FRONTEND_URL")
 	}
 
 	cors := c.New(c.Options{
@@ -41,6 +40,6 @@ func main() {
 
 	cors.Handler(mux)
 
-	logger.Infow("service's http server has started listening", "port", port)
-	logger.Fatalf("service's http server encountered an error: %v\n", http.ListenAndServe(port, mux))
+	logger.Infow("http server has started listening", "port", port)
+	logger.Fatalw("http server encountered an error", "err", http.ListenAndServe(port, mux))
 }

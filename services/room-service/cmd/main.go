@@ -1,12 +1,13 @@
 package main
 
 import (
-	"log"
 	"net"
 
 	grpcserver "github.com/mgiks/gether/services/room-service/internal/grpc-server"
 	"github.com/mgiks/gether/services/room-service/internal/service"
 	"github.com/mgiks/gether/services/room-service/internal/store"
+	"github.com/mgiks/gether/shared/env"
+	"github.com/mgiks/gether/shared/logging"
 	"github.com/mgiks/gether/shared/proto/room"
 	"google.golang.org/grpc"
 )
@@ -14,13 +15,20 @@ import (
 const port = ":9090"
 
 func main() {
-	log.Println("starting Room service...")
+	environment := env.GetString("ENVIRONMENT", "development")
+
+	logger, err := logging.NewZapLogger(environment, "room service")
+	if err != nil {
+		logger.Fatalw("failed to initialize logger", "err", err)
+	}
+
+	logger.Infow("starting...")
 
 	storage := store.NewInMemStore()
 
 	svc := service.NewService(storage)
 
-	srv := grpcserver.NewServer(svc)
+	srv := grpcserver.NewServer(svc, logger)
 
 	// TODO: add appropriate grpc options
 	grpcOpts := []grpc.ServerOption{}
@@ -30,11 +38,10 @@ func main() {
 
 	lis, err := net.Listen("tcp", port)
 	if err != nil {
-		log.Printf("Room service failed to start listening on %v: %v\n", port, err)
+		logger.Fatalw("failed to announce on local network", "port", port, "err", err)
 		return
 	}
 
-	log.Printf("Room service's grpc server listening on %s\n", port)
-
-	log.Fatalf("Room service failed to serve: %v\n", grpcServer.Serve(lis))
+	logger.Infow("grpc server has started listening", "port", port)
+	logger.Fatalw("grpc server encountered an error", "err", grpcServer.Serve(lis))
 }
