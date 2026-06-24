@@ -2,13 +2,14 @@ package main
 
 import (
 	"context"
-	"fmt"
+	"encoding/json"
 	"net/http"
 	"strconv"
 
 	"github.com/coder/websocket"
 	"github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
 	"github.com/mgiks/gether/shared/contracts"
+	"github.com/mgiks/gether/shared/messaging"
 	"github.com/mgiks/gether/shared/proto/room"
 )
 
@@ -18,21 +19,27 @@ type wsMsg struct {
 }
 
 func (h transportHandler) handleRoomWebsocket(w http.ResponseWriter, r *http.Request) {
-	roomID := r.PathValue("roomID")
-	if roomID == "" {
+	roomId := r.PathValue("roomId")
+	if roomId == "" {
 		h.badRequest(w, "no 'roomId' path value provided")
 		return
 	}
 
-	roomIDasUint, err := strconv.ParseUint(roomID, 10, 64)
+	roomIdAsUint, err := strconv.ParseUint(roomId, 10, 64)
 	if err != nil {
-		h.badRequest(w, "'roomID' path value can not be parsed as an non-negative int")
+		h.badRequest(w, "'roomId' path value can not be parsed as an non-negative int")
 		return
 	}
 
-	userID := r.URL.Query().Get("userID")
-	if userID == "" {
-		h.badRequest(w, "no 'userID' query parameter provided")
+	userId := r.URL.Query().Get("userId")
+	if userId == "" {
+		h.badRequest(w, "no 'userId' query parameter provided")
+		return
+	}
+
+	userIdAsUint, err := strconv.ParseUint(userId, 10, 64)
+	if err != nil {
+		h.badRequest(w, "'userID' path value can not be parsed as an non-negative int")
 		return
 	}
 
@@ -42,28 +49,51 @@ func (h transportHandler) handleRoomWebsocket(w http.ResponseWriter, r *http.Req
 		return
 	}
 
-	defer conn.CloseNow()
+	h.wsManager.AddConn(userIdAsUint, conn)
+	defer h.wsManager.RemoveAndCloseConn(userIdAsUint)
 
-	userIDasUint, err := strconv.ParseUint(userID, 10, 64)
-	if err != nil {
-		h.badRequest(w, "'userID' path value can not be parsed as an non-negative int")
-		return
+	queues := []string{
+		messaging.NotifyViewerJoinedQueue,
+	}
+
+	for _, queue := range queues {
+		msgs, err := h.rmq.ConsumeMessages(context.Background(), queue)
+		if err != nil {
+			h.logger.Errorw("failed to start consuming messages", "err", err)
+			return
+		}
+
+		go func() {
+			for msg := range msgs {
+				for _, id := range msg.RecipientIds {
+					m, err := json.Marshal(wsMsg{
+						Type: contracts.Contract(msg.RoutingKey),
+						Data: msg.Data,
+					})
+
+					if err != nil {
+						continue
+					}
+
+					h.wsManager.WriteMsgToConn(context.Background(), id, m)
+				}
+			}
+		}()
 	}
 
 	roomService, err := grpcclients.NewRoomServiceClient()
 	if err != nil {
-		h.internalServerError(w, r, fmt.Errorf("failed to create room service: %w", err))
+		h.logger.Errorw("failed to create room service", "err", err)
 		return
 	}
 
 	_, err = roomService.JoinRoom(r.Context(), &room.JoinRoomRequest{
-		RoomId: roomIDasUint,
-		UserId: userIDasUint,
+		RoomId: roomIdAsUint,
+		UserId: userIdAsUint,
 	})
 
 	if err != nil {
 		h.logger.Errorw("failed to join a room", "err", err)
-		conn.Close(websocket.StatusInternalError, fmt.Sprintf("failed to join a room: %v\n", err))
 		return
 	}
 
@@ -74,6 +104,7 @@ func (h transportHandler) handleRoomWebsocket(w http.ResponseWriter, r *http.Req
 		if err != nil {
 			break
 		}
+
 		h.logger.Info(string(msg))
 	}
 }

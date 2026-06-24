@@ -1,4 +1,4 @@
-package rmq
+package messaging
 
 import (
 	"context"
@@ -19,7 +19,13 @@ func (q RabbitMq) CloseConn() error {
 	return q.conn.Close()
 }
 
-func (q RabbitMq) PublishWithContext(ctx context.Context, exchange, routingKey string, msg any) error {
+type Message struct {
+	RecipientIds []uint64        `json:"recepient_ids"`
+	RoutingKey   string          `json:"routing_key"`
+	Data         json.RawMessage `json:"data"`
+}
+
+func (q RabbitMq) PublishWithContext(ctx context.Context, exchange, routingKey string, msg Message) error {
 	body, err := json.Marshal(msg)
 	if err != nil {
 		return fmt.Errorf("failed to marshal message: %w", err)
@@ -35,6 +41,40 @@ func (q RabbitMq) PublishWithContext(ctx context.Context, exchange, routingKey s
 			ContentType:  "application/json",
 			Body:         body,
 		})
+}
+
+func (q RabbitMq) ConsumeMessages(ctx context.Context, queue string) (chan Message, error) {
+	msgs, err := q.ch.ConsumeWithContext(ctx,
+		queue, // queue
+		"",    // consumer
+		true,  // auto-ack
+		false, // exclusive
+		false, // no-local
+		false, // no-wait
+		nil,   // args
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	msgChan := make(chan Message, 10)
+
+	go func() {
+		for msg := range msgs {
+
+			var m Message
+
+			if err := json.Unmarshal(msg.Body, &m); err != nil {
+				continue
+			}
+
+			msgChan <- m
+		}
+		close(msgChan)
+	}()
+
+	return msgChan, nil
 }
 
 func NewRabbitMq() (RabbitMq, error) {
@@ -90,7 +130,7 @@ func (rmq RabbitMq) declareExchangesAndQueues() error {
 		NotifyViewerJoinedQueue,
 		RoomExchange,
 		[]string{
-			string(contracts.RoomEventViewerJoined),
+			string(contracts.RoomEventViewersUpdated),
 		},
 	)
 

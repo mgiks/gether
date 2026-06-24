@@ -7,8 +7,8 @@ import (
 	"github.com/mgiks/gether/services/room-service/internal/service"
 	"github.com/mgiks/gether/services/room-service/internal/store"
 	"github.com/mgiks/gether/shared/logging"
+	"github.com/mgiks/gether/shared/messaging"
 	"github.com/mgiks/gether/shared/proto/room"
-	"github.com/mgiks/gether/shared/rmq"
 	"google.golang.org/grpc"
 )
 
@@ -28,14 +28,14 @@ func main() {
 
 	logger.Info("connecting to rabbitMq...")
 
-	q, err := rmq.NewRabbitMq()
+	rmq, err := messaging.NewRabbitMq()
 	if err != nil {
 		logger.Fatalw("failed to connect to rabbitMq", "err", err)
 	}
 
 	logger.Info("successfully connected to rabbitMq")
 
-	srv := grpcserver.NewServer(svc, logger, q)
+	srv := grpcserver.NewServer(svc, logger, rmq)
 
 	logger.Info("initializing grpc server...")
 

@@ -10,7 +10,7 @@ import (
 
 type Service interface {
 	CreateRoom(ctx context.Context, ownerId uint64, maxViewers uint32) (*store.Room, error)
-	JoinRoom(ctx context.Context, roomId, userId uint64) error
+	JoinRoom(ctx context.Context, roomId, userId uint64) (updatedViewerIdsSlice []uint64, err error)
 }
 
 type service struct {
@@ -39,14 +39,14 @@ func (s service) CreateRoom(ctx context.Context, ownerId uint64, maxViewers uint
 	return room, nil
 }
 
-func (s service) JoinRoom(ctx context.Context, roomId, userId uint64) error {
+func (s service) JoinRoom(ctx context.Context, roomId, userId uint64) ([]uint64, error) {
 	s.liveRooms.mu.Lock()
 	defer s.liveRooms.mu.Unlock()
 
 	if _, exists := s.liveRooms.rooms[roomId]; !exists {
 		room, err := s.repo.GetRoomByID(ctx, roomId)
 		if err != nil {
-			return fmt.Errorf("failed to get room by id '%v': %w", roomId, err)
+			return nil, fmt.Errorf("failed to get room by id '%v': %w", roomId, err)
 		}
 
 		s.liveRooms.rooms[room.Id] = &LiveRoom{
@@ -58,7 +58,7 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId uint64) error {
 	room := s.liveRooms.rooms[roomId]
 	room.viewers = append(room.viewers, userId)
 
-	return nil
+	return room.viewers, nil
 }
 
 func NewService(repo store.RoomRepository) service {

@@ -3,14 +3,14 @@ package contracts
 type Contract string
 
 const (
-	RoomEventViewerJoined Contract = "room.event.user_joined"
-	RoomCmdYtVideoSet     Contract = "room.cmd.yt_video_set"
-	RoomCmdYtVideoPlay    Contract = "room.cmd.yt_video_play"
-	RoomCmdYtVideoPause   Contract = "room.cmd.yt_video_pause"
+	RoomEventViewersUpdated Contract = "room.event.viewers_updated"
+	RoomCmdYtVideoSet       Contract = "room.cmd.yt_video_set"
+	RoomCmdYtVideoPlay      Contract = "room.cmd.yt_video_play"
+	RoomCmdYtVideoPause     Contract = "room.cmd.yt_video_pause"
 )
 
-type RoomEventViewerJoinedData struct {
-	UserId uint64 `json:"user_id"`
+type RoomEventViewersUpdatedData struct {
+	ViewerIds []uint64 `json:"viewer_ids"`
 }
 
 type RoomCmdVideoSetData struct {

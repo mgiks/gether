@@ -11,6 +11,7 @@ func readJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 	var maxBytes int64 = 1_048_576 // 1 MB
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
+	defer r.Body.Close()
 
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
@@ -25,8 +26,8 @@ func readJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 }
 
 func writeJSON(w http.ResponseWriter, status int, data any) error {
-	w.WriteHeader(status)
 	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
 
 	payload, err := json.Marshal(data)
 	if err != nil {

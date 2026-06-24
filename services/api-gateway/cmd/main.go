@@ -4,8 +4,10 @@ import (
 	"net/http"
 
 	c "github.com/go-chi/cors"
+	wsmanager "github.com/mgiks/gether/services/api-gateway/internal/ws-manager"
 	"github.com/mgiks/gether/shared/env"
 	"github.com/mgiks/gether/shared/logging"
+	"github.com/mgiks/gether/shared/messaging"
 )
 
 const (
@@ -28,16 +30,27 @@ func main() {
 		logger.Fatalw("environment variable not set", "key", "FRONTEND_URL")
 	}
 
+	wsMngr := wsmanager.NewWsManager()
+
+	logger.Info("connecting to rabbitMq...")
+
+	rmq, err := messaging.NewRabbitMq()
+	if err != nil {
+		logger.Fatalw("failed to connect to rabbitMq", "err", err)
+	}
+
+	logger.Info("successfully connected to rabbitMq")
+
+	handler := newTransportHandler(logger, wsMngr, rmq)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/rooms", handler.handleCreateRoom)
+	mux.HandleFunc("GET /ws/rooms/{roomId}", handler.handleRoomWebsocket)
+
 	cors := c.New(c.Options{
 		AllowedOrigins: []string{frontEndURL},
 		AllowedMethods: []string{"HEAD", "GET", "POST"},
 	})
-
-	handler := newTransportHandler(logger)
-
-	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/rooms", handler.handleCreateRoom)
-	mux.HandleFunc("GET /ws/rooms/{roomID}", handler.handleRoomWebsocket)
 
 	cors.Handler(mux)
 

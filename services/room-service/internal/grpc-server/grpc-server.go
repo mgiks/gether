@@ -2,13 +2,14 @@ package grpcserver
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"github.com/mgiks/gether/services/room-service/internal/service"
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/logging"
+	"github.com/mgiks/gether/shared/messaging"
 	roomPb "github.com/mgiks/gether/shared/proto/room"
-	"github.com/mgiks/gether/shared/rmq"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -21,7 +22,7 @@ type roomServiceServer struct {
 	roomPb.UnimplementedRoomServiceServer
 	svc    service.Service
 	logger logging.Logger
-	q      rmq.RabbitMq
+	rmq    messaging.RabbitMq
 }
 
 func (s roomServiceServer) CreateRoom(ctx context.Context, r *roomPb.CreateRoomRequest) (*roomPb.CreateRoomResponse, error) {
@@ -36,16 +37,26 @@ func (s roomServiceServer) CreateRoom(ctx context.Context, r *roomPb.CreateRoomR
 }
 
 func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomRequest) (*roomPb.JoinRoomResponse, error) {
-	if err := s.svc.JoinRoom(ctx, r.GetRoomId(), r.GetUserId()); err != nil {
+	viewerIds, err := s.svc.JoinRoom(ctx, r.GetRoomId(), r.GetUserId())
+	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
-	err := s.q.PublishWithContext(
+	data, err := json.Marshal(contracts.RoomEventViewersUpdatedData{
+		ViewerIds: viewerIds,
+	})
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	err = s.rmq.PublishWithContext(
 		ctx,
-		rmq.RoomExchange,
-		string(contracts.RoomEventViewerJoined),
-		contracts.RoomEventViewerJoinedData{
-			UserId: r.UserId,
+		messaging.RoomExchange,
+		string(contracts.RoomEventViewersUpdated),
+		messaging.Message{
+			RecipientIds: viewerIds,
+			RoutingKey:   string(contracts.RoomEventViewersUpdated),
+			Data:         data,
 		},
 	)
 
@@ -58,10 +69,10 @@ func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomReque
 	return nil, nil
 }
 
-func NewServer(svc service.Service, logger logging.Logger, q rmq.RabbitMq) roomServiceServer {
+func NewServer(svc service.Service, logger logging.Logger, q messaging.RabbitMq) roomServiceServer {
 	return roomServiceServer{
 		svc:    svc,
 		logger: logger,
-		q:      q,
+		rmq:    q,
 	}
 }

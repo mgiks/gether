@@ -7,19 +7,21 @@ import (
 )
 
 type InMemStore struct {
-	rooms      map[uint64]*Room
-	lastRoomID uint64
+	rooms         map[uint64]*Room
+	currentRoomId uint64
 	sync.Mutex
 }
 
 func (s *InMemStore) CreateRoom(ctx context.Context, room *Room) error {
 	s.Lock()
-	defer s.Unlock()
+	defer func() {
+		s.Unlock()
+		s.currentRoomId++
+	}()
 
-	defer func() { s.lastRoomID++ }()
-	room.Id = s.lastRoomID
+	room.Id = s.currentRoomId
 
-	s.rooms[s.lastRoomID] = room
+	s.rooms[room.Id] = room
 
 	return nil
 }
@@ -38,7 +40,7 @@ func (s *InMemStore) GetRoomByID(ctx context.Context, id uint64) (Room, error) {
 
 func NewInMemStore() *InMemStore {
 	return &InMemStore{
-		rooms:      make(map[uint64]*Room),
-		lastRoomID: 0,
+		rooms:         make(map[uint64]*Room),
+		currentRoomId: 1,
 	}
 }
