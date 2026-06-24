@@ -12,7 +12,7 @@ if os.name == "nt":
 local_resource(
     name="api-gateway-build",
     cmd=api_gateway_cmd,
-    deps=["./services/api-gateway/cmd/", "./shared/"],
+    deps=["./services/api-gateway/", "./shared/"],
     labels="build",
 )
 
@@ -45,7 +45,7 @@ if os.name == "nt":
 local_resource(
     name="room-service-build",
     cmd=room_service_cmd,
-    deps=["./services/room-service/cmd/", "./shared/"],
+    deps=["./services/room-service/", "./shared/"],
     labels="build",
 )
 
