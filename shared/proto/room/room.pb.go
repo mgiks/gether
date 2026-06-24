@@ -119,8 +119,8 @@ func (x *CreateRoomResponse) GetRoom() *Room {
 
 type JoinRoomRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	RoomId        uint64                 `protobuf:"varint,1,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
-	UserId        uint64                 `protobuf:"varint,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	RoomId        string                 `protobuf:"bytes,1,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -155,18 +155,18 @@ func (*JoinRoomRequest) Descriptor() ([]byte, []int) {
 	return file_room_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *JoinRoomRequest) GetRoomId() uint64 {
+func (x *JoinRoomRequest) GetRoomId() string {
 	if x != nil {
 		return x.RoomId
 	}
-	return 0
+	return ""
 }
 
-func (x *JoinRoomRequest) GetUserId() uint64 {
+func (x *JoinRoomRequest) GetUserId() string {
 	if x != nil {
 		return x.UserId
 	}
-	return 0
+	return ""
 }
 
 type JoinRoomResponse struct {
@@ -287,8 +287,8 @@ const file_room_proto_rawDesc = "" +
 	"\x04room\x18\x01 \x01(\v2\n" +
 	".room.RoomR\x04room\"C\n" +
 	"\x0fJoinRoomRequest\x12\x17\n" +
-	"\aroom_id\x18\x01 \x01(\x04R\x06roomId\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\x04R\x06userId\"\x12\n" +
+	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x12\n" +
 	"\x10JoinRoomResponse\"o\n" +
 	"\x04Room\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x19\n" +

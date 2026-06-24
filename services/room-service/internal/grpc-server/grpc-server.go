@@ -2,11 +2,9 @@ package grpcserver
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 
 	"github.com/mgiks/gether/services/room-service/internal/service"
-	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/logging"
 	"github.com/mgiks/gether/shared/messaging"
 	roomPb "github.com/mgiks/gether/shared/proto/room"
@@ -37,31 +35,8 @@ func (s roomServiceServer) CreateRoom(ctx context.Context, r *roomPb.CreateRoomR
 }
 
 func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomRequest) (*roomPb.JoinRoomResponse, error) {
-	viewerIds, err := s.svc.JoinRoom(ctx, r.GetRoomId(), r.GetUserId())
-	if err != nil {
+	if err := s.svc.JoinRoom(ctx, r.GetRoomId(), r.GetUserId()); err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
-	}
-
-	data, err := json.Marshal(contracts.RoomEventViewersUpdatedData{
-		ViewerIds: viewerIds,
-	})
-	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
-	}
-
-	err = s.rmq.PublishWithContext(
-		ctx,
-		messaging.RoomExchange,
-		string(contracts.RoomEventViewersUpdated),
-		messaging.Message{
-			RecipientIds: viewerIds,
-			Type:         contracts.RoomEventViewersUpdated,
-			Data:         data,
-		},
-	)
-
-	if err != nil {
-		return nil, status.Error(codes.Internal, fmt.Sprintf("failed to publish message: %v", err.Error()))
 	}
 
 	s.logger.Infow("user joined room", "userId", r.UserId, "roomId", r.RoomId)
@@ -69,10 +44,38 @@ func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomReque
 	return nil, nil
 }
 
-func NewServer(svc service.Service, logger logging.Logger, q messaging.RabbitMq) roomServiceServer {
-	return roomServiceServer{
+func NewServer(svc service.Service, logger logging.Logger, rmq messaging.RabbitMq) (roomServiceServer, error) {
+	srv := roomServiceServer{
 		svc:    svc,
 		logger: logger,
-		rmq:    q,
+		rmq:    rmq,
 	}
+
+	queues := []string{messaging.SetYtVideoQueue}
+
+	for _, queue := range queues {
+		ctx := context.Background()
+
+		msgs, err := srv.rmq.ConsumeMessages(ctx, queue)
+		if err != nil {
+			return roomServiceServer{}, fmt.Errorf("failed to start consuming messages: %w", err)
+		}
+
+		go func() {
+			for msg := range msgs {
+				err := srv.svc.HandleRoomMessage(ctx,
+					service.RoomMessage{
+						RoomId: msg.Target.Ids[0],
+						Type:   msg.Type,
+						Data:   msg.Data,
+					})
+
+				if err != nil {
+					srv.logger.Errorw("failed to handle room message", "err", err)
+				}
+			}
+		}()
+	}
+
+	return srv, nil
 }

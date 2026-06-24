@@ -20,22 +20,27 @@ func (q RabbitMq) CloseConn() error {
 }
 
 type Message struct {
-	RecipientIds []uint64           `json:"recepient_ids"`
-	Type         contracts.Contract `json:"type"`
-	Data         json.RawMessage    `json:"data"`
+	Target MessageTarget      `json:"target"`
+	Type   contracts.Contract `json:"type"`
+	Data   json.RawMessage    `json:"data"`
 }
 
-func (q RabbitMq) PublishWithContext(ctx context.Context, exchange, routingKey string, msg Message) error {
+type MessageTarget struct {
+	Type string   `json:"type"`
+	Ids  []string `json:"ids"`
+}
+
+func (q RabbitMq) PublishWithContext(ctx context.Context, exchange string, routingKey contracts.Contract, msg Message) error {
 	body, err := json.Marshal(msg)
 	if err != nil {
 		return fmt.Errorf("failed to marshal message: %w", err)
 	}
 
 	return q.ch.PublishWithContext(ctx,
-		exchange,   // exchange
-		routingKey, // routing key
-		false,      // mandatory
-		false,      // immediate
+		exchange,           // exchange
+		string(routingKey), // routing key
+		false,              // mandatory
+		false,              // immediate
 		amqp.Publishing{
 			DeliveryMode: amqp.Persistent,
 			ContentType:  "application/json",
@@ -71,6 +76,7 @@ func (q RabbitMq) ConsumeMessages(ctx context.Context, queue string) (chan Messa
 
 			msgChan <- m
 		}
+
 		close(msgChan)
 	}()
 
@@ -109,6 +115,8 @@ const (
 
 const (
 	NotifyViewerJoinedQueue = "notify_viewer_joined_queue"
+	NotifyYtVideoSetQueue   = "notify_yt_video_set_queue"
+	SetYtVideoQueue         = "set_yt_video_queue"
 )
 
 func (rmq RabbitMq) declareExchangesAndQueues() error {
@@ -129,9 +137,27 @@ func (rmq RabbitMq) declareExchangesAndQueues() error {
 	err = rmq.declareAndBindQueue(
 		NotifyViewerJoinedQueue,
 		RoomExchange,
-		[]string{
-			string(contracts.RoomEventViewersUpdated),
-		},
+		[]string{string(contracts.RoomEventViewersUpdated)},
+	)
+
+	if err != nil {
+		return err
+	}
+
+	err = rmq.declareAndBindQueue(
+		SetYtVideoQueue,
+		RoomExchange,
+		[]string{string(contracts.RoomCmdSetYtVideo)},
+	)
+
+	if err != nil {
+		return err
+	}
+
+	err = rmq.declareAndBindQueue(
+		NotifyYtVideoSetQueue,
+		RoomExchange,
+		[]string{string(contracts.RoomEventYtVideoUpdated)},
 	)
 
 	if err != nil {

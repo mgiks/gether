@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"strconv"
 
 	"github.com/coder/websocket"
 	"github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
@@ -15,12 +14,13 @@ import (
 
 type wsMsg struct {
 	Type contracts.Contract `json:"type"`
-	Data any                `json:"data"`
+	Data json.RawMessage    `json:"data"`
 }
 
 func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 	queues := []string{
 		messaging.NotifyViewerJoinedQueue,
+		messaging.NotifyYtVideoSetQueue,
 	}
 
 	if err := h.consumeMessages(queues); err != nil {
@@ -35,21 +35,9 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			return
 		}
 
-		roomIdAsUint, err := strconv.ParseUint(roomId, 10, 64)
-		if err != nil {
-			h.badRequest(w, "'roomId' path value can not be parsed as an non-negative int")
-			return
-		}
-
 		userId := r.URL.Query().Get("userId")
 		if userId == "" {
 			h.badRequest(w, "no 'userId' query parameter provided")
-			return
-		}
-
-		userIdAsUint, err := strconv.ParseUint(userId, 10, 64)
-		if err != nil {
-			h.badRequest(w, "'userID' path value can not be parsed as an non-negative int")
 			return
 		}
 
@@ -59,8 +47,8 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			return
 		}
 
-		h.wsManager.AddConn(userIdAsUint, conn)
-		defer h.wsManager.RemoveAndCloseConn(userIdAsUint)
+		h.wsManager.AddConn(userId, conn)
+		defer h.wsManager.RemoveAndCloseConn(userId)
 
 		roomService, err := grpcclients.NewRoomServiceClient()
 		if err != nil {
@@ -69,8 +57,8 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 		}
 
 		_, err = roomService.JoinRoom(r.Context(), &room.JoinRoomRequest{
-			RoomId: roomIdAsUint,
-			UserId: userIdAsUint,
+			RoomId: roomId,
+			UserId: userId,
 		})
 
 		if err != nil {
@@ -81,12 +69,35 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 		ctx := context.Background()
 
 		for {
-			_, msg, err := conn.Read(ctx)
+			_, data, err := conn.Read(ctx)
 			if err != nil {
 				break
 			}
 
-			h.logger.Info(string(msg))
+			var msg wsMsg
+			if err := json.Unmarshal(data, &msg); err != nil {
+				continue
+			}
+
+			switch msg.Type {
+			case contracts.RoomCmdSetYtVideo:
+				err := h.rmq.PublishWithContext(ctx,
+					messaging.RoomExchange,
+					contracts.RoomCmdSetYtVideo,
+					messaging.Message{
+						Target: messaging.MessageTarget{
+							Type: "room",
+							Ids:  []string{roomId},
+						},
+						Type: msg.Type,
+						Data: msg.Data,
+					},
+				)
+
+				if err != nil {
+					continue
+				}
+			}
 		}
 	}, nil
 }
@@ -100,7 +111,7 @@ func (h transportHandler) consumeMessages(queues []string) error {
 
 		go func() {
 			for msg := range msgs {
-				for _, id := range msg.RecipientIds {
+				for _, id := range msg.Target.Ids {
 					m, err := json.Marshal(wsMsg{
 						Type: msg.Type,
 						Data: msg.Data,
@@ -114,7 +125,6 @@ func (h transportHandler) consumeMessages(queues []string) error {
 				}
 			}
 		}()
-
 	}
 
 	return nil

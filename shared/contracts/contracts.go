@@ -4,15 +4,21 @@ type Contract string
 
 const (
 	RoomEventViewersUpdated Contract = "room.event.viewers_updated"
-	RoomCmdYtVideoSet       Contract = "room.cmd.yt_video_set"
-	RoomCmdYtVideoPlay      Contract = "room.cmd.yt_video_play"
-	RoomCmdYtVideoPause     Contract = "room.cmd.yt_video_pause"
+	RoomEventYtVideoUpdated Contract = "room.event.yt_video_updated"
+
+	RoomCmdSetYtVideo   Contract = "room.cmd.set_yt_video"
+	RoomCmdPlayYtVideo  Contract = "room.cmd.play_yt_video"
+	RoomCmdPauseYtVideo Contract = "room.cmd.pause_yt_video"
 )
 
 type RoomEventViewersUpdatedData struct {
-	ViewerIds []uint64 `json:"viewer_ids"`
+	ViewerIds []string `json:"viewer_ids"`
 }
 
-type RoomCmdVideoSetData struct {
+type RoomEventYtVideoUpdatedData struct {
+	VideoId string `json:"video_id"`
+}
+
+type RoomCmdSetYtVideoData struct {
 	VideoId string `json:"video_id"`
 }

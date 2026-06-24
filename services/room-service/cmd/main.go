@@ -22,10 +22,6 @@ func main() {
 
 	logger.Info("starting...")
 
-	storage := store.NewInMemStore()
-
-	svc := service.NewService(storage)
-
 	logger.Info("connecting to rabbitMq...")
 
 	rmq, err := messaging.NewRabbitMq()
@@ -35,9 +31,16 @@ func main() {
 
 	logger.Info("successfully connected to rabbitMq")
 
-	srv := grpcserver.NewServer(svc, logger, rmq)
+	storage := store.NewInMemStore()
+
+	svc := service.NewService(storage, rmq)
 
 	logger.Info("initializing grpc server...")
+
+	srv, err := grpcserver.NewServer(svc, logger, rmq)
+	if err != nil {
+		logger.Fatalw("failed to create grpc server", "err", err)
+	}
 
 	// TODO: add appropriate grpc options
 	grpcOpts := []grpc.ServerOption{}

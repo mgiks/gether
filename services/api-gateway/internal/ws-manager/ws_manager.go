@@ -9,11 +9,11 @@ import (
 )
 
 type WsManager struct {
-	conns map[uint64]*websocket.Conn
+	conns map[string]*websocket.Conn
 	mu    sync.RWMutex
 }
 
-func (m *WsManager) RemoveAndCloseConn(userId uint64) error {
+func (m *WsManager) RemoveAndCloseConn(userId string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -27,14 +27,14 @@ func (m *WsManager) RemoveAndCloseConn(userId uint64) error {
 	return conn.CloseNow()
 }
 
-func (m *WsManager) AddConn(userId uint64, conn *websocket.Conn) {
+func (m *WsManager) AddConn(userId string, conn *websocket.Conn) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
 	m.conns[userId] = conn
 }
 
-func (m *WsManager) WriteMsgToConn(ctx context.Context, userId uint64, msg []byte) error {
+func (m *WsManager) WriteMsgToConn(ctx context.Context, userId string, msg []byte) error {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 
@@ -48,6 +48,6 @@ func (m *WsManager) WriteMsgToConn(ctx context.Context, userId uint64, msg []byt
 
 func NewWsManager() *WsManager {
 	return &WsManager{
-		conns: make(map[uint64]*websocket.Conn),
+		conns: make(map[string]*websocket.Conn),
 	}
 }

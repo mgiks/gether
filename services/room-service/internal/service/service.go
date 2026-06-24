@@ -2,28 +2,40 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"strconv"
 	"sync"
 
 	"github.com/mgiks/gether/services/room-service/internal/store"
+	"github.com/mgiks/gether/shared/contracts"
+	"github.com/mgiks/gether/shared/messaging"
 )
 
 type Service interface {
 	CreateRoom(ctx context.Context, ownerId uint64, maxViewers uint32) (*store.Room, error)
-	JoinRoom(ctx context.Context, roomId, userId uint64) (updatedViewerIdsSlice []uint64, err error)
+	JoinRoom(ctx context.Context, roomId, userId string) error
+	HandleRoomMessage(ctx context.Context, msg RoomMessage) error
+}
+
+type RoomMessage struct {
+	RoomId string
+	Type   contracts.Contract
+	Data   json.RawMessage
 }
 
 type service struct {
 	repo      store.RoomRepository
+	rmq       messaging.RabbitMq
 	liveRooms *struct {
-		rooms map[uint64]*LiveRoom
-		mu    sync.Mutex
+		rooms map[string]*LiveRoom
+		mu    sync.RWMutex
 	}
 }
 
 type LiveRoom struct {
-	ownerId uint64
-	viewers []uint64
+	videoId   string
+	viewerIds []string
 }
 
 func (s service) CreateRoom(ctx context.Context, ownerId uint64, maxViewers uint32) (*store.Room, error) {
@@ -39,35 +51,113 @@ func (s service) CreateRoom(ctx context.Context, ownerId uint64, maxViewers uint
 	return room, nil
 }
 
-func (s service) JoinRoom(ctx context.Context, roomId, userId uint64) ([]uint64, error) {
+func (s service) JoinRoom(ctx context.Context, roomId, userId string) error {
 	s.liveRooms.mu.Lock()
 	defer s.liveRooms.mu.Unlock()
 
 	if _, exists := s.liveRooms.rooms[roomId]; !exists {
-		room, err := s.repo.GetRoomByID(ctx, roomId)
+		roomIdAsUint, err := strconv.ParseUint(roomId, 10, 64)
 		if err != nil {
-			return nil, fmt.Errorf("failed to get room by id '%v': %w", roomId, err)
+			return fmt.Errorf("failed to convert room id '%v' to int: %w", roomId, err)
 		}
 
-		s.liveRooms.rooms[room.Id] = &LiveRoom{
-			ownerId: room.OwnerId,
-			viewers: make([]uint64, 0),
+		_, err = s.repo.GetRoomByID(ctx, roomIdAsUint)
+		if err != nil {
+			return fmt.Errorf("failed to get room by id '%v': %w", roomId, err)
+		}
+
+		s.liveRooms.rooms[roomId] = &LiveRoom{
+			viewerIds: make([]string, 0),
 		}
 	}
 
 	room := s.liveRooms.rooms[roomId]
-	room.viewers = append(room.viewers, userId)
+	room.viewerIds = append(room.viewerIds, userId)
 
-	return room.viewers, nil
+	data, err := json.Marshal(room.viewerIds)
+	if err != nil {
+		return fmt.Errorf("failed to marshal json: %w", err)
+	}
+
+	err = s.rmq.PublishWithContext(
+		ctx,
+		messaging.RoomExchange,
+		contracts.RoomEventViewersUpdated,
+		messaging.Message{
+			Target: messaging.MessageTarget{
+				Type: "user",
+				Ids:  room.viewerIds,
+			},
+			Type: contracts.RoomEventViewersUpdated,
+			Data: data,
+		},
+	)
+
+	if err != nil {
+		return fmt.Errorf("failed to publish message: %w", err)
+	}
+
+	return nil
 }
 
-func NewService(repo store.RoomRepository) service {
+func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
+	s.liveRooms.mu.RLock()
+	room, exists := s.liveRooms.rooms[msg.RoomId]
+	if !exists {
+		s.liveRooms.mu.RUnlock()
+		return fmt.Errorf("room with id '%v' does not exist", msg.RoomId)
+	}
+	s.liveRooms.mu.RUnlock()
+
+	s.liveRooms.mu.Lock()
+	defer s.liveRooms.mu.Unlock()
+
+	switch msg.Type {
+	case contracts.RoomCmdSetYtVideo:
+		var payload contracts.RoomCmdSetYtVideoData
+		if err := json.Unmarshal(msg.Data, &payload); err != nil {
+			return fmt.Errorf("failed to unmarshal message: %w", err)
+		}
+
+		room.videoId = payload.VideoId
+
+		data, err := json.Marshal(contracts.RoomEventYtVideoUpdatedData{
+			VideoId: room.videoId,
+		})
+		if err != nil {
+			return fmt.Errorf("failed to marshal message: %w", err)
+		}
+
+		err = s.rmq.PublishWithContext(
+			ctx,
+			messaging.RoomExchange,
+			contracts.RoomEventYtVideoUpdated,
+			messaging.Message{
+				Target: messaging.MessageTarget{
+					Type: "user",
+					Ids:  room.viewerIds,
+				},
+				Type: contracts.RoomEventYtVideoUpdated,
+				Data: data,
+			},
+		)
+
+		if err != nil {
+			return fmt.Errorf("failed to publish message: %w", err)
+		}
+	}
+
+	return nil
+}
+
+func NewService(repo store.RoomRepository, rmq messaging.RabbitMq) service {
 	return service{
 		repo: repo,
+		rmq:  rmq,
 		liveRooms: &struct {
-			rooms map[uint64]*LiveRoom
-			mu    sync.Mutex
+			rooms map[string]*LiveRoom
+			mu    sync.RWMutex
 		}{
-			rooms: make(map[uint64]*LiveRoom),
+			rooms: make(map[string]*LiveRoom),
 		}}
 }
