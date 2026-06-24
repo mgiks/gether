@@ -55,7 +55,7 @@ func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomReque
 		string(contracts.RoomEventViewersUpdated),
 		messaging.Message{
 			RecipientIds: viewerIds,
-			RoutingKey:   string(contracts.RoomEventViewersUpdated),
+			Type:         contracts.RoomEventViewersUpdated,
 			Data:         data,
 		},
 	)

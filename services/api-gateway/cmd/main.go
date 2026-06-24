@@ -45,7 +45,12 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/rooms", handler.handleCreateRoom)
-	mux.HandleFunc("GET /ws/rooms/{roomId}", handler.handleRoomWebsocket)
+
+	handleRoomWebsocket, err := handler.newRoomWebsocketHandler()
+	if err != nil {
+		logger.Fatalw("failed to create room websocket handler", "err", err)
+	}
+	mux.HandleFunc("GET /ws/rooms/{roomId}", handleRoomWebsocket)
 
 	cors := c.New(c.Options{
 		AllowedOrigins: []string{frontEndURL},

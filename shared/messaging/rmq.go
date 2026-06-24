@@ -20,9 +20,9 @@ func (q RabbitMq) CloseConn() error {
 }
 
 type Message struct {
-	RecipientIds []uint64        `json:"recepient_ids"`
-	RoutingKey   string          `json:"routing_key"`
-	Data         json.RawMessage `json:"data"`
+	RecipientIds []uint64           `json:"recepient_ids"`
+	Type         contracts.Contract `json:"type"`
+	Data         json.RawMessage    `json:"data"`
 }
 
 func (q RabbitMq) PublishWithContext(ctx context.Context, exchange, routingKey string, msg Message) error {
@@ -58,7 +58,7 @@ func (q RabbitMq) ConsumeMessages(ctx context.Context, queue string) (chan Messa
 		return nil, err
 	}
 
-	msgChan := make(chan Message, 10)
+	msgChan := make(chan Message, 100)
 
 	go func() {
 		for msg := range msgs {
