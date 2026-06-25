@@ -1,9 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import "./index.css"
-import MainPage from './MainPage.tsx'
+import MainPage from './pages/MainPage.tsx'
 import { createBrowserRouter, RouterProvider } from 'react-router'
-import RoomPage from './RoomPage.tsx'
+import RoomPage from './pages/RoomPage.tsx'
 
 const router = createBrowserRouter([
   {

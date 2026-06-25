@@ -30,6 +30,7 @@ function MainPage() {
       }
     ).then((resp) => resp.json())
       .then((room) => room as CreateRoomResponse)
+
     navigate(`/room/${room.id}`)
   }
 
@@ -40,7 +41,7 @@ function MainPage() {
 
     const roomId = formData.get("roomId")
 
-    console.log("Submitted value:", roomId)
+    navigate(`/room/${roomId}`)
   }
 
   return (
