@@ -79,3 +79,23 @@ k8s_resource(
     labels="tooling",
 )
 ### RabbitMQ End ###
+
+
+### Web ###
+docker_build(
+    ref="gether/web",
+    dockerfile="./infra/development/docker/web.Dockerfile",
+    live_update=[
+        sync("./web/", "/app/"),
+    ],
+    context=".",
+)
+
+k8s_yaml("./infra/development/k8s/web.yaml")
+
+k8s_resource(
+    workload="web",
+    port_forwards="5173",
+    labels="web",
+)
+### Web End ###
