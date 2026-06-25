@@ -1,58 +1,89 @@
-import { useNavigate, type NavigateFunction } from "react-router"
-import "./MainPage.css"
+import { useNavigate } from "react-router"
+import "./MainPage.scss"
+import React, { useRef } from "react"
+
+type CreateRoomResponse = {
+  id: number
+  owner_id: number
+  max_viewers: number
+  room_code: string
+}
 
 function MainPage() {
+  const JoinRooomModalRef = useRef<HTMLDialogElement | null>(null)
+  const openJoinRoomModal = () => { JoinRooomModalRef.current?.showModal() }
+  const closeJoinRoomModal = () => { JoinRooomModalRef.current?.close() }
+
   const navigate = useNavigate()
 
+  const createRoomHandler = async () => {
+    const room = await fetch(
+      "http://localhost:8080/api/rooms",
+      {
+        method: "POST",
+        body: JSON.stringify(
+          {
+            owner_id: 1,
+            max_viewers: 2,
+          }
+        )
+      }
+    ).then((resp) => resp.json())
+      .then((room) => room as CreateRoomResponse)
+    navigate(`/room/${room.id}`)
+  }
+
+  const joinRoomHandler: React.SubmitEventHandler<HTMLFormElement> = (ev: React.SubmitEvent<HTMLFormElement>) => {
+    ev.preventDefault()
+
+    const formData = new FormData(ev.currentTarget)
+
+    const roomId = formData.get("roomId")
+
+    console.log("Submitted value:", roomId)
+  }
+
   return (
-    <div className="app">
-      <button onClick={newCreateRoomHandler(navigate)}>
+    <div className="main-page">
+      <button onClick={createRoomHandler}>
         Create room
       </button>
-      <button onClick={newJoinRoomHandler(navigate)}>
+      <button onClick={openJoinRoomModal}>
         Join room
       </button>
-    </ div>
+      <JoinRoomModal
+        ref={JoinRooomModalRef}
+        closeModal={closeJoinRoomModal}
+        joinRoomHandler={joinRoomHandler}
+      />
+    </div>
   )
 }
 
-export type YTstate = {
-  userId: string
-  wsType: "create" | "join"
+type JoinRoomModalProps = {
+  ref: React.RefObject<HTMLDialogElement | null>
+  closeModal: () => void
+  joinRoomHandler: React.SubmitEventHandler<HTMLFormElement>
 }
 
-function newCreateRoomHandler(navigate: NavigateFunction) {
-  return async () => {
-    await fetch("http://localhost:8080/api/rooms", {
-      method: "POST",
-      body: JSON.stringify({
-        owner_id: 1,
-        max_viewers: 2,
-      })
-    })
-
-    const state: YTstate = {
-      userId: "1",
-      wsType: "create"
-    }
-
-    navigate("/room", {
-      state: state
-    })
-  }
-}
-
-function newJoinRoomHandler(navigate: NavigateFunction) {
-  return () => {
-    const state: YTstate = {
-      userId: "2",
-      wsType: "join"
-    }
-
-    navigate("/room", {
-      state: state
-    })
-  }
+function JoinRoomModal({ ref, closeModal, joinRoomHandler: joinButtonHandler }: JoinRoomModalProps) {
+  return (
+    <dialog
+      closedby="any"
+      className="modal"
+      id="join-room-modal"
+      ref={ref}
+    >
+      <div className="modal__header">
+        <p>Join Room</p>
+        <button className="modal__close-button" onClick={closeModal}>X</button>
+      </div>
+      <form className="modal__body" onSubmit={joinButtonHandler}>
+        <input type="text" name="roomId" placeholder="Enter room's id" ></input>
+        <button type="submit">Join</button>
+      </form>
+    </dialog>
+  )
 }
 
 export default MainPage
