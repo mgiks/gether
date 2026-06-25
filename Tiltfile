@@ -23,7 +23,8 @@ docker_build_with_restart(
     live_update=[
         sync("build/api-gateway", "/app/api-gateway"),
     ],
-    context="."
+    context=".",
+    only="./build/api-gateway",
 )
 
 k8s_yaml("./infra/development/k8s/api-gateway.yaml")
@@ -56,7 +57,8 @@ docker_build_with_restart(
     live_update=[
         sync("build/room-service", "/app/room-service"),
     ],
-    context="."
+    context=".",
+    only="./build/room-service",
 )
 
 k8s_yaml("./infra/development/k8s/room-service.yaml")
@@ -84,11 +86,12 @@ k8s_resource(
 ### Web ###
 docker_build(
     ref="gether/web",
+    context=".",
     dockerfile="./infra/development/docker/web.Dockerfile",
+    only="./web",
     live_update=[
         sync("./web/", "/app/"),
     ],
-    context=".",
 )
 
 k8s_yaml("./infra/development/k8s/web.yaml")
