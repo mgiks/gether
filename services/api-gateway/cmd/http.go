@@ -15,7 +15,7 @@ type createRoomPayload struct {
 
 func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 	var payload createRoomPayload
-	if err := readJSON(w, r, &payload); err != nil {
+	if err := readJson(w, r, &payload); err != nil {
 		http.Error(w, "invalid json", http.StatusBadRequest)
 		return
 	}
@@ -38,7 +38,7 @@ func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if err := writeJSON(w, http.StatusCreated, resp.GetRoom()); err != nil {
+	if err := writeJson(w, http.StatusCreated, resp.GetRoom()); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }

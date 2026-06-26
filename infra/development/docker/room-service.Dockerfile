@@ -4,4 +4,4 @@ WORKDIR /app
 
 COPY build/room-service build/room-service
 
-ENTRYPOINT [ "/app/buld/room-service" ]
+ENTRYPOINT [ "/app/build/room-service" ]

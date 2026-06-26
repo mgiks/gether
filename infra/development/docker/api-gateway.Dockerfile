@@ -4,4 +4,4 @@ WORKDIR /app
 
 COPY build/api-gateway build/api-gateway
 
-ENTRYPOINT [ "/app/buld/api-gateway" ]
+ENTRYPOINT [ "/app/build/api-gateway" ]

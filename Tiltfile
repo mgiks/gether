@@ -21,7 +21,7 @@ docker_build_with_restart(
     dockerfile="./infra/development/docker/api-gateway.Dockerfile",
     entrypoint=["/app/build/api-gateway"],
     live_update=[
-        sync("build/api-gateway", "/app/api-gateway"),
+        sync("./build/api-gateway", "/app/build/api-gateway"),
     ],
     context=".",
     only="./build/api-gateway",
@@ -55,7 +55,7 @@ docker_build_with_restart(
     dockerfile="./infra/development/docker/room-service.Dockerfile",
     entrypoint=["/app/build/room-service"],
     live_update=[
-        sync("build/room-service", "/app/room-service"),
+        sync("build/room-service", "/app/build/room-service"),
     ],
     context=".",
     only="./build/room-service",

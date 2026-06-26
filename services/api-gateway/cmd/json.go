@@ -7,7 +7,7 @@ import (
 	"net/http"
 )
 
-func readJSON(w http.ResponseWriter, r *http.Request, dst any) error {
+func readJson(w http.ResponseWriter, r *http.Request, dst any) error {
 	var maxBytes int64 = 1_048_576 // 1 MB
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
@@ -25,7 +25,7 @@ func readJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 	return nil
 }
 
-func writeJSON(w http.ResponseWriter, status int, data any) error {
+func writeJson(w http.ResponseWriter, status int, data any) error {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 
