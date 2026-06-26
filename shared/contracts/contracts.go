@@ -3,7 +3,7 @@ package contracts
 type Contract string
 
 const (
-	RoomEventViewersUpdated Contract = "room.event.viewers_updated"
+	RoomEventUsersUpdated   Contract = "room.event.users_updated"
 	RoomEventYtVideoUpdated Contract = "room.event.yt_video_updated"
 
 	RoomCmdSetYtVideo   Contract = "room.cmd.set_yt_video"
@@ -11,8 +11,8 @@ const (
 	RoomCmdPauseYtVideo Contract = "room.cmd.pause_yt_video"
 )
 
-type RoomEventViewersUpdatedData struct {
-	ViewerIds []string `json:"viewer_ids"`
+type RoomEventUsersUpdatedData struct {
+	UserIds []string `json:"user_ids"`
 }
 
 type RoomEventYtVideoUpdatedData struct {

@@ -1,6 +1,9 @@
 import { useNavigate } from "react-router"
 import "./MainPage.scss"
 import React, { useRef } from "react"
+import { BACKEND_API_URL } from "../../consts"
+import { backendEndpoints } from "../../types/contracts"
+import type { RoomPageLocationState } from "./types/types"
 
 type CreateRoomResponse = {
   id: number
@@ -18,7 +21,7 @@ function MainPage() {
 
   const createRoomHandler = async () => {
     const room = await fetch(
-      "http://localhost:8080/api/rooms",
+      `${BACKEND_API_URL}${backendEndpoints.API_ROOMS}`,
       {
         method: "POST",
         body: JSON.stringify(
@@ -31,7 +34,11 @@ function MainPage() {
     ).then((resp) => resp.json())
       .then((room) => room as CreateRoomResponse)
 
-    navigate(`/room/${room.id}`)
+    const roomPageLocationState: RoomPageLocationState = {
+      userRole: "owner"
+    }
+
+    navigate(`/rooms/${room.id}`, { state: roomPageLocationState })
   }
 
   const joinRoomHandler: React.SubmitEventHandler<HTMLFormElement> = (ev: React.SubmitEvent<HTMLFormElement>) => {
@@ -41,7 +48,11 @@ function MainPage() {
 
     const roomId = formData.get("roomId")
 
-    navigate(`/room/${roomId}`)
+    const roomPageLocationState: RoomPageLocationState = {
+      userRole: "viewer"
+    }
+
+    navigate(`/rooms/${roomId}`, { state: roomPageLocationState })
   }
 
   return (
@@ -80,7 +91,7 @@ function JoinRoomModal({ ref, closeModal, joinRoomHandler: joinButtonHandler }: 
         <button className="modal__close-button" onClick={closeModal}>X</button>
       </div>
       <form className="modal__body" onSubmit={joinButtonHandler}>
-        <input type="text" name="roomId" placeholder="Enter room's id" ></input>
+        <input type="text" name="roomId" placeholder="Enter room's id"></input>
         <button type="submit">Join</button>
       </form>
     </dialog>

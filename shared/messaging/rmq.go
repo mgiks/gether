@@ -137,7 +137,7 @@ func (rmq RabbitMq) declareExchangesAndQueues() error {
 	err = rmq.declareAndBindQueue(
 		NotifyViewerJoinedQueue,
 		RoomExchange,
-		[]string{string(contracts.RoomEventViewersUpdated)},
+		[]string{string(contracts.RoomEventUsersUpdated)},
 	)
 
 	if err != nil {

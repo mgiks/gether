@@ -1,23 +1,10 @@
-import { StrictMode } from 'react'
+// import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import "./index.css"
-import MainPage from './pages/MainPage.tsx'
-import { createBrowserRouter, RouterProvider } from 'react-router'
-import RoomPage from './pages/RoomPage.tsx'
-
-const router = createBrowserRouter([
-  {
-    path: "/",
-    Component: MainPage,
-  },
-  {
-    path: "/room/:roomId",
-    Component: RoomPage,
-  }
-])
+import AppRouter from './app/router.tsx'
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
+  // <StrictMode>
+  <AppRouter />
+  // </StrictMode>,
 )

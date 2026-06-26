@@ -34,8 +34,8 @@ type service struct {
 }
 
 type LiveRoom struct {
-	videoId   string
-	viewerIds []string
+	videoId string
+	userIds []string
 }
 
 func (s service) CreateRoom(ctx context.Context, ownerId uint64, maxViewers uint32) (*store.Room, error) {
@@ -67,14 +67,14 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId string) error {
 		}
 
 		s.liveRooms.rooms[roomId] = &LiveRoom{
-			viewerIds: make([]string, 0),
+			userIds: make([]string, 0),
 		}
 	}
 
 	room := s.liveRooms.rooms[roomId]
-	room.viewerIds = append(room.viewerIds, userId)
+	room.userIds = append(room.userIds, userId)
 
-	data, err := json.Marshal(room.viewerIds)
+	data, err := json.Marshal(room.userIds)
 	if err != nil {
 		return fmt.Errorf("failed to marshal json: %w", err)
 	}
@@ -82,19 +82,44 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId string) error {
 	err = s.rmq.PublishWithContext(
 		ctx,
 		messaging.RoomExchange,
-		contracts.RoomEventViewersUpdated,
+		contracts.RoomEventUsersUpdated,
 		messaging.Message{
 			Target: messaging.MessageTarget{
 				Type: "user",
-				Ids:  room.viewerIds,
+				Ids:  room.userIds,
 			},
-			Type: contracts.RoomEventViewersUpdated,
+			Type: contracts.RoomEventUsersUpdated,
 			Data: data,
 		},
 	)
 
 	if err != nil {
-		return fmt.Errorf("failed to publish message: %w", err)
+		return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventUsersUpdated, err)
+	}
+
+	if room.videoId != "" {
+		data, err := json.Marshal(contracts.RoomEventYtVideoUpdatedData{VideoId: room.videoId})
+		if err != nil {
+			return fmt.Errorf("failed to marshal message: %w", err)
+		}
+
+		err = s.rmq.PublishWithContext(
+			ctx,
+			messaging.RoomExchange,
+			contracts.RoomEventYtVideoUpdated,
+			messaging.Message{
+				Target: messaging.MessageTarget{
+					Type: "user",
+					Ids:  []string{userId},
+				},
+				Type: contracts.RoomEventYtVideoUpdated,
+				Data: data,
+			},
+		)
+
+		if err != nil {
+			return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventYtVideoUpdated, err)
+		}
 	}
 
 	return nil
@@ -121,9 +146,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 
 		room.videoId = payload.VideoId
 
-		data, err := json.Marshal(contracts.RoomEventYtVideoUpdatedData{
-			VideoId: room.videoId,
-		})
+		data, err := json.Marshal(contracts.RoomEventYtVideoUpdatedData{VideoId: room.videoId})
 		if err != nil {
 			return fmt.Errorf("failed to marshal message: %w", err)
 		}
@@ -135,7 +158,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			messaging.Message{
 				Target: messaging.MessageTarget{
 					Type: "user",
-					Ids:  room.viewerIds,
+					Ids:  room.userIds,
 				},
 				Type: contracts.RoomEventYtVideoUpdated,
 				Data: data,
@@ -143,7 +166,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		)
 
 		if err != nil {
-			return fmt.Errorf("failed to publish message: %w", err)
+			return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventYtVideoUpdated, err)
 		}
 	}
 
