@@ -41,24 +41,21 @@ func main() {
 
 	logger.Info("successfully connected to rabbitMq")
 
-	handler := newTransportHandler(logger, wsMngr, rmq)
+	transportHandler := newTransportHandler(logger, wsMngr, rmq)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/rooms", handler.handleCreateRoom)
+	mux.HandleFunc("POST /api/rooms", transportHandler.handleCreateRoom)
 
-	handleRoomWebsocket, err := handler.newRoomWebsocketHandler()
+	handleRoomWebsocket, err := transportHandler.newRoomWebsocketHandler()
 	if err != nil {
 		logger.Fatalw("failed to create room websocket handler", "err", err)
 	}
 	mux.HandleFunc("GET /ws/rooms/{roomId}", handleRoomWebsocket)
 
-	cors := c.New(c.Options{
-		AllowedOrigins: []string{frontEndURL},
-		AllowedMethods: []string{"HEAD", "GET", "POST"},
-	})
+	cors := c.New(c.Options{})
 
-	cors.Handler(mux)
+	handler := cors.Handler(mux)
 
 	logger.Infow("http server has started listening", "port", port)
-	logger.Fatalw("http server encountered an error", "err", http.ListenAndServe(port, mux))
+	logger.Fatalw("http server encountered an error", "err", http.ListenAndServe(port, handler))
 }
