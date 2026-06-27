@@ -17,11 +17,19 @@ type RoomCmdSetYtVideoData struct {
 	VideoId string `json:"video_id"`
 }
 
+type RoomCmdPlayYtVideoData struct {
+	SecondsElapsed float64 `json:"seconds_elapsed"`
+}
+
+type RoomCmdPauseYtVideoData struct {
+	SecondsElapsed float64 `json:"seconds_elapsed"`
+}
+
 type RoomEventYtVideoUpdatedData struct {
 	VideoId string `json:"video_id"`
 }
 
-type RoomCmdPauseYtVideoData struct {
+type RoomEventPlayYtVideoData struct {
 	SecondsElapsed float64 `json:"seconds_elapsed"`
 }
 

@@ -7,8 +7,12 @@ export function useYtPlayer() {
 
   const player: Player = {
     playerRef: ytPlayerRef,
-    playVideo() {
-      this.playerRef.current?.getInternalPlayer().playVideo()
+    playVideo(atNseconds) {
+      const player = this.playerRef.current?.getInternalPlayer()
+      if (atNseconds > 0) {
+        player.seekTo(atNseconds, true)
+      }
+      player.playVideo()
     },
     pauseVideo(atNseconds) {
       const player = this.playerRef.current?.getInternalPlayer()

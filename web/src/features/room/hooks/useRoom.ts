@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react"
 import { connectToRoom, exampleVideoId, type WsConn, type WsMsgHandlers } from "../api/ws"
 import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoSet } from "../contracts"
-import type { Player, PlayerOnPause, PlayerOnPlay } from "../types/types"
+import type { Player, PlayerOnPause, PlayerOnPlay, UserRole } from "../types/types"
 
 export function useRoom(
   roomId: string,
   userId: string,
-  role: string,
+  role: UserRole,
   player: Player,
 ) {
   const wsConnRef = useRef<WsConn | null>(null)
@@ -16,18 +16,18 @@ export function useRoom(
     [RoomEventYtVideoSet](data) {
       setVideoId(data.video_id)
     },
-    [RoomEventYtVideoPlayed]() {
-      player.playVideo()
+    [RoomEventYtVideoPlayed](data) {
+      player.playVideo(data.seconds_elapsed)
     },
     [RoomEventYtVideoPaused](data) {
       player.pauseVideo(data.seconds_elapsed)
     }
   }
 
-  const onPlayerPlay: PlayerOnPlay = () => {
+  const onPlayerPlay: PlayerOnPlay = (secondsElapsed) => {
     wsConnRef.current?.sendJson({
       type: RoomCmdPlayYtVideo,
-      data: null,
+      data: { seconds_elapsed: secondsElapsed },
     })
   }
 

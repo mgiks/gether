@@ -13,7 +13,9 @@ function RoomYtPlayer({ ref, videoId, onPlay, onPause }: RoomYtPlayerProps) {
     <YouTube
       ref={ref}
       videoId={videoId}
-      onPlay={onPlay}
+      onPlay={(ev) => {
+        onPlay(ev.target.getCurrentTime() as number)
+      }}
       onPause={(ev) => {
         onPause(ev.target.getCurrentTime() as number)
       }}

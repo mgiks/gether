@@ -172,44 +172,25 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		}
 
 		msgType := contracts.RoomEventYtVideoSet
-
-		err = s.rmq.PublishWithContext(
-			ctx,
-			messaging.RoomExchange,
-			msgType,
-			messaging.Message{
-				Target: messaging.MessageTarget{
-					Type: "user",
-					Ids:  room.userIds,
-				},
-				Type: msgType,
-				Data: data,
-			},
-		)
-
-		if err != nil {
+		if err = s.publishRoomExchangeMsg(ctx, msgType, room.userIds, data); err != nil {
 			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 		}
 
 	case contracts.RoomCmdPlayYtVideo:
+		var payload contracts.RoomCmdPlayYtVideoData
+		if err := json.Unmarshal(msg.Data, &payload); err != nil {
+			return fmt.Errorf("failed to unmarshal message: %w", err)
+		}
+
 		room.videoPlayState = playing
 
-		msgType := contracts.RoomEventYtVideoPlayed
-
-		err := s.rmq.PublishWithContext(
-			ctx,
-			messaging.RoomExchange,
-			msgType,
-			messaging.Message{
-				Target: messaging.MessageTarget{
-					Type: "user",
-					Ids:  room.userIds,
-				},
-				Type: msgType,
-			},
-		)
-
+		data, err := json.Marshal(contracts.RoomEventPlayYtVideoData{SecondsElapsed: room.videoSecondsElapsed})
 		if err != nil {
+			return fmt.Errorf("failed to marshal message: %w", err)
+		}
+
+		msgType := contracts.RoomEventYtVideoPlayed
+		if err = s.publishRoomExchangeMsg(ctx, msgType, room.userIds, data); err != nil {
 			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 		}
 
@@ -228,27 +209,28 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		}
 
 		msgType := contracts.RoomEventYtVideoPaused
-
-		err = s.rmq.PublishWithContext(
-			ctx,
-			messaging.RoomExchange,
-			msgType,
-			messaging.Message{
-				Target: messaging.MessageTarget{
-					Type: "user",
-					Ids:  room.userIds,
-				},
-				Type: msgType,
-				Data: data,
-			},
-		)
-
-		if err != nil {
+		if err = s.publishRoomExchangeMsg(ctx, msgType, room.userIds, data); err != nil {
 			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 		}
 	}
 
 	return nil
+}
+
+func (s service) publishRoomExchangeMsg(ctx context.Context, msgType contracts.Contract, userIds []string, data json.RawMessage) error {
+	return s.rmq.PublishWithContext(
+		ctx,
+		messaging.RoomExchange,
+		msgType,
+		messaging.Message{
+			Target: messaging.MessageTarget{
+				Type: "user",
+				Ids:  userIds,
+			},
+			Type: msgType,
+			Data: data,
+		},
+	)
 }
 
 func NewService(repo store.RoomRepository, rmq messaging.RabbitMq) service {

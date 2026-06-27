@@ -12,7 +12,9 @@ export type RoomCmdPauseYtVideoData = {
 
 export const RoomCmdPlayYtVideo = "room.cmd.play_yt_video"
 export type RoomCmdPlayYtVideoType = typeof RoomCmdPlayYtVideo
-export type RoomCmdPlayYtVideoData = null
+export type RoomCmdPlayYtVideoData = {
+  seconds_elapsed: number
+}
 
 export const RoomEventYtVideoSet = "room.event.yt_video_set"
 export type RoomEventYtVideoSetType = typeof RoomEventYtVideoSet
@@ -28,7 +30,9 @@ export type RoomEvenYtVideoPausedData = {
 
 export const RoomEventYtVideoPlayed = "room.event.yt_video_played"
 export type RoomEventYtVideoPlayedType = typeof RoomEventYtVideoPlayed
-export type RoomEventYtVideoPlayedData = null
+export type RoomEventYtVideoPlayedData = {
+  seconds_elapsed: number
+}
 
 export type RoomEvents = {
   [RoomEventYtVideoSet]: RoomEventYtVideoSetData

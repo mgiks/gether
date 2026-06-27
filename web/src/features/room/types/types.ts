@@ -8,12 +8,14 @@ export type Room = {
   room_code: string
 }
 
+export type UserRole = "owner" | "viewer"
+
 export type Player = {
   playerRef: React.RefObject<YouTube | null>
-  playVideo: () => void
+  playVideo: (atNseconds: number) => void
   pauseVideo: (atNseconds: number) => void
 }
 
-export type PlayerOnPlay = () => void
+export type PlayerOnPlay = (secondsElapsed: number) => void
 
 export type PlayerOnPause = (secondsElapsed: number) => void

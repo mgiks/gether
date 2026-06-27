@@ -1,5 +1,6 @@
 import { BACKEND_WS_URL } from "../../../consts"
 import { RoomCmdSetYtVideo, type RoomCommands, type RoomEvents } from "../contracts"
+import type { UserRole } from "../types/types"
 
 export type WsMsgOutgoing = {
   [K in keyof RoomCommands]: {
@@ -32,7 +33,7 @@ export type WsConn = {
 export function connectToRoom(
   roomId: string,
   userId: string,
-  role: string,
+  role: UserRole,
   handlers: WsMsgHandlers
 ) {
   const conn = new WebSocket(`${BACKEND_WS_URL}${ROOMS_WS_ENDPOINT}${roomId}?userId=${userId}`)
@@ -60,18 +61,20 @@ export function connectToRoom(
     })
   }
 
-  const dispatch = <K extends keyof RoomEvents>(
-    handlers: Partial<WsMsgHandlers>,
-    msg: { type: K, data: RoomEvents[K] }
-  ) => {
-    handlers[msg.type]?.(msg.data)
+  if (role === "viewer") {
+    const dispatch = <K extends keyof RoomEvents>(
+      handlers: Partial<WsMsgHandlers>,
+      msg: { type: K, data: RoomEvents[K] }
+    ) => {
+      handlers[msg.type]?.(msg.data)
+    }
+
+    conn.addEventListener("message", (ev) => {
+      const payload = JSON.parse(ev.data) as WsMsgIncoming
+
+      dispatch(handlers, payload)
+    })
   }
-
-  conn.addEventListener("message", (ev) => {
-    const payload = JSON.parse(ev.data) as WsMsgIncoming
-
-    dispatch(handlers, payload)
-  })
 
   return wsConn
 }
