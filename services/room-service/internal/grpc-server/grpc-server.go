@@ -65,10 +65,12 @@ func NewServer(svc service.Service, logger logging.Logger, rmq messaging.RabbitM
 			for msg := range msgs {
 				err := srv.svc.HandleRoomMessage(ctx,
 					service.RoomMessage{
-						RoomId: msg.Target.Ids[0],
-						Type:   msg.Type,
-						Data:   msg.Data,
-					})
+						SenderId: msg.SenderId,
+						RoomId:   msg.Target.Ids[0],
+						Type:     msg.Type,
+						Data:     msg.Data,
+					},
+				)
 
 				if err != nil {
 					srv.logger.Errorw("failed to handle room message", "err", err)

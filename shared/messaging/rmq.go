@@ -20,9 +20,10 @@ func (q RabbitMq) CloseConn() error {
 }
 
 type Message struct {
-	Target MessageTarget      `json:"target"`
-	Type   contracts.Contract `json:"type"`
-	Data   json.RawMessage    `json:"data"`
+	Target   MessageTarget      `json:"target"`
+	Type     contracts.Contract `json:"type"`
+	Data     json.RawMessage    `json:"data"`
+	SenderId string             `json:"sender_id"`
 }
 
 type MessageTarget struct {
@@ -67,7 +68,6 @@ func (q RabbitMq) ConsumeMessages(ctx context.Context, queue string) (chan Messa
 
 	go func() {
 		for msg := range msgs {
-
 			var m Message
 
 			if err := json.Unmarshal(msg.Body, &m); err != nil {

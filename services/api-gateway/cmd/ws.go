@@ -89,8 +89,9 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 							Type: "room",
 							Ids:  []string{roomId},
 						},
-						Type: msg.Type,
-						Data: msg.Data,
+						Type:     msg.Type,
+						Data:     msg.Data,
+						SenderId: userId,
 					},
 				)
 

@@ -19,9 +19,10 @@ type Service interface {
 }
 
 type RoomMessage struct {
-	RoomId string
-	Type   contracts.Contract
-	Data   json.RawMessage
+	SenderId string
+	RoomId   string
+	Type     contracts.Contract
+	Data     json.RawMessage
 }
 
 type service struct {
@@ -35,6 +36,7 @@ type service struct {
 
 type LiveRoom struct {
 	videoId string
+	ownerId string
 	userIds []string
 }
 
@@ -61,13 +63,16 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId string) error {
 			return fmt.Errorf("failed to convert room id '%v' to int: %w", roomId, err)
 		}
 
-		_, err = s.repo.GetRoomByID(ctx, roomIdAsUint)
+		room, err := s.repo.GetRoomByID(ctx, roomIdAsUint)
 		if err != nil {
 			return fmt.Errorf("failed to get room by id '%v': %w", roomId, err)
 		}
 
+		ownerIdAsString := strconv.FormatUint(room.OwnerId, 10)
+
 		s.liveRooms.rooms[roomId] = &LiveRoom{
 			userIds: make([]string, 0),
+			ownerId: ownerIdAsString,
 		}
 	}
 
@@ -139,6 +144,10 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 
 	switch msg.Type {
 	case contracts.RoomCmdSetYtVideo:
+		if room.ownerId != msg.SenderId {
+			return nil
+		}
+
 		var payload contracts.RoomCmdSetYtVideoData
 		if err := json.Unmarshal(msg.Data, &payload); err != nil {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
