@@ -7,10 +7,10 @@ const (
 	RoomCmdPlayYtVideo  Contract = "room.cmd.play_yt_video"
 	RoomCmdPauseYtVideo Contract = "room.cmd.pause_yt_video"
 
-	RoomEventUsersUpdated   Contract = "room.event.users_updated"
-	RoomEventYtVideoUpdated Contract = "room.event.yt_video_updated"
-	RoomEventYtVideoPlayed  Contract = "room.event.yt_video_played"
-	RoomEventYtVideoPaused  Contract = "room.event.yt_video_paused"
+	RoomEventUsersUpdated  Contract = "room.event.users_updated"
+	RoomEventYtVideoSet    Contract = "room.event.yt_video_set"
+	RoomEventYtVideoPlayed Contract = "room.event.yt_video_played"
+	RoomEventYtVideoPaused Contract = "room.event.yt_video_paused"
 )
 
 type RoomCmdSetYtVideoData struct {

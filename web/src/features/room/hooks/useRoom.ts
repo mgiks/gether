@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { connectToRoom, exampleVideoId, type WsConn, type WsMsgHandlers } from "../api/ws"
-import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoUpdated } from "../contracts"
+import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoSet } from "../contracts"
 import type { Player, PlayerOnPause, PlayerOnPlay } from "../types/types"
 
 export function useRoom(
@@ -13,7 +13,7 @@ export function useRoom(
   const [videoId, setVideoId] = useState(exampleVideoId)
 
   const handlers: WsMsgHandlers = {
-    [RoomEventYtVideoUpdated](data) {
+    [RoomEventYtVideoSet](data) {
       setVideoId(data.video_id)
     },
     [RoomEventYtVideoPlayed]() {

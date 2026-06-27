@@ -122,19 +122,19 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId string) error {
 		err = s.rmq.PublishWithContext(
 			ctx,
 			messaging.RoomExchange,
-			contracts.RoomEventYtVideoUpdated,
+			contracts.RoomEventYtVideoSet,
 			messaging.Message{
 				Target: messaging.MessageTarget{
 					Type: "user",
 					Ids:  []string{userId},
 				},
-				Type: contracts.RoomEventYtVideoUpdated,
+				Type: contracts.RoomEventYtVideoSet,
 				Data: data,
 			},
 		)
 
 		if err != nil {
-			return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventYtVideoUpdated, err)
+			return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventYtVideoSet, err)
 		}
 	}
 
@@ -171,7 +171,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to marshal message: %w", err)
 		}
 
-		msgType := contracts.RoomEventYtVideoUpdated
+		msgType := contracts.RoomEventYtVideoSet
 
 		err = s.rmq.PublishWithContext(
 			ctx,
