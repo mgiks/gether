@@ -1,7 +1,8 @@
 import { useLocation, useParams } from "react-router"
 import { useRoom } from "../../features/room/hooks/useRoom"
-import RoomPlayer from "../../features/room/components/RoomPlayer"
+import RoomYtPlayer from "../../features/room/components/RoomPlayer"
 import type { RoomRouteState } from "../routes/room"
+import { useYtPlayer } from "../../features/room/hooks/useYtPlayer"
 
 function RoomPage() {
   const { roomId } = useParams()
@@ -10,12 +11,18 @@ function RoomPage() {
   }
 
   const location = useLocation()
-  const { userRole } = location.state as RoomRouteState || {}
+  const { userRole, userId } = location.state as RoomRouteState || {}
 
-  const room = useRoom(roomId, Math.floor(Math.random() * 100).toString(), userRole)
+  const player = useYtPlayer()
+  const room = useRoom(roomId, userId, userRole, player)
 
   return <div className="room-page">
-    <RoomPlayer videoId={room.videoId} />
+    <div>{userRole}</div>
+    <RoomYtPlayer
+      ref={player.playerRef}
+      videoId={room.videoId}
+      onPlay={room.onPlayerPlay}
+    />
   </div>
 }
 

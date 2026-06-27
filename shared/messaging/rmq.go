@@ -3,6 +3,7 @@ package messaging
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/mgiks/gether/shared/contracts"
@@ -114,13 +115,17 @@ const (
 )
 
 const (
-	NotifyViewerJoinedQueue = "notify_viewer_joined_queue"
-	NotifyYtVideoSetQueue   = "notify_yt_video_set_queue"
-	SetYtVideoQueue         = "set_yt_video_queue"
+	NotifyViewerJoinedQueue        = "notify_viewer_joined_queue"
+	SetYtVideoQueue                = "set_yt_video_queue"
+	NotifyYtVideoSetQueue          = "notify_yt_video_set_queue"
+	ChangeYtVideoStateQueue        = "change_yt_video_state_queue"
+	NotifyYtVideoStateChangedQueue = "notify_yt_video_state_changed_queue"
 )
 
 func (rmq RabbitMq) declareExchangesAndQueues() error {
-	err := rmq.ch.ExchangeDeclare(
+	errs := []error{}
+
+	errs = append(errs, rmq.ch.ExchangeDeclare(
 		RoomExchange, // name
 		"topic",      // type
 		true,         // durability
@@ -128,43 +133,39 @@ func (rmq RabbitMq) declareExchangesAndQueues() error {
 		false,        // internal
 		false,        // no-wait
 		nil,          // arguments
-	)
+	))
 
-	if err != nil {
-		return fmt.Errorf("failed to declare exchange: %w", err)
-	}
-
-	err = rmq.declareAndBindQueue(
+	errs = append(errs, rmq.declareAndBindQueue(
 		NotifyViewerJoinedQueue,
 		RoomExchange,
 		[]string{string(contracts.RoomEventUsersUpdated)},
-	)
+	))
 
-	if err != nil {
-		return err
-	}
-
-	err = rmq.declareAndBindQueue(
+	errs = append(errs, rmq.declareAndBindQueue(
 		SetYtVideoQueue,
 		RoomExchange,
 		[]string{string(contracts.RoomCmdSetYtVideo)},
-	)
+	))
 
-	if err != nil {
-		return err
-	}
-
-	err = rmq.declareAndBindQueue(
+	errs = append(errs, rmq.declareAndBindQueue(
 		NotifyYtVideoSetQueue,
 		RoomExchange,
 		[]string{string(contracts.RoomEventYtVideoUpdated)},
-	)
+	))
 
-	if err != nil {
-		return err
-	}
+	errs = append(errs, rmq.declareAndBindQueue(
+		ChangeYtVideoStateQueue,
+		RoomExchange,
+		[]string{string(contracts.RoomCmdPlayYtVideo)},
+	))
 
-	return nil
+	errs = append(errs, rmq.declareAndBindQueue(
+		NotifyYtVideoStateChangedQueue,
+		RoomExchange,
+		[]string{string(contracts.RoomEventYtVideoPlayed)},
+	))
+
+	return errors.Join(errs...)
 }
 
 func (rmq RabbitMq) declareAndBindQueue(queue, exchange string, routingKeys []string) error {

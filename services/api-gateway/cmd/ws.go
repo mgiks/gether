@@ -21,6 +21,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 	queues := []string{
 		messaging.NotifyViewerJoinedQueue,
 		messaging.NotifyYtVideoSetQueue,
+		messaging.NotifyYtVideoStateChangedQueue,
 	}
 
 	if err := h.consumeMessages(queues); err != nil {
@@ -80,10 +81,10 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			}
 
 			switch msg.Type {
-			case contracts.RoomCmdSetYtVideo:
+			case contracts.RoomCmdSetYtVideo, contracts.RoomCmdPlayYtVideo:
 				err := h.rmq.PublishWithContext(ctx,
 					messaging.RoomExchange,
-					contracts.RoomCmdSetYtVideo,
+					contracts.Contract(msg.Type),
 					messaging.Message{
 						Target: messaging.MessageTarget{
 							Type: "room",

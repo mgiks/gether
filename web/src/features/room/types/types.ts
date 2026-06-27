@@ -1,3 +1,6 @@
+import type React from "react"
+import type YouTube from "react-youtube"
+
 export type Room = {
   id: number
   owner_id: number
@@ -5,4 +8,7 @@ export type Room = {
   room_code: string
 }
 
-
+export type Player = {
+  playerRef: React.RefObject<YouTube | null>
+  playVideo: () => void
+}

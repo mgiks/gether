@@ -4,7 +4,7 @@ import { RoomCmdSetYtVideo, type RoomContracts, type RoomMsgData, } from "../con
 type MessageType = RoomContracts
 type MessageData = RoomMsgData
 
-type WsMsg = {
+export type WsMsg = {
   type: MessageType,
   data: MessageData,
 }
@@ -14,6 +14,12 @@ export type WsMsgHandlers = Map<MessageType, WsMsgHandler>
 
 export const exampleVideoId = "8HBDE-msUjw"
 const ROOMS_WS_ENDPOINT = "/rooms/"
+
+export type WsConn = {
+  conn: WebSocket
+  sendJson: (data: WsMsg) => void
+  close: () => void
+}
 
 export function connectToRoom(
   roomId: string,
@@ -39,6 +45,7 @@ export function connectToRoom(
 
   conn.addEventListener("message", (ev) => {
     const payload = JSON.parse(ev.data) as WsMsg
+    console.log("WS MESSAGE", payload)
 
     if (handlers.has(payload.type)) {
       handlers.get(payload.type)!(payload.data)
@@ -47,5 +54,17 @@ export function connectToRoom(
     }
   })
 
-  return conn
+  const wsConn: WsConn = {
+    conn: conn,
+    sendJson(data) {
+      const msg = JSON.stringify(data)
+      console.log("SENT JSON", msg)
+      this.conn.send(msg)
+    },
+    close() {
+      this.conn.close()
+    }
+  }
+
+  return wsConn
 }

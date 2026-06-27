@@ -9,8 +9,8 @@ function MainPage() {
   const openModal = () => { modalRef.current?.showModal() }
   const closeModal = () => { modalRef.current?.close() }
 
-  const createRoomHandler = useCreateRoom(1, 3)
-  const joinRoomHandler = useJoinRoom()
+  const createRoomHandler = useCreateRoom("1", 3)
+  const joinRoomHandler = useJoinRoom(Math.floor(Math.random() * 100).toString())
 
   return (
     <div className="main-page">

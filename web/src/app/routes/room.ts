@@ -1,4 +1,5 @@
 export type RoomRouteState = {
+  userId: string
   userRole: "owner" | "viewer";
 };
 

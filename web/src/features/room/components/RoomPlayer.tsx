@@ -1,11 +1,13 @@
-import YouTube from "react-youtube"
+import YouTube, { type YouTubeEvent } from "react-youtube"
 
-type RoomPlayer = {
+export type RoomYtPlayerProps = {
+  ref: React.RefObject<YouTube | null>,
   videoId: string,
+  onPlay?: (event: YouTubeEvent<number>) => void,
 }
 
-function RoomPlayer({ videoId }: RoomPlayer) {
-  return <YouTube videoId={videoId} />
+function RoomYtPlayer({ ref, videoId, onPlay }: RoomYtPlayerProps) {
+  return <YouTube ref={ref} videoId={videoId} onPlay={onPlay} />
 }
 
-export default RoomPlayer
+export default RoomYtPlayer

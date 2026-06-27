@@ -35,10 +35,18 @@ type service struct {
 }
 
 type LiveRoom struct {
-	videoId string
-	ownerId string
-	userIds []string
+	videoState videoState
+	videoId    string
+	ownerId    string
+	userIds    []string
 }
+
+type videoState string
+
+const (
+	unstarted videoState = "unstarted"
+	playing   videoState = "playing"
+)
 
 func (s service) CreateRoom(ctx context.Context, ownerId uint64, maxViewers uint32) (*store.Room, error) {
 	room := &store.Room{
@@ -71,8 +79,9 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId string) error {
 		ownerIdAsString := strconv.FormatUint(room.OwnerId, 10)
 
 		s.liveRooms.rooms[roomId] = &LiveRoom{
-			userIds: make([]string, 0),
-			ownerId: ownerIdAsString,
+			videoState: unstarted,
+			userIds:    make([]string, 0),
+			ownerId:    ownerIdAsString,
 		}
 	}
 
@@ -139,15 +148,15 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 	}
 	s.liveRooms.mu.RUnlock()
 
+	if room.ownerId != msg.SenderId {
+		return nil
+	}
+
 	s.liveRooms.mu.Lock()
 	defer s.liveRooms.mu.Unlock()
 
 	switch msg.Type {
 	case contracts.RoomCmdSetYtVideo:
-		if room.ownerId != msg.SenderId {
-			return nil
-		}
-
 		var payload contracts.RoomCmdSetYtVideoData
 		if err := json.Unmarshal(msg.Data, &payload); err != nil {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
@@ -160,22 +169,46 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to marshal message: %w", err)
 		}
 
+		msgType := contracts.RoomEventYtVideoUpdated
+
 		err = s.rmq.PublishWithContext(
 			ctx,
 			messaging.RoomExchange,
-			contracts.RoomEventYtVideoUpdated,
+			msgType,
 			messaging.Message{
 				Target: messaging.MessageTarget{
 					Type: "user",
 					Ids:  room.userIds,
 				},
-				Type: contracts.RoomEventYtVideoUpdated,
+				Type: msgType,
 				Data: data,
 			},
 		)
 
 		if err != nil {
-			return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventYtVideoUpdated, err)
+			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
+		}
+
+	case contracts.RoomCmdPlayYtVideo:
+		room.videoState = playing
+
+		msgType := contracts.RoomEventYtVideoPlayed
+
+		err := s.rmq.PublishWithContext(
+			ctx,
+			messaging.RoomExchange,
+			msgType,
+			messaging.Message{
+				Target: messaging.MessageTarget{
+					Type: "user",
+					Ids:  room.userIds,
+				},
+				Type: msgType,
+			},
+		)
+
+		if err != nil {
+			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 		}
 	}
 

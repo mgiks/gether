@@ -51,7 +51,10 @@ func NewServer(svc service.Service, logger logging.Logger, rmq messaging.RabbitM
 		rmq:    rmq,
 	}
 
-	queues := []string{messaging.SetYtVideoQueue}
+	queues := []string{
+		messaging.SetYtVideoQueue,
+		messaging.ChangeYtVideoStateQueue,
+	}
 
 	for _, queue := range queues {
 		ctx := context.Background()
