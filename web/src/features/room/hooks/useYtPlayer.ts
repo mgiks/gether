@@ -12,7 +12,7 @@ export function useYtPlayer() {
     },
     pauseVideo(atNseconds) {
       const player = this.playerRef.current?.getInternalPlayer()
-      player.seekTo(atNseconds, false)
+      player.seekTo(atNseconds, true)
       player.pauseVideo()
     },
   }
