@@ -1,5 +1,5 @@
 import { useLocation, useParams } from "react-router"
-import YouTube, { type YouTubeProps } from "react-youtube"
+import YouTube from "react-youtube"
 import { useEffect, useRef, useState } from "react"
 import { backendEndpoints, RoomCmdSetYtVideo, RoomEventYtVideoUpdated, type RoomContracts, type RoomEventYtVideoUpdatedData, } from "../../types/contracts"
 import { BACKEND_WS_URL } from "../../consts"
@@ -10,7 +10,8 @@ type WsMsg = {
   data: any,
 }
 
-const videoId = "8HBDE-msUjw"
+const exampleVideoId = "8HBDE-msUjw"
+
 const roomBaseUrl = `${BACKEND_WS_URL}${backendEndpoints.WS_ROOMS}`
 
 function RoomPage() {
@@ -24,11 +25,13 @@ function RoomPage() {
   const playerRef = useRef<any>(null)
   const wsConnRef = useRef<WebSocket | null>(null)
 
+  const [videoId, setVideoId] = useState(exampleVideoId)
+
   useEffect(() => {
     wsConnRef.current = new WebSocket(`${roomBaseUrl}/${roomId}?userId=${Math.floor(Math.random() * 100)}`)
     const wsConn = wsConnRef.current
 
-    if (userRole == "owner") {
+    if (userRole === "owner") {
       wsConn.addEventListener("open", () => {
         const msg: WsMsg = {
           type: RoomCmdSetYtVideo,
@@ -49,7 +52,7 @@ function RoomPage() {
         case RoomEventYtVideoUpdated:
           const data = payload.data as RoomEventYtVideoUpdatedData
 
-          playerRef.current?.cueVideoById(data.video_id, 0)
+          setVideoId(data.video_id)
           break;
       }
     })
@@ -66,20 +69,14 @@ function RoomPage() {
   const sendVideoPauseEvent = () => {
   }
 
-  const opts: YouTubeProps['opts'] = {
-    height: '500',
-    width: "500",
-    playerVars: {
-      autoplay: 0,
-    }
-  }
-
   return <div>
     <YouTube
+      videoId={videoId}
       onPlay={sendVideoPlayEvent}
       onPause={sendVideoPauseEvent}
-      onReady={(ev) => { playerRef.current = ev.target }}
-      opts={opts}
+      onReady={(ev) => {
+        playerRef.current = ev.target
+      }}
     />
   </div>
 }
