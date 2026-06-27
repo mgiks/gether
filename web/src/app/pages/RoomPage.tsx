@@ -22,6 +22,7 @@ function RoomPage() {
       ref={player.playerRef}
       videoId={room.videoId}
       onPlay={room.onPlayerPlay}
+      onPause={room.onPlayerPause}
     />
   </div>
 }

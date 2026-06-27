@@ -11,4 +11,9 @@ export type Room = {
 export type Player = {
   playerRef: React.RefObject<YouTube | null>
   playVideo: () => void
+  pauseVideo: (atNseconds: number) => void
 }
+
+export type PlayerOnPlay = () => void
+
+export type PlayerOnPause = (secondsElapsed: number) => void

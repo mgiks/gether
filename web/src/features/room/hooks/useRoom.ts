@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { connectToRoom, exampleVideoId, type WsConn, type WsMsgHandlers } from "../api/ws"
-import { RoomCmdPlayYtVideo, RoomEventYtVideoPlayed, RoomEventYtVideoUpdated, type RoomEventYtVideoUpdatedData } from "../contracts"
-import type { Player } from "../types/types"
+import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoUpdated } from "../contracts"
+import type { Player, PlayerOnPause, PlayerOnPlay } from "../types/types"
 
 export function useRoom(
   roomId: string,
@@ -12,21 +12,29 @@ export function useRoom(
   const wsConnRef = useRef<WsConn | null>(null)
   const [videoId, setVideoId] = useState(exampleVideoId)
 
-  const handlers: WsMsgHandlers = new Map()
+  const handlers: WsMsgHandlers = {
+    [RoomEventYtVideoUpdated](data) {
+      setVideoId(data.video_id)
+    },
+    [RoomEventYtVideoPlayed]() {
+      player.playVideo()
+    },
+    [RoomEventYtVideoPaused](data) {
+      player.pauseVideo(data.seconds_elapsed)
+    }
+  }
 
-  handlers.set(RoomEventYtVideoUpdated, (data) => {
-    const payload = data as RoomEventYtVideoUpdatedData
-    setVideoId(payload.video_id)
-  })
-
-  handlers.set(RoomEventYtVideoPlayed, () => {
-    player.playVideo()
-  })
-
-  const onPlayerPlay = () => {
+  const onPlayerPlay: PlayerOnPlay = () => {
     wsConnRef.current?.sendJson({
       type: RoomCmdPlayYtVideo,
       data: null,
+    })
+  }
+
+  const onPlayerPause: PlayerOnPause = (secondsElapsed) => {
+    wsConnRef.current?.sendJson({
+      type: RoomCmdPauseYtVideo,
+      data: { seconds_elapsed: secondsElapsed },
     })
   }
 
@@ -39,5 +47,5 @@ export function useRoom(
     }
   }, [role])
 
-  return { videoId, onPlayerPlay }
+  return { videoId, onPlayerPlay, onPlayerPause }
 }

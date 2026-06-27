@@ -115,10 +115,10 @@ const (
 )
 
 const (
-	NotifyViewerJoinedQueue        = "notify_viewer_joined_queue"
 	SetYtVideoQueue                = "set_yt_video_queue"
-	NotifyYtVideoSetQueue          = "notify_yt_video_set_queue"
 	ChangeYtVideoStateQueue        = "change_yt_video_state_queue"
+	NotifyViewerJoinedQueue        = "notify_viewer_joined_queue"
+	NotifyYtVideoSetQueue          = "notify_yt_video_set_queue"
 	NotifyYtVideoStateChangedQueue = "notify_yt_video_state_changed_queue"
 )
 
@@ -138,37 +138,43 @@ func (rmq RabbitMq) declareExchangesAndQueues() error {
 	errs = append(errs, rmq.declareAndBindQueue(
 		NotifyViewerJoinedQueue,
 		RoomExchange,
-		[]string{string(contracts.RoomEventUsersUpdated)},
+		[]contracts.Contract{contracts.RoomEventUsersUpdated},
 	))
 
 	errs = append(errs, rmq.declareAndBindQueue(
 		SetYtVideoQueue,
 		RoomExchange,
-		[]string{string(contracts.RoomCmdSetYtVideo)},
+		[]contracts.Contract{contracts.RoomCmdSetYtVideo},
 	))
 
 	errs = append(errs, rmq.declareAndBindQueue(
 		NotifyYtVideoSetQueue,
 		RoomExchange,
-		[]string{string(contracts.RoomEventYtVideoUpdated)},
+		[]contracts.Contract{contracts.RoomEventYtVideoUpdated},
 	))
 
 	errs = append(errs, rmq.declareAndBindQueue(
 		ChangeYtVideoStateQueue,
 		RoomExchange,
-		[]string{string(contracts.RoomCmdPlayYtVideo)},
+		[]contracts.Contract{
+			contracts.RoomCmdPlayYtVideo,
+			contracts.RoomCmdPauseYtVideo,
+		},
 	))
 
 	errs = append(errs, rmq.declareAndBindQueue(
 		NotifyYtVideoStateChangedQueue,
 		RoomExchange,
-		[]string{string(contracts.RoomEventYtVideoPlayed)},
+		[]contracts.Contract{
+			contracts.RoomEventYtVideoPlayed,
+			contracts.RoomEventYtVideoPaused,
+		},
 	))
 
 	return errors.Join(errs...)
 }
 
-func (rmq RabbitMq) declareAndBindQueue(queue, exchange string, routingKeys []string) error {
+func (rmq RabbitMq) declareAndBindQueue(queue, exchange string, routingKeys []contracts.Contract) error {
 	_, err := rmq.ch.QueueDeclare(
 		queue, // name
 		true,  // durability
@@ -184,11 +190,11 @@ func (rmq RabbitMq) declareAndBindQueue(queue, exchange string, routingKeys []st
 
 	for _, key := range routingKeys {
 		err := rmq.ch.QueueBind(
-			queue,    // name
-			key,      // key
-			exchange, // exchange
-			false,    // no-wait
-			nil,      // arguments
+			queue,       // name
+			string(key), // key
+			exchange,    // exchange
+			false,       // no-wait
+			nil,         // arguments
 		)
 
 		if err != nil {
