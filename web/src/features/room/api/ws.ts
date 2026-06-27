@@ -41,7 +41,6 @@ export function connectToRoom(
     conn: conn,
     sendJson(data) {
       const msg = JSON.stringify(data)
-      console.log("JSON WS DATA SENT", msg)
       this.conn.send(msg)
     },
     close() {
@@ -70,7 +69,6 @@ export function connectToRoom(
 
   conn.addEventListener("message", (ev) => {
     const payload = JSON.parse(ev.data) as WsMsgIncoming
-    console.log("JSON WS DATA RECEIVED", payload)
 
     dispatch(handlers, payload)
   })
