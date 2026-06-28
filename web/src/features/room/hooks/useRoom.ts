@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { connectToRoom, exampleVideoId, type WsConn, type WsMsgHandlers } from "../api/ws"
 import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomCmdSeekYtVideo, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoSeeked, RoomEventYtVideoSet } from "../contracts"
-import type { Player, PlayerOnPause, PlayerOnPlay, PlayerOnSeek, UserRole } from "../types/types"
+import type { Player, PlayerOnPause, PlayerOnPlay, PlayerOnSeek, Room, UserRole } from "../types/types"
 
 export function useRoom(
   roomId: string,
@@ -13,16 +13,16 @@ export function useRoom(
   const [videoId, setVideoId] = useState(exampleVideoId)
 
   const handlers: WsMsgHandlers = {
-    [RoomEventYtVideoSet](data) {
+    async [RoomEventYtVideoSet](data) {
       setVideoId(data.video_id)
     },
-    [RoomEventYtVideoPlayed](data) {
-      player.playVideo(data.seconds_elapsed)
+    async [RoomEventYtVideoPlayed](data) {
+      await player.playVideo(data.seconds_elapsed)
     },
-    [RoomEventYtVideoPaused](data) {
-      player.pauseVideo(data.seconds_elapsed)
+    async [RoomEventYtVideoPaused](data) {
+      await player.pauseVideo(data.seconds_elapsed)
     },
-    [RoomEventYtVideoSeeked](data) {
+    async [RoomEventYtVideoSeeked](data) {
       player.seekVideo(data.second_to_seek_to)
     }
   }
@@ -57,5 +57,15 @@ export function useRoom(
     }
   }, [role])
 
-  return { videoId, onPlayerPlay, onPlayerPause, onPlayerSeek }
+  let room: Room = {
+    videoId,
+  }
+
+  if (role === "owner") {
+    room.onPlayerPause = onPlayerPause
+    room.onPlayerPlay = onPlayerPlay
+    room.onPlayerSeek = onPlayerSeek
+  }
+
+  return room
 }

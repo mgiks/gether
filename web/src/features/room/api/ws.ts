@@ -18,7 +18,7 @@ export type WsMsgIncoming = {
 
 export type WsMsgHandlers = {
   [K in keyof RoomEvents]:
-  (data: RoomEvents[K]) => void;
+  (data: RoomEvents[K]) => Promise<void>;
 }
 
 export const exampleVideoId = "8HBDE-msUjw"
@@ -62,18 +62,17 @@ export function connectToRoom(
   }
 
   if (role === "viewer") {
-    const dispatch = <K extends keyof RoomEvents>(
+    const dispatch = async <K extends keyof RoomEvents>(
       handlers: Partial<WsMsgHandlers>,
       msg: { type: K, data: RoomEvents[K] }
     ) => {
-      handlers[msg.type]?.(msg.data)
+      await handlers[msg.type]?.(msg.data)
     }
 
-    conn.addEventListener("message", (ev) => {
+    conn.addEventListener("message", async (ev) => {
       const payload = JSON.parse(ev.data) as WsMsgIncoming
-      console.log(payload)
 
-      dispatch(handlers, payload)
+      await dispatch(handlers, payload)
     })
   }
 

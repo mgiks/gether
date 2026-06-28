@@ -10,29 +10,29 @@ export function useYtPlayer() {
     playerRef: ytPlayerRef,
     async playVideo(atNseconds) {
       const player = this.playerRef.current?.getInternalPlayer()
-      const playerCurrentTime = player.getCurrentTime() as number
+      const playerCurrentTimeInSeconds = (await player.getCurrentTime()) as number
 
-      const diffInSeconds = Math.abs(playerCurrentTime - atNseconds)
-      if (atNseconds > 0 && diffInSeconds > allowedTimeDiffInSeconds) {
-        player.seekTo(atNseconds, true)
+      const diffInSeconds = Math.abs(playerCurrentTimeInSeconds - atNseconds)
+      if (diffInSeconds > allowedTimeDiffInSeconds) {
+        await player.seekTo(atNseconds, true)
       }
 
-      player.playVideo()
+      await player.playVideo()
     },
     async pauseVideo(atNseconds) {
       const player = this.playerRef.current?.getInternalPlayer()
-      const playerCurrentTime = player.getCurrentTime() as number
+      const playerCurrentTimeInSeconds = (await player.getCurrentTime()) as number
 
-      const diffInSeconds = Math.abs(playerCurrentTime - atNseconds)
-      if (atNseconds > 0 && diffInSeconds > allowedTimeDiffInSeconds) {
-        player.seekTo(atNseconds, true)
+      const diffInSeconds = Math.abs(playerCurrentTimeInSeconds - atNseconds)
+      if (diffInSeconds > allowedTimeDiffInSeconds) {
+        await player.seekTo(atNseconds, true)
       }
 
-      player.pauseVideo()
+      await player.pauseVideo()
     },
-    seekVideo(toSecond) {
+    async seekVideo(toSecond) {
       const player = this.playerRef.current?.getInternalPlayer()
-      player.seekTo(toSecond, true)
+      await player.seekTo(toSecond, true)
     },
   }
 

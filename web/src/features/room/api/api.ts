@@ -1,9 +1,9 @@
 import { BACKEND_API_URL } from "../../../consts"
-import type { Room } from "../types/types"
+import type { RoomModel } from "../types/types"
 
 const ROOMS_API_ENDPOINT = "/rooms"
 
-export type CreateRoomResponse = Room
+export type CreateRoomResponse = RoomModel
 
 export async function createRoom(ownerId: number, maxViewers: number) {
   const room = await fetch(
