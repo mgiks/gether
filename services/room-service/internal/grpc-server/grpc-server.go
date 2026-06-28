@@ -66,6 +66,8 @@ func NewServer(svc service.Service, logger logging.Logger, rmq messaging.RabbitM
 
 		go func() {
 			for msg := range msgs {
+				logger.DebugW("message received", "type", msg.Type, "data", string(msg.Data))
+
 				err := srv.svc.HandleRoomMessage(ctx,
 					service.RoomMessage{
 						SenderId: msg.SenderId,

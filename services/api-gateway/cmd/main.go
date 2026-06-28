@@ -15,7 +15,7 @@ const (
 )
 
 func main() {
-	logger, err := logging.NewZapLogger("api gateway")
+	logger, err := logging.NewZapLogger("api gateway", true)
 	if err != nil {
 		logger.Fatalw("failed to initialize logger", "err", err)
 	}

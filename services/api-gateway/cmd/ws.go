@@ -85,6 +85,9 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 				contracts.RoomCmdPlayYtVideo,
 				contracts.RoomCmdPauseYtVideo,
 				contracts.RoomCmdSeekYtVideo:
+
+				h.logger.DebugW("ws message received", "msg", msg.Type, "data", string(msg.Data))
+
 				err := h.rmq.PublishWithContext(ctx,
 					messaging.RoomExchange,
 					msg.Type,

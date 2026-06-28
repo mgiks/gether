@@ -9,6 +9,7 @@ import (
 
 	"github.com/mgiks/gether/services/room-service/internal/store"
 	"github.com/mgiks/gether/shared/contracts"
+	"github.com/mgiks/gether/shared/logging"
 	"github.com/mgiks/gether/shared/messaging"
 )
 
@@ -27,19 +28,23 @@ type RoomMessage struct {
 
 type service struct {
 	repo      store.RoomRepository
+	logger    logging.Logger
 	rmq       messaging.RabbitMq
 	liveRooms *struct {
-		rooms map[string]*LiveRoom
+		rooms map[string]*liveRoom
 		mu    sync.RWMutex
 	}
 }
 
-type LiveRoom struct {
+type liveRoom struct {
 	videoPlayState      videoPlayState
 	videoSecondsElapsed float64
 	videoId             string
 	ownerId             string
 	userIds             []string
+	logger              interface {
+		DebugW(msg string, keysAndVals ...any)
+	}
 }
 
 type videoPlayState string
@@ -49,6 +54,21 @@ const (
 	playing   videoPlayState = "playing"
 	paused    videoPlayState = "paused"
 )
+
+func (r *liveRoom) setVideoPlayState(val videoPlayState, msgType contracts.Contract) {
+	r.logger.DebugW("room 'videoPlayState' updated", "msgType", msgType, "old", r.videoPlayState, "new", val)
+	r.videoPlayState = val
+}
+
+func (r *liveRoom) setVideoSecondsElapsed(val float64, msgType contracts.Contract) {
+	r.logger.DebugW("room 'videoSecondsElapsed' updated", "msgType", msgType, "old", r.videoSecondsElapsed, "new", val)
+	r.videoSecondsElapsed = val
+}
+
+func (r *liveRoom) setVideoId(val string, msgType contracts.Contract) {
+	r.logger.DebugW("room 'videoId' updated", "msgType", msgType, "old", r.videoId, "new", val)
+	r.videoId = val
+}
 
 func (s service) CreateRoom(ctx context.Context, ownerId uint64, maxViewers uint32) (*store.Room, error) {
 	room := &store.Room{
@@ -80,10 +100,11 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId string) error {
 
 		ownerIdAsString := strconv.FormatUint(room.OwnerId, 10)
 
-		s.liveRooms.rooms[roomId] = &LiveRoom{
+		s.liveRooms.rooms[roomId] = &liveRoom{
 			videoPlayState: unstarted,
 			userIds:        make([]string, 0),
 			ownerId:        ownerIdAsString,
+			logger:         s.logger,
 		}
 	}
 
@@ -164,7 +185,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
 		}
 
-		room.videoId = payload.VideoId
+		room.setVideoId(payload.VideoId, msg.Type)
 
 		data, err := json.Marshal(contracts.RoomEventYtVideoUpdatedData{VideoId: room.videoId})
 		if err != nil {
@@ -182,8 +203,8 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
 		}
 
-		room.videoPlayState = playing
-		room.videoSecondsElapsed = payload.SecondsElapsed
+		room.setVideoPlayState(playing, msg.Type)
+		room.setVideoSecondsElapsed(payload.SecondsElapsed, msg.Type)
 
 		data, err := json.Marshal(contracts.RoomEventPlayYtVideoData{SecondsElapsed: room.videoSecondsElapsed})
 		if err != nil {
@@ -201,8 +222,8 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
 		}
 
-		room.videoPlayState = paused
-		room.videoSecondsElapsed = payload.SecondsElapsed
+		room.setVideoPlayState(paused, msg.Type)
+		room.setVideoSecondsElapsed(payload.SecondsElapsed, msg.Type)
 
 		data, err := json.Marshal(contracts.RoomEvenYtVideoPausedData{SecondsElapsed: room.videoSecondsElapsed})
 		if err != nil {
@@ -220,8 +241,8 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
 		}
 
-		room.videoPlayState = paused
-		room.videoSecondsElapsed = payload.SecondToSeekTo
+		room.setVideoPlayState(paused, msg.Type)
+		room.setVideoSecondsElapsed(payload.SecondToSeekTo, msg.Type)
 
 		data, err := json.Marshal(contracts.RoomEventYtVideoSeekedData{SecondToSeekTo: room.videoSecondsElapsed})
 		if err != nil {
@@ -253,14 +274,15 @@ func (s service) publishRoomExchangeMsg(ctx context.Context, msgType contracts.C
 	)
 }
 
-func NewService(repo store.RoomRepository, rmq messaging.RabbitMq) service {
+func NewService(repo store.RoomRepository, logger logging.Logger, rmq messaging.RabbitMq) service {
 	return service{
-		repo: repo,
-		rmq:  rmq,
+		repo:   repo,
+		logger: logger,
+		rmq:    rmq,
 		liveRooms: &struct {
-			rooms map[string]*LiveRoom
+			rooms map[string]*liveRoom
 			mu    sync.RWMutex
 		}{
-			rooms: make(map[string]*LiveRoom),
+			rooms: make(map[string]*liveRoom),
 		}}
 }

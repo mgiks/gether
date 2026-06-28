@@ -15,7 +15,7 @@ import (
 const port = ":9090"
 
 func main() {
-	logger, err := logging.NewZapLogger("room service")
+	logger, err := logging.NewZapLogger("room service", true)
 	if err != nil {
 		logger.Fatalw("failed to initialize logger", "err", err)
 	}
@@ -33,7 +33,7 @@ func main() {
 
 	storage := store.NewInMemStore()
 
-	svc := service.NewService(storage, rmq)
+	svc := service.NewService(storage, logger, rmq)
 
 	logger.Info("initializing grpc server...")
 

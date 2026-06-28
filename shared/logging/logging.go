@@ -10,9 +10,39 @@ type Logger interface {
 	Infow(msg string, keysAndValues ...any)
 	Info(args ...any)
 	Fatalw(msg string, keysAndValues ...any)
+	DebugW(msg string, keysAndValues ...any)
 }
 
-func NewZapLogger(serviceName string) (*zap.SugaredLogger, error) {
+type ZapLogger struct {
+	logger *zap.SugaredLogger
+	debug  bool
+}
+
+func (l ZapLogger) Errorw(msg string, keysAndValues ...any) {
+	l.logger.Errorw(msg, keysAndValues...)
+}
+
+func (l ZapLogger) Infow(msg string, keysAndValues ...any) {
+	l.logger.Infow(msg, keysAndValues...)
+}
+
+func (l ZapLogger) Info(args ...any) {
+	l.logger.Info(args...)
+}
+
+func (l ZapLogger) Fatalw(msg string, keysAndValues ...any) {
+	l.logger.Fatalw(msg, keysAndValues...)
+}
+
+func (l ZapLogger) DebugW(msg string, keysAndValues ...any) {
+	if !l.debug {
+		return
+	}
+
+	l.logger.Debugw(msg, keysAndValues...)
+}
+
+func NewZapLogger(serviceName string, debug bool) (ZapLogger, error) {
 	var (
 		l   *zap.Logger
 		err error
@@ -27,11 +57,14 @@ func NewZapLogger(serviceName string) (*zap.SugaredLogger, error) {
 	}
 
 	if err != nil {
-		return nil, err
+		return ZapLogger{}, err
 	}
 
 	sugar := l.Sugar()
 	sugar = sugar.With("service", serviceName)
 
-	return sugar, nil
+	return ZapLogger{
+		logger: sugar,
+		debug:  debug,
+	}, nil
 }
