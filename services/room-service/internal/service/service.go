@@ -183,6 +183,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		}
 
 		room.videoPlayState = playing
+		room.videoSecondsElapsed = payload.SecondsElapsed
 
 		data, err := json.Marshal(contracts.RoomEventPlayYtVideoData{SecondsElapsed: room.videoSecondsElapsed})
 		if err != nil {
