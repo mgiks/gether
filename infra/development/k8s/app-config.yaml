@@ -4,3 +4,5 @@ metadata:
   name: app-config
 data:
   ENVIRONMENT: "development"
+  DEBUG: "false"
+  GATEWAY_HTTP_ADDR: ":8080"

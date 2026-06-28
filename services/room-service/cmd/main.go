@@ -6,6 +6,7 @@ import (
 	grpcserver "github.com/mgiks/gether/services/room-service/internal/grpc-server"
 	"github.com/mgiks/gether/services/room-service/internal/service"
 	"github.com/mgiks/gether/services/room-service/internal/store"
+	"github.com/mgiks/gether/shared/env"
 	"github.com/mgiks/gether/shared/logging"
 	"github.com/mgiks/gether/shared/messaging"
 	"github.com/mgiks/gether/shared/proto/room"
@@ -15,7 +16,9 @@ import (
 const port = ":9090"
 
 func main() {
-	logger, err := logging.NewZapLogger("room service", false)
+	debugMode := env.GetBool("DEBUG", false)
+
+	logger, err := logging.NewZapLogger("room service", debugMode)
 	if err != nil {
 		logger.Fatalw("failed to initialize logger", "err", err)
 	}

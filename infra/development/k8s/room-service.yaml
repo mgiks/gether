@@ -26,6 +26,18 @@ spec:
               cpu: "125m"
 
           env:
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: ENVIRONMENT
+
+            - name: DEBUG
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: DEBUG
+
             - name: RABBITMQ_URI
               valueFrom:
                 secretKeyRef:

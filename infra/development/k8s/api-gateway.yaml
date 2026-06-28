@@ -24,6 +24,24 @@ spec:
             limits:
               memory: "128Mi"
               cpu: "125m"
+          env:
+            - name: GATEWAY_HTTP_ADDR
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: GATEWAY_HTTP_ADDR
+
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: ENVIRONMENT
+
+            - name: DEBUG
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: DEBUG
 ---
 apiVersion: v1
 kind: Service

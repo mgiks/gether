@@ -10,12 +10,12 @@ import (
 	"github.com/mgiks/gether/shared/messaging"
 )
 
-const (
-	port = ":8080"
-)
+var port = env.GetString("GATEWAY_HTTP_ADDR", ":8080")
 
 func main() {
-	logger, err := logging.NewZapLogger("api gateway", false)
+	debugMode := env.GetBool("DEBUG", false)
+
+	logger, err := logging.NewZapLogger("api gateway", debugMode)
 	if err != nil {
 		logger.Fatalw("failed to initialize logger", "err", err)
 	}
