@@ -13,6 +13,7 @@ export type RoomYtPlayerProps = {
 function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerProps) {
   const lastTimeStampInSecondsRef = useRef(0)
   const intervalTimeoutInMs = 500
+  const intervalTimeoutInSeconds = intervalTimeoutInMs / 1000
   const nonSeekTimeWindowInSeconds = 0.1
 
   useEffect(() => {
@@ -30,7 +31,7 @@ function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerPro
 
         const timeDiffInSeconds = playerCurrentTime - lastTimeStampInSeconds
 
-        if (timeDiffInSeconds < 0 || timeDiffInSeconds > (nonSeekTimeWindowInSeconds)) {
+        if (timeDiffInSeconds < 0 || timeDiffInSeconds > (intervalTimeoutInSeconds + nonSeekTimeWindowInSeconds)) {
           onSeek(playerCurrentTime)
         }
       },
