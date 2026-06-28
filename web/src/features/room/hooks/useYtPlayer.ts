@@ -10,7 +10,7 @@ export function useYtPlayer() {
     playerRef: ytPlayerRef,
     async playVideo(atNseconds) {
       const player = this.playerRef.current?.getInternalPlayer()
-      const playerCurrentTime = await player.getCurrentTime() as number
+      const playerCurrentTime = player.getCurrentTime() as number
 
       const diffInSeconds = Math.abs(playerCurrentTime - atNseconds)
       if (atNseconds > 0 && diffInSeconds > allowedTimeDiffInSeconds) {
@@ -21,7 +21,7 @@ export function useYtPlayer() {
     },
     async pauseVideo(atNseconds) {
       const player = this.playerRef.current?.getInternalPlayer()
-      const playerCurrentTime = await player.getCurrentTime() as number
+      const playerCurrentTime = player.getCurrentTime() as number
 
       const diffInSeconds = Math.abs(playerCurrentTime - atNseconds)
       if (atNseconds > 0 && diffInSeconds > allowedTimeDiffInSeconds) {
