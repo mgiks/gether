@@ -71,6 +71,7 @@ export function connectToRoom(
 
     conn.addEventListener("message", (ev) => {
       const payload = JSON.parse(ev.data) as WsMsgIncoming
+      console.log(payload)
 
       dispatch(handlers, payload)
     })

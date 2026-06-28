@@ -6,11 +6,13 @@ const (
 	RoomCmdSetYtVideo   Contract = "room.cmd.set_yt_video"
 	RoomCmdPlayYtVideo  Contract = "room.cmd.play_yt_video"
 	RoomCmdPauseYtVideo Contract = "room.cmd.pause_yt_video"
+	RoomCmdSeekYtVideo  Contract = "room.cmd.seek_yt_video"
 
 	RoomEventUsersUpdated  Contract = "room.event.users_updated"
 	RoomEventYtVideoSet    Contract = "room.event.yt_video_set"
 	RoomEventYtVideoPlayed Contract = "room.event.yt_video_played"
 	RoomEventYtVideoPaused Contract = "room.event.yt_video_paused"
+	RoomEventYtVideoSeeked Contract = "room.event.yt_video_seeked"
 )
 
 type RoomCmdSetYtVideoData struct {
@@ -25,6 +27,10 @@ type RoomCmdPauseYtVideoData struct {
 	SecondsElapsed float64 `json:"seconds_elapsed"`
 }
 
+type RoomCmdSeekYtVideoData struct {
+	SecondToSeekTo float64 `json:"second_to_seek_to"`
+}
+
 type RoomEventYtVideoUpdatedData struct {
 	VideoId string `json:"video_id"`
 }
@@ -35,6 +41,10 @@ type RoomEventPlayYtVideoData struct {
 
 type RoomEvenYtVideoPausedData struct {
 	SecondsElapsed float64 `json:"seconds_elapsed"`
+}
+
+type RoomEventYtVideoSeekedData struct {
+	SecondToSeekTo float64 `json:"second_to_seek_to"`
 }
 
 type RoomEventUsersUpdatedData struct {

@@ -1,6 +1,6 @@
 import { useLocation, useParams } from "react-router"
 import { useRoom } from "../../features/room/hooks/useRoom"
-import RoomYtPlayer from "../../features/room/components/RoomPlayer"
+import RoomYtPlayer from "../../features/room/components/RoomYtPlayer"
 import type { RoomRouteState } from "../routes/room"
 import { useYtPlayer } from "../../features/room/hooks/useYtPlayer"
 
@@ -23,6 +23,7 @@ function RoomPage() {
       videoId={room.videoId}
       onPlay={room.onPlayerPlay}
       onPause={room.onPlayerPause}
+      onSeek={room.onPlayerSeek}
     />
   </div>
 }

@@ -212,6 +212,25 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		if err = s.publishRoomExchangeMsg(ctx, msgType, room.userIds, data); err != nil {
 			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 		}
+
+	case contracts.RoomCmdSeekYtVideo:
+		var payload contracts.RoomCmdSeekYtVideoData
+		if err := json.Unmarshal(msg.Data, &payload); err != nil {
+			return fmt.Errorf("failed to unmarshal message: %w", err)
+		}
+
+		room.videoPlayState = paused
+		room.videoSecondsElapsed = payload.SecondToSeekTo
+
+		data, err := json.Marshal(contracts.RoomEventYtVideoSeekedData{SecondToSeekTo: room.videoSecondsElapsed})
+		if err != nil {
+			return fmt.Errorf("failed to marshal message: %w", err)
+		}
+
+		msgType := contracts.RoomEventYtVideoSeeked
+		if err = s.publishRoomExchangeMsg(ctx, msgType, room.userIds, data); err != nil {
+			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
+		}
 	}
 
 	return nil

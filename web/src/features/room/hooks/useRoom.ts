@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { connectToRoom, exampleVideoId, type WsConn, type WsMsgHandlers } from "../api/ws"
-import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoSet } from "../contracts"
-import type { Player, PlayerOnPause, PlayerOnPlay, UserRole } from "../types/types"
+import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomCmdSeekYtVideo, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoSeeked, RoomEventYtVideoSet } from "../contracts"
+import type { Player, PlayerOnPause, PlayerOnPlay, PlayerOnSeek, UserRole } from "../types/types"
 
 export function useRoom(
   roomId: string,
@@ -21,6 +21,9 @@ export function useRoom(
     },
     [RoomEventYtVideoPaused](data) {
       player.pauseVideo(data.seconds_elapsed)
+    },
+    [RoomEventYtVideoSeeked](data) {
+      player.seekVideo(data.second_to_seek_to)
     }
   }
 
@@ -38,6 +41,14 @@ export function useRoom(
     })
   }
 
+  const onPlayerSeek: PlayerOnSeek = (toSecond) => {
+    console.log("SEEKED TO:", toSecond)
+    wsConnRef.current?.sendJson({
+      type: RoomCmdSeekYtVideo,
+      data: { second_to_seek_to: toSecond }
+    })
+  }
+
   useEffect(() => {
     wsConnRef.current = connectToRoom(roomId, userId, role, handlers)
 
@@ -47,5 +58,5 @@ export function useRoom(
     }
   }, [role])
 
-  return { videoId, onPlayerPlay, onPlayerPause }
+  return { videoId, onPlayerPlay, onPlayerPause, onPlayerSeek }
 }

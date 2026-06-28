@@ -81,7 +81,10 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			}
 
 			switch msg.Type {
-			case contracts.RoomCmdSetYtVideo, contracts.RoomCmdPlayYtVideo, contracts.RoomCmdPauseYtVideo:
+			case contracts.RoomCmdSetYtVideo,
+				contracts.RoomCmdPlayYtVideo,
+				contracts.RoomCmdPauseYtVideo,
+				contracts.RoomCmdSeekYtVideo:
 				err := h.rmq.PublishWithContext(ctx,
 					messaging.RoomExchange,
 					msg.Type,

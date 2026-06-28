@@ -159,6 +159,7 @@ func (rmq RabbitMq) declareExchangesAndQueues() error {
 		[]contracts.Contract{
 			contracts.RoomCmdPlayYtVideo,
 			contracts.RoomCmdPauseYtVideo,
+			contracts.RoomCmdSeekYtVideo,
 		},
 	))
 
@@ -168,6 +169,7 @@ func (rmq RabbitMq) declareExchangesAndQueues() error {
 		[]contracts.Contract{
 			contracts.RoomEventYtVideoPlayed,
 			contracts.RoomEventYtVideoPaused,
+			contracts.RoomEventYtVideoSeeked,
 		},
 	))
 

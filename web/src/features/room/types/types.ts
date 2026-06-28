@@ -14,8 +14,11 @@ export type Player = {
   playerRef: React.RefObject<YouTube | null>
   playVideo: (atNseconds: number) => void
   pauseVideo: (atNseconds: number) => void
+  seekVideo: (toSecond: number) => void
 }
 
 export type PlayerOnPlay = (secondsElapsed: number) => void
 
 export type PlayerOnPause = (secondsElapsed: number) => void
+
+export type PlayerOnSeek = (toSecond: number) => void

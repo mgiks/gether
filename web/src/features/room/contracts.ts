@@ -16,6 +16,12 @@ export type RoomCmdPlayYtVideoData = {
   seconds_elapsed: number
 }
 
+export const RoomCmdSeekYtVideo = "room.cmd.seek_yt_video"
+export type RoomCmdSeekYtVideoType = typeof RoomCmdSeekYtVideo
+export type RoomCmdSeekYtVideoData = {
+  second_to_seek_to: number
+}
+
 export const RoomEventYtVideoSet = "room.event.yt_video_set"
 export type RoomEventYtVideoSetType = typeof RoomEventYtVideoSet
 export type RoomEventYtVideoSetData = {
@@ -34,16 +40,22 @@ export type RoomEventYtVideoPlayedData = {
   seconds_elapsed: number
 }
 
-export type RoomEvents = {
-  [RoomEventYtVideoSet]: RoomEventYtVideoSetData
-  [RoomEventYtVideoPlayed]: RoomEventYtVideoPlayedData,
-  [RoomEventYtVideoPaused]: RoomEvenYtVideoPausedData,
+export const RoomEventYtVideoSeeked = "room.event.yt_video_seeked"
+export type RoomEventYtVideoSeekedType = typeof RoomEventYtVideoSeeked
+export type RoomEventYtVideoSeekedData = {
+  second_to_seek_to: number
 }
 
 export type RoomCommands = {
   [RoomCmdSetYtVideo]: RoomCmdSetYtVideoData,
   [RoomCmdPlayYtVideo]: RoomCmdPlayYtVideoData,
   [RoomCmdPauseYtVideo]: RoomCmdPauseYtVideoData,
+  [RoomCmdSeekYtVideo]: RoomCmdSeekYtVideoData,
 }
 
-
+export type RoomEvents = {
+  [RoomEventYtVideoSet]: RoomEventYtVideoSetData
+  [RoomEventYtVideoPlayed]: RoomEventYtVideoPlayedData,
+  [RoomEventYtVideoPaused]: RoomEvenYtVideoPausedData,
+  [RoomEventYtVideoSeeked]: RoomEventYtVideoSeekedData,
+}
