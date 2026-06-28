@@ -1,6 +1,7 @@
 import YouTube from "react-youtube"
 import type { PlayerOnPause, PlayerOnPlay, PlayerOnSeek } from "../types/types"
 import { useEffect, useRef } from "react"
+import { debouncer } from "../utils/utils"
 
 export type RoomYtPlayerProps = {
   ref: React.RefObject<YouTube | null>,
@@ -10,9 +11,12 @@ export type RoomYtPlayerProps = {
   onSeek: PlayerOnSeek,
 }
 
+const debounceWaitInMs = 600
+const debounce = debouncer(debounceWaitInMs)
+
 function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerProps) {
   const lastTimeStampInSecondsRef = useRef(0)
-  const intervalTimeoutInMs = 500
+  const intervalTimeoutInMs = 400
   const intervalTimeoutInSeconds = intervalTimeoutInMs / 1000
   const nonSeekTimeWindowInSeconds = 0.1
 
@@ -24,15 +28,15 @@ function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerPro
         }
 
         const player = await ref.current.getInternalPlayer()
-        const playerCurrentTime = (await player.getCurrentTime()) as number
+        const playerCurrentTimeInSeconds = (await player.getCurrentTime()) as number
 
         const lastTimeStampInSeconds = lastTimeStampInSecondsRef.current
-        lastTimeStampInSecondsRef.current = playerCurrentTime
+        lastTimeStampInSecondsRef.current = playerCurrentTimeInSeconds
 
-        const timeDiffInSeconds = playerCurrentTime - lastTimeStampInSeconds
+        const timeDiffInSeconds = playerCurrentTimeInSeconds - lastTimeStampInSeconds
 
         if (timeDiffInSeconds < 0 || timeDiffInSeconds > (intervalTimeoutInSeconds + nonSeekTimeWindowInSeconds)) {
-          onSeek(playerCurrentTime)
+          debounce(() => onSeek(playerCurrentTimeInSeconds))
         }
       },
       intervalTimeoutInMs

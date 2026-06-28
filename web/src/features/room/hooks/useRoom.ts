@@ -42,7 +42,6 @@ export function useRoom(
   }
 
   const onPlayerSeek: PlayerOnSeek = (toSecond) => {
-    console.log("SEEKED TO:", toSecond)
     wsConnRef.current?.sendJson({
       type: RoomCmdSeekYtVideo,
       data: { second_to_seek_to: toSecond }
