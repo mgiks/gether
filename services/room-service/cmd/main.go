@@ -15,7 +15,7 @@ import (
 const port = ":9090"
 
 func main() {
-	logger, err := logging.NewZapLogger("room service", true)
+	logger, err := logging.NewZapLogger("room service", false)
 	if err != nil {
 		logger.Fatalw("failed to initialize logger", "err", err)
 	}
