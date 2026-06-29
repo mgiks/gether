@@ -1,10 +1,11 @@
 export type JoinRoomModalProps = {
   ref: React.RefObject<HTMLDialogElement | null>
+  inputRef: React.RefObject<HTMLInputElement | null>
   onCloseButtonClick: () => void
   onJoin: React.SubmitEventHandler<HTMLFormElement>
 }
 
-function JoinRoomModal({ ref, onCloseButtonClick, onJoin }: JoinRoomModalProps) {
+function JoinRoomModal({ ref, inputRef, onCloseButtonClick, onJoin }: JoinRoomModalProps) {
   return (
     <dialog
       closedby="any"
@@ -17,7 +18,7 @@ function JoinRoomModal({ ref, onCloseButtonClick, onJoin }: JoinRoomModalProps) 
         <button className="modal__close-button" onClick={onCloseButtonClick}>X</button>
       </div>
       <form className="modal__body" onSubmit={onJoin}>
-        <input type="text" name="roomId" placeholder="Enter room's id"></input>
+        <input type="text" name="roomId" placeholder="Enter room's id" ref={inputRef} />
         <button type="submit">Join</button>
       </form>
     </dialog>
