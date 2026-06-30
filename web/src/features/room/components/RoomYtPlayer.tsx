@@ -11,6 +11,8 @@ export type RoomYtPlayerProps = {
   onSeek?: PlayerOnSeek,
 }
 
+const YtPlayerStatePaused = 2
+
 const debounceWaitInMs = 600
 const debounce = debouncer(debounceWaitInMs)
 
@@ -32,6 +34,12 @@ function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerPro
         }
 
         const player = await ref.current.getInternalPlayer()
+
+        const isVideoPaused = ((await player.getPlayerState()) as number) === YtPlayerStatePaused
+        if (!isVideoPaused) {
+          return
+        }
+
         const playerCurrentTimeInSeconds = (await player.getCurrentTime()) as number
 
         const lastTimeStampInSeconds = lastTimeStampInSecondsRef.current
