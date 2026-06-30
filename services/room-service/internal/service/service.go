@@ -144,7 +144,6 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
 		}
 
-		room.SetVideoPlayState(roommanager.VideoPaused, msg.Type)
 		room.SetVideoSecondsElapsed(payload.SecondToSeekTo, msg.Type)
 
 		data, err := json.Marshal(contracts.RoomEventYtVideoSeekedData(payload))
