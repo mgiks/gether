@@ -1,7 +1,7 @@
 import YouTube from "react-youtube"
 import type { PlayerOnPause, PlayerOnPlay, PlayerOnSeek } from "../types/types"
 import { useEffect, useRef } from "react"
-import { debouncer } from "../utils/utils"
+import { useDebounce } from "../hooks/useDebouncer"
 
 export type RoomYtPlayerProps = {
   ref: React.RefObject<YouTube | null>,
@@ -14,13 +14,14 @@ export type RoomYtPlayerProps = {
 const YtPlayerStatePaused = 2
 
 const debounceWaitInMs = 600
-const debounce = debouncer(debounceWaitInMs)
 
 function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerProps) {
   const lastTimeStampInSecondsRef = useRef(0)
   const intervalTimeoutInMs = 400
   const intervalTimeoutInSeconds = intervalTimeoutInMs / 1000
   const nonSeekTimeWindowInSeconds = 0.1
+
+  const debounce = useDebounce(debounceWaitInMs)
 
   useEffect(() => {
     if (!onSeek) {
@@ -69,7 +70,7 @@ function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerPro
         debounce(async () => onPlay?.((await ev.target.getCurrentTime()) as number))
       }}
       onPause={async (ev) => {
-        onPause?.((await ev.target.getCurrentTime()) as number)
+        debounce(async () => onPause?.((await ev.target.getCurrentTime()) as number))
       }}
     />
   )
