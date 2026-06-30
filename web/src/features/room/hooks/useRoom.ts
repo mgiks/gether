@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { connectToRoom, exampleVideoId, type WsConn, type WsMsgHandlers } from "../api/ws"
-import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomCmdSeekYtVideo, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoSeeked, RoomEventYtVideoSet } from "../contracts"
+import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomCmdSeekYtVideo, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoProgressUpdated, RoomEventYtVideoSeeked, RoomEventYtVideoSet, RoomQueryYtVideoProgress, RoomStateYtVideoProgress } from "../contracts"
 import type { Player, PlayerOnPause, PlayerOnPlay, PlayerOnSeek, Room, UserRole } from "../types/types"
 
 export function useRoom(
@@ -23,7 +23,16 @@ export function useRoom(
       await player.pauseVideo(data.seconds_elapsed)
     },
     async [RoomEventYtVideoSeeked](data) {
-      player.seekVideo(data.second_to_seek_to)
+      await player.seekVideo(data.second_to_seek_to)
+    },
+    async [RoomEventYtVideoProgressUpdated](data) {
+      await player.adjustVideoProgress(data.seconds_elapsed)
+    },
+    async [RoomQueryYtVideoProgress]() {
+      wsConnRef.current?.sendJson({
+        type: RoomStateYtVideoProgress,
+        data: { seconds_elapsed: await player.getCurrentSecondsElapsed() }
+      })
     }
   }
 

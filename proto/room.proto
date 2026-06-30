@@ -11,7 +11,7 @@ service RoomService {
 
 message CreateRoomRequest {
   uint64 owner_id = 1;
-  uint32 max_viewers = 2;
+  int32 max_viewers = 2;
 }
 
 message CreateRoomResponse {
@@ -28,6 +28,6 @@ message JoinRoomResponse {}
 message Room {
   uint64 id = 1;
   uint64 owner_id = 2;
-  uint32 max_viewers = 3;
+  int32 max_viewers = 3;
   string room_code = 4;
 }

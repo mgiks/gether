@@ -24,7 +24,7 @@ type roomServiceServer struct {
 }
 
 func (s roomServiceServer) CreateRoom(ctx context.Context, r *roomPb.CreateRoomRequest) (*roomPb.CreateRoomResponse, error) {
-	room, err := s.svc.CreateRoom(ctx, r.GetOwnerId(), r.GetMaxViewers())
+	room, err := s.svc.CreateRoom(ctx, r.GetOwnerId(), int(r.GetMaxViewers()))
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
@@ -66,7 +66,7 @@ func NewServer(svc service.Service, logger logging.Logger, rmq messaging.RabbitM
 
 		go func() {
 			for msg := range msgs {
-				logger.DebugW("message received", "type", msg.Type, "data", string(msg.Data))
+				logger.Debugw("message received", "type", msg.Type, "data", string(msg.Data))
 
 				err := srv.svc.HandleRoomMessage(ctx,
 					service.RoomMessage{

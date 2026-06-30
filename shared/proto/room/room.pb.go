@@ -24,7 +24,7 @@ const (
 type CreateRoomRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	OwnerId       uint64                 `protobuf:"varint,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
-	MaxViewers    uint32                 `protobuf:"varint,2,opt,name=max_viewers,json=maxViewers,proto3" json:"max_viewers,omitempty"`
+	MaxViewers    int32                  `protobuf:"varint,2,opt,name=max_viewers,json=maxViewers,proto3" json:"max_viewers,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -66,7 +66,7 @@ func (x *CreateRoomRequest) GetOwnerId() uint64 {
 	return 0
 }
 
-func (x *CreateRoomRequest) GetMaxViewers() uint32 {
+func (x *CreateRoomRequest) GetMaxViewers() int32 {
 	if x != nil {
 		return x.MaxViewers
 	}
@@ -209,7 +209,7 @@ type Room struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	OwnerId       uint64                 `protobuf:"varint,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
-	MaxViewers    uint32                 `protobuf:"varint,3,opt,name=max_viewers,json=maxViewers,proto3" json:"max_viewers,omitempty"`
+	MaxViewers    int32                  `protobuf:"varint,3,opt,name=max_viewers,json=maxViewers,proto3" json:"max_viewers,omitempty"`
 	RoomCode      string                 `protobuf:"bytes,4,opt,name=room_code,json=roomCode,proto3" json:"room_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -259,7 +259,7 @@ func (x *Room) GetOwnerId() uint64 {
 	return 0
 }
 
-func (x *Room) GetMaxViewers() uint32 {
+func (x *Room) GetMaxViewers() int32 {
 	if x != nil {
 		return x.MaxViewers
 	}
@@ -281,7 +281,7 @@ const file_room_proto_rawDesc = "" +
 	"room.proto\x12\x04room\"O\n" +
 	"\x11CreateRoomRequest\x12\x19\n" +
 	"\bowner_id\x18\x01 \x01(\x04R\aownerId\x12\x1f\n" +
-	"\vmax_viewers\x18\x02 \x01(\rR\n" +
+	"\vmax_viewers\x18\x02 \x01(\x05R\n" +
 	"maxViewers\"4\n" +
 	"\x12CreateRoomResponse\x12\x1e\n" +
 	"\x04room\x18\x01 \x01(\v2\n" +
@@ -293,7 +293,7 @@ const file_room_proto_rawDesc = "" +
 	"\x04Room\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x19\n" +
 	"\bowner_id\x18\x02 \x01(\x04R\aownerId\x12\x1f\n" +
-	"\vmax_viewers\x18\x03 \x01(\rR\n" +
+	"\vmax_viewers\x18\x03 \x01(\x05R\n" +
 	"maxViewers\x12\x1b\n" +
 	"\troom_code\x18\x04 \x01(\tR\broomCode2\x89\x01\n" +
 	"\vRoomService\x12?\n" +

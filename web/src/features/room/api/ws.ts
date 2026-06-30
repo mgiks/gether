@@ -1,24 +1,24 @@
 import { BACKEND_WS_URL } from "../../../consts"
-import { RoomCmdSetYtVideo, type RoomCommands, type RoomEvents } from "../contracts"
+import { RoomCmdSetYtVideo, type RoomOutgoing, type RoomIncoming } from "../contracts"
 import type { UserRole } from "../types/types"
 
 export type WsMsgOutgoing = {
-  [K in keyof RoomCommands]: {
+  [K in keyof RoomOutgoing]: {
     type: K,
-    data: RoomCommands[K],
+    data: RoomOutgoing[K],
   }
-}[keyof RoomCommands]
+}[keyof RoomOutgoing]
 
 export type WsMsgIncoming = {
-  [K in keyof RoomEvents]: {
+  [K in keyof RoomIncoming]: {
     type: K,
-    data: RoomEvents[K],
+    data: RoomIncoming[K],
   }
-}[keyof RoomEvents]
+}[keyof RoomIncoming]
 
 export type WsMsgHandlers = {
-  [K in keyof RoomEvents]:
-  (data: RoomEvents[K]) => Promise<void>;
+  [K in keyof RoomIncoming]:
+  (data: RoomIncoming[K]) => Promise<void>;
 }
 
 export const exampleVideoId = "8HBDE-msUjw"
@@ -61,20 +61,19 @@ export function connectToRoom(
     })
   }
 
-  if (role === "viewer") {
-    const dispatch = async <K extends keyof RoomEvents>(
-      handlers: Partial<WsMsgHandlers>,
-      msg: { type: K, data: RoomEvents[K] }
-    ) => {
-      await handlers[msg.type]?.(msg.data)
-    }
-
-    conn.addEventListener("message", async (ev) => {
-      const payload = JSON.parse(ev.data) as WsMsgIncoming
-
-      await dispatch(handlers, payload)
-    })
+  const dispatch = async <K extends keyof RoomIncoming>(
+    handlers: Partial<WsMsgHandlers>,
+    msg: { type: K, data: RoomIncoming[K] }
+  ) => {
+    await handlers[msg.type]?.(msg.data)
   }
+
+  conn.addEventListener("message", async (ev) => {
+    const payload = JSON.parse(ev.data) as WsMsgIncoming
+    console.log(payload)
+
+    await dispatch(handlers, payload)
+  })
 
   return wsConn
 }

@@ -10,7 +10,7 @@ type Logger interface {
 	Infow(msg string, keysAndValues ...any)
 	Info(args ...any)
 	Fatalw(msg string, keysAndValues ...any)
-	DebugW(msg string, keysAndValues ...any)
+	Debugw(msg string, keysAndValues ...any)
 }
 
 type ZapLogger struct {
@@ -34,7 +34,7 @@ func (l ZapLogger) Fatalw(msg string, keysAndValues ...any) {
 	l.logger.Fatalw(msg, keysAndValues...)
 }
 
-func (l ZapLogger) DebugW(msg string, keysAndValues ...any) {
+func (l ZapLogger) Debugw(msg string, keysAndValues ...any) {
 	if !l.debug {
 		return
 	}

@@ -4,6 +4,7 @@ import (
 	"net"
 
 	grpcserver "github.com/mgiks/gether/services/room-service/internal/grpc-server"
+	roommanager "github.com/mgiks/gether/services/room-service/internal/room-manager"
 	"github.com/mgiks/gether/services/room-service/internal/service"
 	"github.com/mgiks/gether/services/room-service/internal/store"
 	"github.com/mgiks/gether/shared/env"
@@ -36,7 +37,9 @@ func main() {
 
 	storage := store.NewInMemStore()
 
-	svc := service.NewService(storage, logger, rmq)
+	roomMngr := roommanager.NewRoomManager()
+
+	svc := service.NewService(storage, roomMngr, logger, rmq)
 
 	logger.Info("initializing grpc server...")
 

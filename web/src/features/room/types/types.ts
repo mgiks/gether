@@ -22,6 +22,8 @@ export type Player = {
   playVideo: (atNseconds: number) => Promise<void>
   pauseVideo: (atNseconds: number) => Promise<void>
   seekVideo: (toSecond: number) => Promise<void>
+  adjustVideoProgress: (secondsElapsed: number) => Promise<void>
+  getCurrentSecondsElapsed: () => Promise<number>
 }
 
 export type PlayerOnPlay = (secondsElapsed: number) => void

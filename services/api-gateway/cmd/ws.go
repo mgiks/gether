@@ -22,6 +22,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 		messaging.NotifyViewerJoinedQueue,
 		messaging.NotifyYtVideoSetQueue,
 		messaging.NotifyYtVideoStateChangedQueue,
+		messaging.SendQueryQueue,
 	}
 
 	if err := h.consumeMessages(queues); err != nil {
@@ -84,9 +85,10 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			case contracts.RoomCmdSetYtVideo,
 				contracts.RoomCmdPlayYtVideo,
 				contracts.RoomCmdPauseYtVideo,
-				contracts.RoomCmdSeekYtVideo:
+				contracts.RoomCmdSeekYtVideo,
+				contracts.RoomStateYtVideoProgress:
 
-				h.logger.DebugW("ws message received", "msg", msg.Type, "data", string(msg.Data))
+				h.logger.Debugw("ws message received", "msg", msg.Type, "data", string(msg.Data))
 
 				err := h.rmq.PublishWithContext(ctx,
 					messaging.RoomExchange,
@@ -129,7 +131,11 @@ func (h transportHandler) consumeMessages(queues []string) error {
 						continue
 					}
 
-					h.wsManager.WriteMsgToConn(context.Background(), id, m)
+					if err := h.wsManager.WriteMsgToConn(context.Background(), id, m); err != nil {
+						continue
+					}
+
+					h.logger.Debugw("ws message sent", "msg", msg.Type, "data", string(msg.Data))
 				}
 			}
 		}()

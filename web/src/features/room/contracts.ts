@@ -46,16 +46,36 @@ export type RoomEventYtVideoSeekedData = {
   second_to_seek_to: number
 }
 
-export type RoomCommands = {
+
+export const RoomEventYtVideoProgressUpdated = "room.event.yt_video_progress_updated"
+export type RoomEventYtVideoProgressUpdatedType = typeof RoomEventYtVideoProgressUpdated
+export type RoomEventYtVideoProgressUpdatedData = {
+  seconds_elapsed: number
+}
+
+export const RoomQueryYtVideoProgress = "room.query.yt_video_progress"
+export type RoomQueryYtVideoProgressType = typeof RoomQueryYtVideoProgress
+export type RoomQueryYtVideoProgressData = null
+
+export const RoomStateYtVideoProgress = "room.state.yt_video_progress"
+export type RoomStateYtVideoProgressType = typeof RoomStateYtVideoProgress
+export type RoomStateYtVideoProgressData = {
+  seconds_elapsed: number
+}
+
+export type RoomOutgoing = {
   [RoomCmdSetYtVideo]: RoomCmdSetYtVideoData,
   [RoomCmdPlayYtVideo]: RoomCmdPlayYtVideoData,
   [RoomCmdPauseYtVideo]: RoomCmdPauseYtVideoData,
   [RoomCmdSeekYtVideo]: RoomCmdSeekYtVideoData,
+  [RoomStateYtVideoProgress]: RoomStateYtVideoProgressData,
 }
 
-export type RoomEvents = {
+export type RoomIncoming = {
   [RoomEventYtVideoSet]: RoomEventYtVideoSetData
   [RoomEventYtVideoPlayed]: RoomEventYtVideoPlayedData,
   [RoomEventYtVideoPaused]: RoomEvenYtVideoPausedData,
   [RoomEventYtVideoSeeked]: RoomEventYtVideoSeekedData,
+  [RoomEventYtVideoProgressUpdated]: RoomEventYtVideoProgressUpdatedData,
+  [RoomQueryYtVideoProgress]: RoomQueryYtVideoProgressData,
 }
