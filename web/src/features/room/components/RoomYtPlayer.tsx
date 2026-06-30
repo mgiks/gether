@@ -66,7 +66,7 @@ function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerPro
       ref={ref}
       videoId={videoId}
       onPlay={async (ev) => {
-        onPlay?.((await ev.target.getCurrentTime()) as number)
+        debounce(async () => onPlay?.((await ev.target.getCurrentTime()) as number))
       }}
       onPause={async (ev) => {
         onPause?.((await ev.target.getCurrentTime()) as number)
