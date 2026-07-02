@@ -10,6 +10,7 @@ export function useRoom(
   player: Player,
 ) {
   const wsConnRef = useRef<WsConn | null>(null)
+
   const [videoId, setVideoId] = useState(exampleVideoId)
 
   const initialPlayerState: PlayerState = {
@@ -18,7 +19,7 @@ export function useRoom(
   }
   const playerState = useRef(initialPlayerState)
 
-  const incrementSecondsElapsedIntervalId = useRef(-1)
+  const incrementSecondsElapsedIntervalIds = useRef<number[]>([])
   const incrementSecondsElapsed = () => {
     playerState.current.secondsElapsed += 1
   }
@@ -34,15 +35,15 @@ export function useRoom(
       await player.seekTo(data.seconds_elapsed)
       await player.playVideo()
 
-      incrementSecondsElapsedIntervalId.current = setInterval(incrementSecondsElapsed, 1000)
+      incrementSecondsElapsedIntervalIds.current.push(setInterval(incrementSecondsElapsed, 1000))
     },
     async [RoomEventYtVideoPaused](data) {
       playerState.current.playState = PlayState.PAUSED
       playerState.current.secondsElapsed = data.seconds_elapsed
 
-      clearInterval(incrementSecondsElapsedIntervalId.current)
+      clearIntervals(incrementSecondsElapsedIntervalIds.current)
 
-      player.seekTo(data.seconds_elapsed)
+      await player.seekTo(data.seconds_elapsed)
       player.pauseVideo()
     },
     async [RoomEventYtVideoSeeked](data) {
@@ -51,6 +52,9 @@ export function useRoom(
       player.seekTo(data.second_to_seek_to)
     },
     async [RoomEventYtVideoProgressUpdated](data) {
+      clearIntervals(incrementSecondsElapsedIntervalIds.current)
+      incrementSecondsElapsedIntervalIds.current.push(setInterval(incrementSecondsElapsed, 1000))
+
       playerState.current.secondsElapsed = data.seconds_elapsed
     },
     async[RoomQueryYtVideoProgress]() {
@@ -122,7 +126,7 @@ export function useRoom(
       const timeDiffInSeconds = Math.abs(targetPlayerState.secondsElapsed - (await player.getCurrentSecondsElapsed()))
 
       if (timeDiffInSeconds > 0.8) {
-        await player.seekTo(targetPlayerState.secondsElapsed)
+        player.seekTo(targetPlayerState.secondsElapsed)
       }
     }
 
@@ -141,4 +145,12 @@ export function useRoom(
   }
 
   return room
+}
+
+function clearIntervals(intervalIds: number[]) {
+  for (const intervalId of intervalIds) {
+    clearInterval(intervalId)
+  }
+
+  intervalIds.length = 0
 }
