@@ -10,6 +10,8 @@ export type RoomModel = {
 
 export type Room = {
   videoId: string
+  ownerName: string
+  viewerNames: string[]
   onPlayerPlay?: PlayerOnPlay
   onPlayerPause?: PlayerOnPause
   onPlayerSeek?: PlayerOnSeek

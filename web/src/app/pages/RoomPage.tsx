@@ -3,6 +3,7 @@ import { useRoom } from "../../features/room/hooks/useRoom"
 import RoomYtPlayer from "../../features/room/components/RoomYtPlayer"
 import type { RoomRouteState } from "../routes/room"
 import { useYtPlayer } from "../../features/room/hooks/useYtPlayer"
+import PlayerList from "../../features/room/components/PlayerList"
 
 function RoomPage() {
   const { roomId } = useParams()
@@ -24,6 +25,11 @@ function RoomPage() {
       onPlay={room.onPlayerPlay}
       onPause={room.onPlayerPause}
       onSeek={room.onPlayerSeek}
+    />
+    <PlayerList
+      userName={userId}
+      ownerName={room.ownerName}
+      viewerNames={room.viewerNames}
     />
   </div>
 }

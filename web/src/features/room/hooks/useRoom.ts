@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { connectToRoom, exampleVideoId, type WsConn, type WsMsgHandlers } from "../api/ws"
-import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomCmdSeekYtVideo, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoProgressUpdated, RoomEventYtVideoSeeked, RoomEventYtVideoSet, RoomQueryYtVideoProgress, RoomStateYtVideoProgress } from "../contracts"
+import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomCmdSeekYtVideo, RoomEventUsersUpdated, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoProgressUpdated, RoomEventYtVideoSeeked, RoomEventYtVideoSet, RoomQueryYtVideoProgress, RoomStateYtVideoProgress } from "../contracts"
 import { PlayState, type Player, type PlayerOnPause, type PlayerOnPlay, type PlayerOnSeek, type PlayerState, type Room, type UserRole } from "../types/types"
 
 export function useRoom(
@@ -12,6 +12,8 @@ export function useRoom(
   const wsConnRef = useRef<WsConn | null>(null)
 
   const [videoId, setVideoId] = useState(exampleVideoId)
+  const [ownerName, setOwnerName] = useState("")
+  const [viewerNames, setViewerNames] = useState<string[]>([])
 
   const initialPlayerState: PlayerState = {
     playState: PlayState.UNSTARTED,
@@ -56,6 +58,10 @@ export function useRoom(
       incrementSecondsElapsedIntervalIds.current.push(setInterval(incrementSecondsElapsed, 1000))
 
       playerState.current.secondsElapsed = data.seconds_elapsed
+    },
+    async [RoomEventUsersUpdated](data) {
+      setOwnerName(data.owner_id)
+      setViewerNames(data.viewer_ids)
     },
     async[RoomQueryYtVideoProgress]() {
       player.getCurrentSecondsElapsed().then((secondsElapsed) => {
@@ -136,6 +142,8 @@ export function useRoom(
 
   let room: Room = {
     videoId,
+    ownerName,
+    viewerNames,
   }
 
   if (role === "owner") {

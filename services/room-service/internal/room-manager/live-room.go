@@ -43,20 +43,20 @@ func (r *liveRoom) AddUser(ctx context.Context, userId string) error {
 
 	if userId == r.owner.id {
 		r.owner.connected = true
-		return nil
+	} else {
+		r.viewer.ids = append(r.viewer.ids, userId)
 	}
 
-	r.viewer.ids = append(r.viewer.ids, userId)
-
-	viewerIds := r.viewer.ids
-
-	userIds := []string{r.owner.id}
-	userIds = append(userIds, viewerIds...)
-
-	data, err := json.Marshal(userIds)
+	data, err := json.Marshal(contracts.RoomEventUsersUpdatedData{
+		OwnerId:   r.owner.id,
+		ViewerIds: r.viewer.ids,
+	})
 	if err != nil {
 		return fmt.Errorf("failed to marshal json: %w", err)
 	}
+
+	userIds := []string{r.owner.id}
+	userIds = append(userIds, r.viewer.ids...)
 
 	err = r.msgPublisher.PublishWithContext(
 		ctx,
@@ -65,7 +65,7 @@ func (r *liveRoom) AddUser(ctx context.Context, userId string) error {
 		messaging.Message{
 			Target: messaging.MessageTarget{
 				Type: "user",
-				Ids:  viewerIds,
+				Ids:  userIds,
 			},
 			Type: contracts.RoomEventUsersUpdated,
 			Data: data,
@@ -142,10 +142,6 @@ func (r *liveRoom) PublishToViewers(ctx context.Context, msgType contracts.Contr
 			Data: data,
 		},
 	)
-}
-
-func (r *liveRoom) OwnerId() string {
-	return r.owner.id
 }
 
 func (r *liveRoom) IsOwner(userId string) bool {

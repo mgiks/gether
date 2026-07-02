@@ -52,7 +52,8 @@ type RoomEventYtVideoSeekedData struct {
 }
 
 type RoomEventUsersUpdatedData struct {
-	UserIds []string `json:"user_ids"`
+	OwnerId   string   `json:"owner_id"`
+	ViewerIds []string `json:"viewer_ids"`
 }
 
 type RoomEventYtVideoProgressUpdatedData struct {

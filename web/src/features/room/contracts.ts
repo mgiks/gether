@@ -63,6 +63,13 @@ export type RoomStateYtVideoProgressData = {
   seconds_elapsed: number
 }
 
+export const RoomEventUsersUpdated = "room.event.users_updated"
+export type RoomEventUsersUpdatedType = typeof RoomEventUsersUpdated
+export type RoomEventUsersUpdatedData = {
+  owner_id: string
+  viewer_ids: string[]
+}
+
 export type RoomOutgoing = {
   [RoomCmdSetYtVideo]: RoomCmdSetYtVideoData,
   [RoomCmdPlayYtVideo]: RoomCmdPlayYtVideoData,
@@ -77,5 +84,6 @@ export type RoomIncoming = {
   [RoomEventYtVideoPaused]: RoomEvenYtVideoPausedData,
   [RoomEventYtVideoSeeked]: RoomEventYtVideoSeekedData,
   [RoomEventYtVideoProgressUpdated]: RoomEventYtVideoProgressUpdatedData,
+  [RoomEventUsersUpdated]: RoomEventUsersUpdatedData,
   [RoomQueryYtVideoProgress]: RoomQueryYtVideoProgressData,
 }
