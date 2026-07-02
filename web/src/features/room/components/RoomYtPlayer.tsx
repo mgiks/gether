@@ -1,7 +1,6 @@
 import YouTube from "react-youtube"
 import type { PlayerOnPause, PlayerOnPlay, PlayerOnSeek } from "../types/types"
-import { useEffect, useRef } from "react"
-import { useDebounce } from "../hooks/useDebouncer"
+import { useRef } from "react"
 
 export type RoomYtPlayerProps = {
   ref: React.RefObject<YouTube | null>,
@@ -11,66 +10,42 @@ export type RoomYtPlayerProps = {
   onSeek?: PlayerOnSeek,
 }
 
-const YtPlayerStatePaused = 2
-
-const debounceWaitInMs = 600
-
 function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerProps) {
+  const seekIntervalId = useRef(-1)
   const lastTimeStampInSecondsRef = useRef(0)
+
   const intervalTimeoutInMs = 400
-  const intervalTimeoutInSeconds = intervalTimeoutInMs / 1000
-  const nonSeekTimeWindowInSeconds = 0.1
 
-  const debounce = useDebounce(debounceWaitInMs)
-
-  useEffect(() => {
-    if (!onSeek) {
+  const checkSeeked = async () => {
+    if (!ref.current) {
       return
     }
 
-    const intervalId = setInterval(
-      async () => {
-        if (!ref.current) {
-          return
-        }
+    const playerCurrentTimeInSeconds = (await ref.current.getInternalPlayer().getCurrentTime()) as number
+    const lastTimeStampInSeconds = lastTimeStampInSecondsRef.current
 
-        const player = await ref.current.getInternalPlayer()
-
-        const isVideoPaused = ((await player.getPlayerState()) as number) === YtPlayerStatePaused
-        if (!isVideoPaused) {
-          return
-        }
-
-        const playerCurrentTimeInSeconds = (await player.getCurrentTime()) as number
-
-        const lastTimeStampInSeconds = lastTimeStampInSecondsRef.current
-        lastTimeStampInSecondsRef.current = playerCurrentTimeInSeconds
-
-        const timeDiffInSeconds = playerCurrentTimeInSeconds - lastTimeStampInSeconds
-
-
-        const seekedBack = timeDiffInSeconds < 0
-        const seekedForward = timeDiffInSeconds > (intervalTimeoutInSeconds + nonSeekTimeWindowInSeconds)
-
-        if (seekedBack || seekedForward) {
-          debounce(() => onSeek(playerCurrentTimeInSeconds))
-        }
-      },
-      intervalTimeoutInMs
-    )
-
-    return () => clearInterval(intervalId)
-  }, [])
+    if (playerCurrentTimeInSeconds !== lastTimeStampInSeconds) {
+      onSeek?.(playerCurrentTimeInSeconds)
+      lastTimeStampInSecondsRef.current = playerCurrentTimeInSeconds
+    }
+  }
 
   return (
     <YouTube
       ref={ref}
       videoId={videoId}
+      onStateChange={(ev) => {
+        console.log("state changed")
+        if (ev.data === 2) {
+          lastTimeStampInSecondsRef.current = (ev.target.getCurrentTime()) as number
+          seekIntervalId.current = setInterval(checkSeeked, intervalTimeoutInMs)
+        }
+      }}
       onPlay={async (ev) => {
-        debounce(async () => onPlay?.((await ev.target.getCurrentTime()) as number))
+        onPlay?.((await ev.target.getCurrentTime()) as number)
       }}
       onPause={async (ev) => {
-        debounce(async () => onPause?.((await ev.target.getCurrentTime()) as number))
+        onPause?.((await ev.target.getCurrentTime()) as number)
       }}
     />
   )
