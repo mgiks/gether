@@ -59,14 +59,15 @@ func (m *roomManager) NewLiveRoom(roomId, ownerId string, maxViewers int, logger
 
 	go func() {
 		ticker := time.NewTicker(ownerProgressCheckFreq)
+		ticker.Stop()
 
 		for {
 			select {
 			case playState := <-vpsCh:
-				ticker.Stop()
-
 				if playState == VideoPlaying {
 					ticker.Reset(ownerProgressCheckFreq)
+				} else {
+					ticker.Stop()
 				}
 
 			case <-ticker.C:
