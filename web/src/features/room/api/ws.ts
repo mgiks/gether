@@ -65,7 +65,7 @@ export function connectToRoom(
     handlers: Partial<WsMsgHandlers>,
     msg: { type: K, data: RoomIncoming[K] }
   ) => {
-    await handlers[msg.type]?.(msg.data)
+    handlers[msg.type]?.(msg.data)
   }
 
   conn.addEventListener("message", async (ev) => {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { connectToRoom, exampleVideoId, type WsConn, type WsMsgHandlers } from "../api/ws"
 import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomCmdSeekYtVideo, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoProgressUpdated, RoomEventYtVideoSeeked, RoomEventYtVideoSet, RoomQueryYtVideoProgress, RoomStateYtVideoProgress } from "../contracts"
-import type { Player, PlayerOnPause, PlayerOnPlay, PlayerOnSeek, Room, UserRole } from "../types/types"
+import { PlayState, type Player, type PlayerOnPause, type PlayerOnPlay, type PlayerOnSeek, type PlayerState, type Room, type UserRole } from "../types/types"
 
 export function useRoom(
   roomId: string,
@@ -12,26 +12,53 @@ export function useRoom(
   const wsConnRef = useRef<WsConn | null>(null)
   const [videoId, setVideoId] = useState(exampleVideoId)
 
+  const initialPlayerState: PlayerState = {
+    playState: PlayState.UNSTARTED,
+    secondsElapsed: 0,
+  }
+  const playerState = useRef(initialPlayerState)
+
+  const incrementSecondsElapsedIntervalId = useRef(-1)
+  const incrementSecondsElapsed = () => {
+    playerState.current.secondsElapsed += 1
+  }
+
   const handlers: WsMsgHandlers = {
     async [RoomEventYtVideoSet](data) {
       setVideoId(data.video_id)
     },
     async [RoomEventYtVideoPlayed](data) {
-      await player.playVideo(data.seconds_elapsed)
+      playerState.current.playState = PlayState.PLAYING
+      playerState.current.secondsElapsed = data.seconds_elapsed
+
+      await player.seekTo(data.seconds_elapsed)
+      await player.playVideo()
+
+      incrementSecondsElapsedIntervalId.current = setInterval(incrementSecondsElapsed, 1000)
     },
     async [RoomEventYtVideoPaused](data) {
-      await player.pauseVideo(data.seconds_elapsed)
+      playerState.current.playState = PlayState.PAUSED
+      playerState.current.secondsElapsed = data.seconds_elapsed
+
+      clearInterval(incrementSecondsElapsedIntervalId.current)
+
+      player.seekTo(data.seconds_elapsed)
+      player.pauseVideo()
     },
     async [RoomEventYtVideoSeeked](data) {
-      await player.seekVideo(data.second_to_seek_to)
+      playerState.current.secondsElapsed = data.second_to_seek_to
+
+      player.seekTo(data.second_to_seek_to)
     },
     async [RoomEventYtVideoProgressUpdated](data) {
-      await player.adjustVideoProgress(data.seconds_elapsed)
+      playerState.current.secondsElapsed = data.seconds_elapsed
     },
-    async [RoomQueryYtVideoProgress]() {
-      wsConnRef.current?.sendJson({
-        type: RoomStateYtVideoProgress,
-        data: { seconds_elapsed: await player.getCurrentSecondsElapsed() }
+    async[RoomQueryYtVideoProgress]() {
+      player.getCurrentSecondsElapsed().then((secondsElapsed) => {
+        wsConnRef.current?.sendJson({
+          type: RoomStateYtVideoProgress,
+          data: { seconds_elapsed: secondsElapsed }
+        })
       })
     }
   }
@@ -66,13 +93,50 @@ export function useRoom(
     }
   }, [role])
 
+  useEffect(() => {
+    if (role === "owner") {
+      return
+    }
+
+    const syncState = async () => {
+      const targetPlayerState = playerState.current
+      console.log(targetPlayerState)
+
+      if (targetPlayerState.playState !== (await player.getPlayState())) {
+        switch (targetPlayerState.playState) {
+          case PlayState.PLAYING:
+            await player.playVideo()
+            break;
+          case PlayState.PAUSED:
+            await player.pauseVideo()
+            break;
+          case PlayState.UNSTARTED:
+            break;
+        }
+      }
+
+      if (targetPlayerState.secondsElapsed <= 0) {
+        return
+      }
+
+      const timeDiffInSeconds = Math.abs(targetPlayerState.secondsElapsed - (await player.getCurrentSecondsElapsed()))
+
+      if (timeDiffInSeconds > 0.8) {
+        await player.seekTo(targetPlayerState.secondsElapsed)
+      }
+    }
+
+    const intervalId = setInterval(syncState, 1000)
+    return () => clearInterval(intervalId)
+  }, [])
+
   let room: Room = {
     videoId,
   }
 
   if (role === "owner") {
-    room.onPlayerPause = onPlayerPause
     room.onPlayerPlay = onPlayerPlay
+    room.onPlayerPause = onPlayerPause
     room.onPlayerSeek = onPlayerSeek
   }
 

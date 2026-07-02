@@ -9,21 +9,21 @@ export type RoomModel = {
 }
 
 export type Room = {
-  videoId: string;
-  onPlayerPlay?: PlayerOnPlay;
-  onPlayerPause?: PlayerOnPause;
-  onPlayerSeek?: PlayerOnSeek;
+  videoId: string
+  onPlayerPlay?: PlayerOnPlay
+  onPlayerPause?: PlayerOnPause
+  onPlayerSeek?: PlayerOnSeek
 }
 
 export type UserRole = "owner" | "viewer"
 
 export type Player = {
   playerRef: React.RefObject<YouTube | null>
-  playVideo: (atNseconds: number) => Promise<void>
-  pauseVideo: (atNseconds: number) => Promise<void>
-  seekVideo: (toSecond: number) => Promise<void>
-  adjustVideoProgress: (secondsElapsed: number) => Promise<void>
+  playVideo: () => Promise<void>
+  pauseVideo: () => Promise<void>
+  seekTo: (toSecond: number) => Promise<void>
   getCurrentSecondsElapsed: () => Promise<number>
+  getPlayState: () => Promise<PlayState>
 }
 
 export type PlayerOnPlay = (secondsElapsed: number) => void
@@ -31,3 +31,17 @@ export type PlayerOnPlay = (secondsElapsed: number) => void
 export type PlayerOnPause = (secondsElapsed: number) => void
 
 export type PlayerOnSeek = (toSecond: number) => void
+
+export const PlayState = {
+  UNSTARTED: -1,
+  ENDED: 0,
+  PLAYING: 1,
+  PAUSED: 2,
+} as const
+
+export type PlayState = (typeof PlayState)[keyof typeof PlayState]
+
+export type PlayerState = {
+  playState: PlayState
+  secondsElapsed: number
+}
