@@ -35,7 +35,9 @@ function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerPro
       ref={ref}
       videoId={videoId}
       onStateChange={(ev) => {
-        if (onSeek && ev.data === 2) {
+        clearInterval(seekIntervalId.current)
+
+        if (onSeek !== undefined && ev.data === 2) {
           lastTimeStampInSecondsRef.current = (ev.target.getCurrentTime()) as number
           seekIntervalId.current = setInterval(checkSeeked, 400)
         }
