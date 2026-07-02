@@ -6,6 +6,7 @@ export function useDebounce(waitInMs: number) {
   return (func: () => void) => {
     if (timeoutId.current === -1) {
       func()
+      timeoutId.current = 0
     }
 
     clearTimeout(timeoutId.current)

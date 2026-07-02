@@ -1,6 +1,7 @@
 import YouTube from "react-youtube"
 import type { PlayerOnPause, PlayerOnPlay, PlayerOnSeek } from "../types/types"
 import { useRef } from "react"
+import { useDebounce } from "../hooks/useDebouncer"
 
 export type RoomYtPlayerProps = {
   ref: React.RefObject<YouTube | null>,
@@ -13,8 +14,7 @@ export type RoomYtPlayerProps = {
 function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerProps) {
   const seekIntervalId = useRef(-1)
   const lastTimeStampInSecondsRef = useRef(0)
-
-  const intervalTimeoutInMs = 400
+  const debounce = useDebounce(1000)
 
   const checkSeeked = async () => {
     if (!ref.current) {
@@ -25,7 +25,7 @@ function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerPro
     const lastTimeStampInSeconds = lastTimeStampInSecondsRef.current
 
     if (playerCurrentTimeInSeconds !== lastTimeStampInSeconds) {
-      onSeek?.(playerCurrentTimeInSeconds)
+      debounce(() => onSeek?.(playerCurrentTimeInSeconds))
       lastTimeStampInSecondsRef.current = playerCurrentTimeInSeconds
     }
   }
@@ -35,10 +35,9 @@ function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerPro
       ref={ref}
       videoId={videoId}
       onStateChange={(ev) => {
-        console.log("state changed")
-        if (ev.data === 2) {
+        if (onSeek && ev.data === 2) {
           lastTimeStampInSecondsRef.current = (ev.target.getCurrentTime()) as number
-          seekIntervalId.current = setInterval(checkSeeked, intervalTimeoutInMs)
+          seekIntervalId.current = setInterval(checkSeeked, 400)
         }
       }}
       onPlay={async (ev) => {
