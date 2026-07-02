@@ -50,7 +50,10 @@ func (r *liveRoom) AddUser(ctx context.Context, userId string) error {
 
 	viewerIds := r.viewer.ids
 
-	data, err := json.Marshal(viewerIds)
+	userIds := []string{r.owner.id}
+	userIds = append(userIds, viewerIds...)
+
+	data, err := json.Marshal(userIds)
 	if err != nil {
 		return fmt.Errorf("failed to marshal json: %w", err)
 	}
