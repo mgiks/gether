@@ -3,9 +3,13 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"time"
+
 	"net/http"
 
 	"github.com/coder/websocket"
+	"github.com/coder/websocket/wsjson"
 	"github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/messaging"
@@ -42,14 +46,38 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			return
 		}
 
-		conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{OriginPatterns: []string{"*"}})
+		conn, err := h.wsManager.AcceptAndAddConn(userId, w, r)
 		if err != nil {
 			h.logger.Errorw("failed to establish ws conn", "err", err)
 			return
 		}
 
-		h.wsManager.AddConn(userId, conn)
-		defer h.wsManager.RemoveAndCloseConn(userId, roomId)
+		defer func() {
+			h.wsManager.RemoveAndCloseConn(userId, roomId)
+
+			data, err := json.Marshal(contracts.RoomEventUserDisconnectedData{UserId: userId})
+			if err != nil {
+				h.logger.Errorw("failed to marshal user disconnected message data", "err", err)
+				return
+			}
+
+			err = h.rmq.PublishWithContext(context.Background(),
+				messaging.RoomExchange,
+				contracts.RoomEventUserDisconnected,
+				messaging.Message{
+					Type: contracts.RoomEventUserDisconnected,
+					Target: messaging.MessageTarget{
+						Type: "room",
+						Ids:  []string{roomId},
+					},
+					Data: data,
+				},
+			)
+
+			if err != nil {
+				h.logger.Errorw("failed to publish user disconnected message", "err", err)
+			}
+		}()
 
 		roomService, err := grpcclients.NewRoomServiceClient()
 		if err != nil {
@@ -67,17 +95,18 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			return
 		}
 
-		ctx := context.Background()
+		ctx, cancel := context.WithCancel(context.Background())
+
+		go func() {
+			if err := heartbeat(ctx, conn, time.Second*10); err != nil {
+				cancel()
+			}
+		}()
 
 		for {
-			_, data, err := conn.Read(ctx)
-			if err != nil {
-				break
-			}
-
 			var msg wsMsg
-			if err := json.Unmarshal(data, &msg); err != nil {
-				continue
+			if err := wsjson.Read(ctx, conn, &msg); err != nil {
+				break
 			}
 
 			switch msg.Type {
@@ -141,4 +170,25 @@ func (h transportHandler) consumeMessages(queues []string) error {
 	}
 
 	return nil
+}
+
+func heartbeat(ctx context.Context, conn *websocket.Conn, delay time.Duration) error {
+	t := time.NewTimer(delay)
+
+	for {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-t.C:
+		}
+
+		ctx, cancel := context.WithTimeout(ctx, delay)
+		defer cancel()
+
+		if err := conn.Ping(ctx); err != nil {
+			return fmt.Errorf("failed to receive pong from conn: %w", err)
+		}
+
+		t.Reset(delay)
+	}
 }

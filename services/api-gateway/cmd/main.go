@@ -22,25 +22,21 @@ func main() {
 
 	logger.Info("starting...")
 
-	frontEndURL := env.GetString("FRONTEND_URL", "*")
-
 	environment := env.GetString("ENVIRONMENT", "development")
+	frontEndURL := env.GetString("FRONTEND_URL", "*")
 
 	if environment != "development" && frontEndURL == "*" {
 		logger.Fatalw("environment variable not set", "key", "FRONTEND_URL")
 	}
 
 	logger.Info("connecting to rabbitMq...")
-
 	rmq, err := messaging.NewRabbitMq()
 	if err != nil {
 		logger.Fatalw("failed to connect to rabbitMq", "err", err)
 	}
-
 	logger.Info("successfully connected to rabbitMq")
 
-	wsMngr := wsmanager.NewWsManager(rmq)
-
+	wsMngr := wsmanager.NewWsManager()
 	transportHandler := newTransportHandler(logger, wsMngr, rmq)
 
 	mux := http.NewServeMux()
@@ -53,7 +49,6 @@ func main() {
 	mux.HandleFunc("GET /ws/rooms/{roomId}", handleRoomWebsocket)
 
 	cors := c.New(c.Options{})
-
 	handler := cors.Handler(mux)
 
 	logger.Infow("http server has started listening", "port", port)
