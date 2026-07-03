@@ -13,6 +13,7 @@ const (
 	RoomEventYtVideoPlayed          Contract = "room.event.yt_video_played"
 	RoomEventYtVideoPaused          Contract = "room.event.yt_video_paused"
 	RoomEventYtVideoSeeked          Contract = "room.event.yt_video_seeked"
+	RoomEventUserDisconnected       Contract = "room.event.user_disconnected"
 	RoomEventYtVideoProgressUpdated Contract = "room.event.yt_video_progress_updated"
 
 	RoomQueryYtVideoProgress Contract = "room.query.yt_video_progress"
@@ -54,6 +55,10 @@ type RoomEventYtVideoSeekedData struct {
 type RoomEventUsersUpdatedData struct {
 	OwnerId   string   `json:"owner_id"`
 	ViewerIds []string `json:"viewer_ids"`
+}
+
+type RoomEventUserDisconnectedData struct {
+	UserId string `json:"user_id"`
 }
 
 type RoomEventYtVideoProgressUpdatedData struct {

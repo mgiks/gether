@@ -19,8 +19,7 @@ type wsMsg struct {
 
 func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 	queues := []string{
-		messaging.NotifyViewerJoinedQueue,
-		messaging.NotifyYtVideoSetQueue,
+		messaging.NotifyUserStateChangedQueue,
 		messaging.NotifyYtVideoStateChangedQueue,
 		messaging.SendQueryQueue,
 	}
@@ -50,7 +49,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 		}
 
 		h.wsManager.AddConn(userId, conn)
-		defer h.wsManager.RemoveAndCloseConn(userId)
+		defer h.wsManager.RemoveAndCloseConn(userId, roomId)
 
 		roomService, err := grpcclients.NewRoomServiceClient()
 		if err != nil {

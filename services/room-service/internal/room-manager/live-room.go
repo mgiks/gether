@@ -15,16 +15,20 @@ type liveRoom struct {
 	videoPlayStateCh    chan VideoPlayState
 	videoSecondsElapsed float64
 	videoId             string
-	owner               struct {
-		id        string
-		connected bool
-	}
-	viewer *struct {
-		ids []string
-		mu  sync.RWMutex
-	}
-	logger       DebugLogger
-	msgPublisher MessagePublisher
+	owner               owner
+	viewer              *viewer
+	logger              DebugLogger
+	msgPublisher        MessagePublisher
+}
+
+type owner struct {
+	id        string
+	connected bool
+}
+
+type viewer struct {
+	ids []string
+	mu  sync.RWMutex
 }
 
 type VideoPlayState string
@@ -104,6 +108,32 @@ func (r *liveRoom) AddUser(ctx context.Context, userId string) error {
 	return nil
 }
 
+func (r *liveRoom) RemoveUser(userId string) error {
+	if userId == r.owner.id {
+		r.owner.connected = false
+		return nil
+	}
+
+	r.viewer.mu.Lock()
+	defer r.viewer.mu.Unlock()
+
+	for i, id := range r.viewer.ids {
+		if id == userId {
+			newViewerIds := append([]string{}, r.viewer.ids[:i]...)
+
+			if (i + 1) < len(r.viewer.ids) {
+				newViewerIds = append(newViewerIds, r.viewer.ids[i+1:]...)
+			}
+
+			r.viewer.ids = newViewerIds
+
+			return nil
+		}
+	}
+
+	return fmt.Errorf("no user with userId '%v'", userId)
+}
+
 func (r *liveRoom) SetVideoPlayState(val VideoPlayState, msgType contracts.Contract) {
 	r.logger.Debugw("room 'videoPlayState' updated", "msgType", msgType, "old", r.videoPlayState, "new", val)
 	r.videoPlayState = val
@@ -118,6 +148,36 @@ func (r *liveRoom) SetVideoSecondsElapsed(val float64, msgType contracts.Contrac
 func (r *liveRoom) SetVideoId(val string, msgType contracts.Contract) {
 	r.logger.Debugw("room 'videoId' updated", "msgType", msgType, "old", r.videoId, "new", val)
 	r.videoId = val
+}
+
+func (r *liveRoom) PublishToUsers(ctx context.Context, msgType contracts.Contract, data []byte) error {
+	userIds := []string{}
+
+	if r.owner.connected {
+		userIds = append(userIds, r.owner.id)
+	}
+
+	r.viewer.mu.RLock()
+	userIds = append(userIds, r.viewer.ids...)
+	defer r.viewer.mu.RUnlock()
+
+	if len(userIds) == 0 {
+		return nil
+	}
+
+	return r.msgPublisher.PublishWithContext(
+		ctx,
+		messaging.RoomExchange,
+		msgType,
+		messaging.Message{
+			Target: messaging.MessageTarget{
+				Type: "user",
+				Ids:  userIds,
+			},
+			Type: msgType,
+			Data: data,
+		},
+	)
 }
 
 func (r *liveRoom) PublishToViewers(ctx context.Context, msgType contracts.Contract, data []byte) error {
@@ -146,4 +206,21 @@ func (r *liveRoom) PublishToViewers(ctx context.Context, msgType contracts.Contr
 
 func (r *liveRoom) IsOwner(userId string) bool {
 	return r.owner.id == userId
+}
+
+func (r *liveRoom) Owner() struct {
+	Id        string
+	Connected bool
+} {
+	return struct {
+		Id        string
+		Connected bool
+	}{
+		Id:        r.owner.id,
+		Connected: r.owner.connected,
+	}
+}
+
+func (r *liveRoom) ViewerIds() []string {
+	return r.viewer.ids
 }

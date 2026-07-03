@@ -2,18 +2,26 @@ package wsmanager
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"sync"
 
 	"github.com/coder/websocket"
+	"github.com/mgiks/gether/shared/contracts"
+	"github.com/mgiks/gether/shared/messaging"
 )
 
-type WsManager struct {
-	conns map[string]*websocket.Conn
-	mu    sync.RWMutex
+type MessagePublisher interface {
+	PublishWithContext(ctx context.Context, exchange string, routingKey contracts.Contract, msg messaging.Message) error
 }
 
-func (m *WsManager) RemoveAndCloseConn(userId string) error {
+type WsManager struct {
+	msgPublisher MessagePublisher
+	conns        map[string]*websocket.Conn
+	mu           sync.RWMutex
+}
+
+func (m *WsManager) RemoveAndCloseConn(userId, roomId string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -23,6 +31,28 @@ func (m *WsManager) RemoveAndCloseConn(userId string) error {
 	}
 
 	delete(m.conns, userId)
+
+	data, err := json.Marshal(contracts.RoomEventUserDisconnectedData{UserId: userId})
+	if err != nil {
+		return fmt.Errorf("failed to marshal user disconnected message data: %w", err)
+	}
+
+	err = m.msgPublisher.PublishWithContext(context.Background(),
+		messaging.RoomExchange,
+		contracts.RoomEventUserDisconnected,
+		messaging.Message{
+			Type: contracts.RoomEventUserDisconnected,
+			Target: messaging.MessageTarget{
+				Type: "room",
+				Ids:  []string{roomId},
+			},
+			Data: data,
+		},
+	)
+
+	if err != nil {
+		return fmt.Errorf("failed to publish user disconnected message : %w", err)
+	}
 
 	return conn.CloseNow()
 }
@@ -46,8 +76,9 @@ func (m *WsManager) WriteMsgToConn(ctx context.Context, userId string, msg []byt
 	return conn.Write(ctx, websocket.MessageText, msg)
 }
 
-func NewWsManager() *WsManager {
+func NewWsManager(msgPublisher MessagePublisher) *WsManager {
 	return &WsManager{
-		conns: make(map[string]*websocket.Conn),
+		msgPublisher: msgPublisher,
+		conns:        make(map[string]*websocket.Conn),
 	}
 }

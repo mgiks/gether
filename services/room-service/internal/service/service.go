@@ -77,7 +77,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		return fmt.Errorf("room with id '%v' does not exist", msg.RoomId)
 	}
 
-	if !room.IsOwner(msg.SenderId) {
+	if !isMessageAllowed(msg.Type, msg.SenderId, room) {
 		return nil
 	}
 
@@ -156,6 +156,35 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 		}
 
+	case contracts.RoomEventUserDisconnected:
+		var payload contracts.RoomEventUserDisconnectedData
+		if err := json.Unmarshal(msg.Data, &payload); err != nil {
+			return fmt.Errorf("failed to unmarshal message: %w", err)
+		}
+
+		if err := room.RemoveUser(payload.UserId); err != nil {
+			return fmt.Errorf("failed to remove user: %w", err)
+		}
+
+		msg := contracts.RoomEventUsersUpdatedData{
+			ViewerIds: room.ViewerIds(),
+		}
+
+		owner := room.Owner()
+		if owner.Connected {
+			msg.OwnerId = owner.Id
+		}
+
+		data, err := json.Marshal(msg)
+		if err != nil {
+			return fmt.Errorf("failed to marshal json: %w", err)
+		}
+
+		msgType := contracts.RoomEventUsersUpdated
+		if err := room.PublishToUsers(ctx, msgType, data); err != nil {
+			return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventUsersUpdated, err)
+		}
+
 	case contracts.RoomStateYtVideoProgress:
 		var payload contracts.RoomStateYtVideoProgressData
 		if err := json.Unmarshal(msg.Data, &payload); err != nil {
@@ -176,6 +205,24 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 	}
 
 	return nil
+}
+
+type isOwnerer interface {
+	IsOwner(userId string) bool
+}
+
+func isMessageAllowed(msgType contracts.Contract, senderId string, room isOwnerer) bool {
+	switch msgType {
+	case contracts.RoomCmdSetYtVideo,
+		contracts.RoomCmdPlayYtVideo,
+		contracts.RoomCmdPauseYtVideo,
+		contracts.RoomCmdSeekYtVideo,
+		contracts.RoomStateYtVideoProgress:
+		return room.IsOwner(senderId)
+	case contracts.RoomEventUserDisconnected:
+		return true
+	}
+	return false
 }
 
 func NewService(repo store.RoomRepository, roomMngr roommanager.RoomManager, logger logging.Logger, rmq messaging.RabbitMq) service {

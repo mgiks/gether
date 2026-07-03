@@ -39,20 +39,10 @@ func (m *roomManager) NewLiveRoom(roomId, ownerId string, maxViewers int, logger
 	room := &liveRoom{
 		videoPlayState:   VideoUnstarted,
 		videoPlayStateCh: vpsCh,
-		viewer: &struct {
-			ids []string
-			mu  sync.RWMutex
-		}{
-			ids: make([]string, 0, maxViewers),
-		},
-		msgPublisher: msgPublisher,
-		owner: struct {
-			id        string
-			connected bool
-		}{
-			id: ownerId,
-		},
-		logger: logger,
+		owner:            owner{id: ownerId},
+		viewer:           &viewer{ids: make([]string, 0, maxViewers)},
+		msgPublisher:     msgPublisher,
+		logger:           logger,
 	}
 
 	m.liveRooms[roomId] = room

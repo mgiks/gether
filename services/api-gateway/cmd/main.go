@@ -30,8 +30,6 @@ func main() {
 		logger.Fatalw("environment variable not set", "key", "FRONTEND_URL")
 	}
 
-	wsMngr := wsmanager.NewWsManager()
-
 	logger.Info("connecting to rabbitMq...")
 
 	rmq, err := messaging.NewRabbitMq()
@@ -40,6 +38,8 @@ func main() {
 	}
 
 	logger.Info("successfully connected to rabbitMq")
+
+	wsMngr := wsmanager.NewWsManager(rmq)
 
 	transportHandler := newTransportHandler(logger, wsMngr, rmq)
 

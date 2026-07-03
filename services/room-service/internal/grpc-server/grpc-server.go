@@ -52,7 +52,7 @@ func NewServer(svc service.Service, logger logging.Logger, rmq messaging.RabbitM
 	}
 
 	queues := []string{
-		messaging.SetYtVideoQueue,
+		messaging.ChangeUserStateQueue,
 		messaging.ChangeYtVideoStateQueue,
 	}
 

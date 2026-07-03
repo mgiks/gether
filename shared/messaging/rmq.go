@@ -115,12 +115,13 @@ const (
 )
 
 const (
-	SetYtVideoQueue                = "set_yt_video_queue"
-	ChangeYtVideoStateQueue        = "change_yt_video_state_queue"
-	NotifyYtVideoSetQueue          = "notify_yt_video_set_queue"
+	ChangeUserStateQueue    = "change_user_state_queue"
+	ChangeYtVideoStateQueue = "change_yt_video_state_queue"
+
 	NotifyYtVideoStateChangedQueue = "notify_yt_video_state_changed_queue"
-	NotifyViewerJoinedQueue        = "notify_viewer_joined_queue"
-	SendQueryQueue                 = "send_query_queue"
+	NotifyUserStateChangedQueue    = "notify_user_state_changed_queue"
+
+	SendQueryQueue = "send_query_queue"
 )
 
 func (rmq RabbitMq) declareExchangesAndQueues() error {
@@ -137,27 +138,22 @@ func (rmq RabbitMq) declareExchangesAndQueues() error {
 	))
 
 	errs = append(errs, rmq.declareAndBindQueue(
-		NotifyViewerJoinedQueue,
+		ChangeUserStateQueue,
+		RoomExchange,
+		[]contracts.Contract{contracts.RoomEventUserDisconnected},
+	))
+
+	errs = append(errs, rmq.declareAndBindQueue(
+		NotifyUserStateChangedQueue,
 		RoomExchange,
 		[]contracts.Contract{contracts.RoomEventUsersUpdated},
-	))
-
-	errs = append(errs, rmq.declareAndBindQueue(
-		SetYtVideoQueue,
-		RoomExchange,
-		[]contracts.Contract{contracts.RoomCmdSetYtVideo},
-	))
-
-	errs = append(errs, rmq.declareAndBindQueue(
-		NotifyYtVideoSetQueue,
-		RoomExchange,
-		[]contracts.Contract{contracts.RoomEventYtVideoSet},
 	))
 
 	errs = append(errs, rmq.declareAndBindQueue(
 		ChangeYtVideoStateQueue,
 		RoomExchange,
 		[]contracts.Contract{
+			contracts.RoomCmdSetYtVideo,
 			contracts.RoomCmdPlayYtVideo,
 			contracts.RoomCmdPauseYtVideo,
 			contracts.RoomCmdSeekYtVideo,
@@ -169,6 +165,7 @@ func (rmq RabbitMq) declareExchangesAndQueues() error {
 		NotifyYtVideoStateChangedQueue,
 		RoomExchange,
 		[]contracts.Contract{
+			contracts.RoomEventYtVideoSet,
 			contracts.RoomEventYtVideoPlayed,
 			contracts.RoomEventYtVideoPaused,
 			contracts.RoomEventYtVideoSeeked,

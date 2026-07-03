@@ -7,8 +7,8 @@ export type PlayerListProps = {
 function PlayerList({ userName, ownerName, viewerNames }: PlayerListProps) {
   return (
     <div>
-      {sortNames(userName, ownerName, [...viewerNames, ownerName]).map((name) => (
-        <div>
+      {sortNames(userName, ownerName, [...viewerNames, ownerName]).map((name, i) => (
+        <div key={i}>
           {name === ownerName ? name + " - owner" : name}
         </div>
       ))}
