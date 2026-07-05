@@ -48,6 +48,8 @@ func main() {
 	}
 	mux.HandleFunc("GET /ws/rooms/{roomId}", handleRoomWebsocket)
 
+	mux.HandleFunc("POST /auth/register", transportHandler.handleRegisterUser)
+
 	cors := c.New(c.Options{})
 	handler := cors.Handler(mux)
 

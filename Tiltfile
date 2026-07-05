@@ -72,6 +72,40 @@ k8s_resource(
 ### Room Service End ###
 
 
+### Auth Service ###
+auth_service_cmd = "./infra/development/docker/auth-service-build.sh"
+if os.name == "nt":
+    auth_service_cmd = "./infra/development/docker/auth-service-build.bat"
+
+local_resource(
+    name="auth-service-build",
+    cmd=auth_service_cmd,
+    deps=["./services/auth-service/", "./shared/"],
+    labels="build",
+)
+
+docker_build_with_restart(
+    ref="gether/auth-service",
+    dockerfile="./infra/development/docker/auth-service.Dockerfile",
+    entrypoint=["/app/build/auth-service"],
+    live_update=[
+        sync("build/auth-service", "/app/build/auth-service"),
+    ],
+    context=".",
+    only="./build/auth-service",
+)
+
+k8s_yaml("./infra/development/k8s/auth-service.yaml")
+
+k8s_resource(
+    workload="auth-service",
+    port_forwards="9091",
+    resource_deps=["auth-service-build"],
+    labels="services",
+)
+### Auth Service End ###
+
+
 ### RabbitMQ ###
 k8s_yaml("./infra/development/k8s/rabbitmq.yaml")
 

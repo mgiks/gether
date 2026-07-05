@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	grpcclients "github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
+	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
 )
 
@@ -16,7 +17,7 @@ type createRoomPayload struct {
 func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 	var payload createRoomPayload
 	if err := readJson(w, r, &payload); err != nil {
-		http.Error(w, "invalid json", http.StatusBadRequest)
+		h.badRequest(w, "invalid json")
 		return
 	}
 
@@ -39,6 +40,42 @@ func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Reques
 	}
 
 	if err := writeJson(w, http.StatusCreated, resp.GetRoom()); err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
+	}
+}
+
+type createUserPayload struct {
+	Username string `json:"username"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+func (h transportHandler) handleRegisterUser(w http.ResponseWriter, r *http.Request) {
+	var payload createUserPayload
+	if err := readJson(w, r, &payload); err != nil {
+		h.badRequest(w, "invalid json")
+		return
+	}
+
+	authService, err := grpcclients.NewAuthServiceClient()
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to create auth service: %w", err))
+	}
+
+	ctx := r.Context()
+
+	resp, err := authService.CreateUser(ctx, &auth.CreateUserRequest{
+		Username: payload.Username,
+		Email:    payload.Email,
+		Password: payload.Password,
+	})
+
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to create user: %w", err))
+		return
+	}
+
+	if err := writeJson(w, http.StatusCreated, resp.GetUser()); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }

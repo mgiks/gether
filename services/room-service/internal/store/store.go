@@ -16,6 +16,7 @@ type Room struct {
 	OwnerId    uint64 `json:"owner_id"`
 	MaxViewers int    `json:"max_viewers"`
 	RoomCode   string `json:"room_code"`
+	CreatedAt  string `json:"created_at"`
 }
 
 func (r Room) ToProto() *room.Room {
@@ -24,5 +25,6 @@ func (r Room) ToProto() *room.Room {
 		OwnerId:    r.OwnerId,
 		MaxViewers: int32(r.MaxViewers),
 		RoomCode:   r.RoomCode,
+		CreatedAt:  r.CreatedAt,
 	}
 }

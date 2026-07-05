@@ -10,11 +10,6 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
-type RoomServiceClient interface {
-	pb.RoomServiceClient
-	CloseConn() error
-}
-
 type roomServiceClient struct {
 	rsc  pb.RoomServiceClient
 	conn *grpc.ClientConn

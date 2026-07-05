@@ -30,4 +30,5 @@ message Room {
   uint64 owner_id = 2;
   int32 max_viewers = 3;
   string room_code = 4;
+  string created_at = 5;
 }
