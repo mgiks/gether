@@ -14,7 +14,7 @@ import (
 )
 
 type Service interface {
-	CreateRoom(ctx context.Context, ownerId uint64, maxViewers int) (*store.Room, error)
+	CreateRoom(ctx context.Context, ownerId string, maxViewers int) (*store.Room, error)
 	JoinRoom(ctx context.Context, roomId, userId string) error
 	HandleRoomMessage(ctx context.Context, msg RoomMessage) error
 }
@@ -33,7 +33,7 @@ type service struct {
 	roomMngr roommanager.RoomManager
 }
 
-func (s service) CreateRoom(ctx context.Context, ownerId uint64, maxViewers int) (*store.Room, error) {
+func (s service) CreateRoom(ctx context.Context, ownerId string, maxViewers int) (*store.Room, error) {
 	room := &store.Room{
 		OwnerId:    ownerId,
 		MaxViewers: maxViewers,
@@ -60,8 +60,7 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId string) error {
 			return fmt.Errorf("failed to get room by id '%v': %w", roomId, err)
 		}
 
-		ownerIdAsString := strconv.FormatUint(r.OwnerId, 10)
-		room = s.roomMngr.NewLiveRoom(roomId, ownerIdAsString, int(r.MaxViewers), s.logger, s.rmq)
+		room = s.roomMngr.NewLiveRoom(roomId, r.OwnerId, int(r.MaxViewers), s.logger, s.rmq)
 	}
 
 	if err := room.AddUser(ctx, userId); err != nil {

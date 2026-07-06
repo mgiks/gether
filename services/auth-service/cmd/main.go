@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/base64"
 	"net"
 
 	grpcserver "github.com/mgiks/gether/services/auth-service/internal/grpc-server"
@@ -24,8 +25,20 @@ func main() {
 
 	logger.Info("starting...")
 
+	key := env.GetString("JWT_TOKEN_SECRET", "c2VjcmV0") // c2VjcmV0 - base 64 encoding of string 'secret'
+	environment := env.GetString("ENVIRONMENT", "development")
+
+	if environment != "development" && key == "c2VjcmV0" {
+		logger.Fatalw("environment variable not set", "key", "JWT_TOKEN_SECRET")
+	}
+
+	secret, err := base64.StdEncoding.DecodeString(key)
+	if err != nil {
+		logger.Fatalw("failed to decode key as a byte slice")
+	}
+
 	storage := store.NewInMemStore()
-	svc := service.NewService(storage)
+	svc := service.NewService(storage, secret)
 
 	logger.Info("initializing grpc server...")
 

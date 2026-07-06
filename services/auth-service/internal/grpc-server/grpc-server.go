@@ -2,6 +2,7 @@ package grpcserver
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/mgiks/gether/services/auth-service/internal/service"
 	"github.com/mgiks/gether/shared/logging"
@@ -32,7 +33,7 @@ func (s authServiceServer) CreateUser(ctx context.Context, r *authPb.CreateUserR
 }
 
 func (s authServiceServer) ForgeGuestToken(ctx context.Context, r *authPb.ForgeGuestTokenRequest) (*authPb.ForgeGuestTokenResponse, error) {
-	token, err := s.svc.ForgeGuestToken(ctx)
+	token, err := s.svc.ForgeGuestToken()
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
@@ -40,6 +41,20 @@ func (s authServiceServer) ForgeGuestToken(ctx context.Context, r *authPb.ForgeG
 	s.logger.Infow("guest token forged")
 
 	return &authPb.ForgeGuestTokenResponse{Token: token}, nil
+}
+
+func (s authServiceServer) ParseToken(ctx context.Context, r *authPb.ParseTokenRequest) (*authPb.ParseTokenResponse, error) {
+	token, err := s.svc.ParseToken(r.GetToken())
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	sub, err := token.Claims.GetSubject()
+	if err != nil {
+		return nil, status.Error(codes.Internal, fmt.Sprintf("failed to get subject from token: %v", err.Error()))
+	}
+
+	return &authPb.ParseTokenResponse{Sub: sub}, nil
 }
 
 func NewServer(svc service.Service, logger logging.Logger) (authServiceServer, error) {

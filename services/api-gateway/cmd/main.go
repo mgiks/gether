@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	c "github.com/go-chi/cors"
+	"github.com/mgiks/gether/services/api-gateway/internal/middleware"
 	wsmanager "github.com/mgiks/gether/services/api-gateway/internal/ws-manager"
 	"github.com/mgiks/gether/shared/env"
 	"github.com/mgiks/gether/shared/logging"
@@ -39,14 +40,16 @@ func main() {
 	wsMngr := wsmanager.NewWsManager()
 	transportHandler := newTransportHandler(logger, wsMngr, rmq)
 
+	middlewareProvider := middleware.NewMiddlewareProvider(logger)
+
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/rooms", transportHandler.handleCreateRoom)
+	mux.HandleFunc("POST /api/rooms", middlewareProvider.AuthMiddleware(transportHandler.handleCreateRoom))
 
 	handleRoomWebsocket, err := transportHandler.newRoomWebsocketHandler()
 	if err != nil {
 		logger.Fatalw("failed to create room websocket handler", "err", err)
 	}
-	mux.HandleFunc("GET /ws/rooms/{roomId}", handleRoomWebsocket)
+	mux.HandleFunc("GET /ws/rooms/{roomId}", middlewareProvider.AuthMiddleware(handleRoomWebsocket))
 
 	mux.HandleFunc("POST /auth/register", transportHandler.handleRegisterUser)
 	mux.HandleFunc("GET /auth/guest-token", transportHandler.handleGetGuestToken)

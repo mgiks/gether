@@ -6,13 +6,13 @@ import (
 	"time"
 
 	grpcclients "github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
+	"github.com/mgiks/gether/services/api-gateway/internal/middleware"
 	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
 )
 
 type createRoomPayload struct {
-	OwnerID    uint64 `json:"owner_id"`
-	MaxViewers int32  `json:"max_viewers"`
+	MaxViewers int32 `json:"max_viewers"`
 }
 
 func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Request) {
@@ -31,8 +31,14 @@ func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Reques
 
 	ctx := r.Context()
 
+	ownerId, err := middleware.GetUserIdFromContext(ctx)
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to get user id from context: %w", err))
+		return
+	}
+
 	resp, err := roomService.CreateRoom(ctx, &room.CreateRoomRequest{
-		OwnerId:    payload.OwnerID,
+		OwnerId:    ownerId,
 		MaxViewers: payload.MaxViewers,
 	})
 
@@ -89,6 +95,7 @@ func (h transportHandler) handleGetGuestToken(w http.ResponseWriter, r *http.Req
 		h.internalServerError(w, r, fmt.Errorf("failed to create auth service: %w", err))
 		return
 	}
+	defer authService.CloseConn()
 
 	ctx := r.Context()
 

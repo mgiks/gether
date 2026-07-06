@@ -8,17 +8,23 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"github.com/mgiks/gether/services/auth-service/internal/store"
-	"github.com/mgiks/gether/shared/env"
 )
 
 type Service interface {
 	CreateUser(ctx context.Context, username, email, password string) (*store.User, error)
-	ForgeGuestToken(ctx context.Context) (string, error)
+	ForgeGuestToken() (string, error)
+	ParseToken(token string) (*jwt.Token, error)
 }
 
 type service struct {
-	repo    store.UserRepository
-	appName string
+	repo      store.UserRepository
+	jwtConfig jwtConfig
+}
+
+type jwtConfig struct {
+	aud    string
+	iss    string
+	secret []byte
 }
 
 func (s service) CreateUser(ctx context.Context, username, email, password string) (*store.User, error) {
@@ -38,14 +44,7 @@ func (s service) CreateUser(ctx context.Context, username, email, password strin
 	return user, nil
 }
 
-func (s service) ForgeGuestToken(ctx context.Context) (string, error) {
-	key := env.GetString("JWT_TOKEN_SECRET", "secret")
-	environment := env.GetString("ENVIRONMENT", "development")
-
-	if environment != "development" && key == "secret" {
-		return "", fmt.Errorf("unset 'JWT_TOKEN_SECRET' environment variable")
-	}
-
+func (s service) ForgeGuestToken() (string, error) {
 	id, err := uuid.NewRandom()
 	if err != nil {
 		return "", fmt.Errorf("failed to generate uuid: %w", err)
@@ -56,18 +55,52 @@ func (s service) ForgeGuestToken(ctx context.Context) (string, error) {
 		"exp": time.Now().Add(time.Hour * 24).Unix(),
 		"iat": time.Now().Unix(),
 		"nbf": time.Now().Unix(),
-		"iss": s.appName,
-		"aud": s.appName,
+		"iss": s.jwtConfig.iss,
+		"aud": s.jwtConfig.aud,
 	}
 
 	t := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 
-	return t.SignedString([]byte(key))
+	return t.SignedString(s.jwtConfig.secret)
 }
 
-func NewService(repo store.UserRepository) service {
+func (s service) ParseToken(token string) (*jwt.Token, error) {
+	options := []jwt.ParserOption{
+		jwt.WithExpirationRequired(),
+		jwt.WithIssuedAt(),
+		jwt.WithNotBeforeRequired(),
+		jwt.WithIssuer(s.jwtConfig.iss),
+		jwt.WithAudience(),
+		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Name}),
+	}
+
+	t, err := jwt.Parse(token, func(t *jwt.Token) (any, error) {
+		return s.jwtConfig.secret, nil
+	}, options...)
+
+	if err != nil {
+		return nil, err
+	}
+
+	exp, err := t.Claims.GetExpirationTime()
+	if err != nil {
+		return nil, fmt.Errorf("failed to get expiration time: %w", err)
+	}
+
+	if exp.Before(time.Now()) {
+		return nil, fmt.Errorf("expired token")
+	}
+
+	return t, nil
+}
+
+func NewService(repo store.UserRepository, secret []byte) service {
 	return service{
-		repo:    repo,
-		appName: "gether",
+		repo: repo,
+		jwtConfig: jwtConfig{
+			aud:    "gether",
+			iss:    "gether",
+			secret: secret,
+		},
 	}
 }

@@ -11,6 +11,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 	"github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
+	"github.com/mgiks/gether/services/api-gateway/internal/middleware"
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/messaging"
 	"github.com/mgiks/gether/shared/proto/room"
@@ -40,9 +41,11 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			return
 		}
 
-		userId := r.URL.Query().Get("userId")
-		if userId == "" {
-			h.badRequest(w, "no 'userId' query parameter provided")
+		ctx := r.Context()
+
+		userId, err := middleware.GetUserIdFromContext(ctx)
+		if err != nil {
+			h.internalServerError(w, r, fmt.Errorf("failed to get user id from context: %w", err))
 			return
 		}
 

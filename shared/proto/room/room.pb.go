@@ -23,7 +23,7 @@ const (
 
 type CreateRoomRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	OwnerId       uint64                 `protobuf:"varint,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	OwnerId       string                 `protobuf:"bytes,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
 	MaxViewers    int32                  `protobuf:"varint,2,opt,name=max_viewers,json=maxViewers,proto3" json:"max_viewers,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -59,11 +59,11 @@ func (*CreateRoomRequest) Descriptor() ([]byte, []int) {
 	return file_room_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *CreateRoomRequest) GetOwnerId() uint64 {
+func (x *CreateRoomRequest) GetOwnerId() string {
 	if x != nil {
 		return x.OwnerId
 	}
-	return 0
+	return ""
 }
 
 func (x *CreateRoomRequest) GetMaxViewers() int32 {
@@ -208,7 +208,7 @@ func (*JoinRoomResponse) Descriptor() ([]byte, []int) {
 type Room struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	OwnerId       uint64                 `protobuf:"varint,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	OwnerId       string                 `protobuf:"bytes,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
 	MaxViewers    int32                  `protobuf:"varint,3,opt,name=max_viewers,json=maxViewers,proto3" json:"max_viewers,omitempty"`
 	RoomCode      string                 `protobuf:"bytes,4,opt,name=room_code,json=roomCode,proto3" json:"room_code,omitempty"`
 	CreatedAt     string                 `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
@@ -253,11 +253,11 @@ func (x *Room) GetId() uint64 {
 	return 0
 }
 
-func (x *Room) GetOwnerId() uint64 {
+func (x *Room) GetOwnerId() string {
 	if x != nil {
 		return x.OwnerId
 	}
-	return 0
+	return ""
 }
 
 func (x *Room) GetMaxViewers() int32 {
@@ -288,7 +288,7 @@ const file_room_proto_rawDesc = "" +
 	"\n" +
 	"room.proto\x12\x04room\"O\n" +
 	"\x11CreateRoomRequest\x12\x19\n" +
-	"\bowner_id\x18\x01 \x01(\x04R\aownerId\x12\x1f\n" +
+	"\bowner_id\x18\x01 \x01(\tR\aownerId\x12\x1f\n" +
 	"\vmax_viewers\x18\x02 \x01(\x05R\n" +
 	"maxViewers\"4\n" +
 	"\x12CreateRoomResponse\x12\x1e\n" +
@@ -300,7 +300,7 @@ const file_room_proto_rawDesc = "" +
 	"\x10JoinRoomResponse\"\x8e\x01\n" +
 	"\x04Room\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x19\n" +
-	"\bowner_id\x18\x02 \x01(\x04R\aownerId\x12\x1f\n" +
+	"\bowner_id\x18\x02 \x01(\tR\aownerId\x12\x1f\n" +
 	"\vmax_viewers\x18\x03 \x01(\x05R\n" +
 	"maxViewers\x12\x1b\n" +
 	"\troom_code\x18\x04 \x01(\tR\broomCode\x12\x1d\n" +
