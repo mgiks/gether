@@ -31,6 +31,17 @@ func (s authServiceServer) CreateUser(ctx context.Context, r *authPb.CreateUserR
 	return &authPb.CreateUserResponse{User: user.ToProto()}, nil
 }
 
+func (s authServiceServer) ForgeGuestToken(ctx context.Context, r *authPb.ForgeGuestTokenRequest) (*authPb.ForgeGuestTokenResponse, error) {
+	token, err := s.svc.ForgeGuestToken(ctx)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	s.logger.Infow("guest token forged")
+
+	return &authPb.ForgeGuestTokenResponse{Token: token}, nil
+}
+
 func NewServer(svc service.Service, logger logging.Logger) (authServiceServer, error) {
 	srv := authServiceServer{
 		svc:    svc,

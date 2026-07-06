@@ -6,6 +6,7 @@ option go_package = "shared/proto/auth";
 
 service AuthService {
   rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc ForgeGuestToken(ForgeGuestTokenRequest) returns (ForgeGuestTokenResponse);
 }
 
 message CreateUserRequest {
@@ -16,6 +17,12 @@ message CreateUserRequest {
 
 message CreateUserResponse {
   ReturnedUser user = 1;
+}
+
+message ForgeGuestTokenRequest {}
+
+message ForgeGuestTokenResponse {
+  string token = 1;
 }
 
 message ReturnedUser {

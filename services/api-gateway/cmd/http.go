@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"time"
 
 	grpcclients "github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
 	"github.com/mgiks/gether/shared/proto/auth"
@@ -26,6 +27,7 @@ func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Reques
 		h.internalServerError(w, r, fmt.Errorf("failed to create room service: %w", err))
 		return
 	}
+	defer roomService.CloseConn()
 
 	ctx := r.Context()
 
@@ -61,6 +63,7 @@ func (h transportHandler) handleRegisterUser(w http.ResponseWriter, r *http.Requ
 	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to create auth service: %w", err))
 	}
+	defer authService.CloseConn()
 
 	ctx := r.Context()
 
@@ -78,4 +81,31 @@ func (h transportHandler) handleRegisterUser(w http.ResponseWriter, r *http.Requ
 	if err := writeJson(w, http.StatusCreated, resp.GetUser()); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
+}
+
+func (h transportHandler) handleGetGuestToken(w http.ResponseWriter, r *http.Request) {
+	authService, err := grpcclients.NewAuthServiceClient()
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to create auth service: %w", err))
+		return
+	}
+
+	ctx := r.Context()
+
+	resp, err := authService.ForgeGuestToken(ctx, nil)
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to forge guest token: %w", err))
+		return
+	}
+
+	token := resp.GetToken()
+
+	cookie := http.Cookie{
+		Name:     "auth_token",
+		Value:    token,
+		HttpOnly: true,
+		Expires:  time.Now().Add(time.Hour * 24),
+	}
+
+	http.SetCookie(w, &cookie)
 }

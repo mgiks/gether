@@ -125,6 +125,86 @@ func (x *CreateUserResponse) GetUser() *ReturnedUser {
 	return nil
 }
 
+type ForgeGuestTokenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ForgeGuestTokenRequest) Reset() {
+	*x = ForgeGuestTokenRequest{}
+	mi := &file_auth_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ForgeGuestTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ForgeGuestTokenRequest) ProtoMessage() {}
+
+func (x *ForgeGuestTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ForgeGuestTokenRequest.ProtoReflect.Descriptor instead.
+func (*ForgeGuestTokenRequest) Descriptor() ([]byte, []int) {
+	return file_auth_proto_rawDescGZIP(), []int{2}
+}
+
+type ForgeGuestTokenResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ForgeGuestTokenResponse) Reset() {
+	*x = ForgeGuestTokenResponse{}
+	mi := &file_auth_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ForgeGuestTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ForgeGuestTokenResponse) ProtoMessage() {}
+
+func (x *ForgeGuestTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ForgeGuestTokenResponse.ProtoReflect.Descriptor instead.
+func (*ForgeGuestTokenResponse) Descriptor() ([]byte, []int) {
+	return file_auth_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ForgeGuestTokenResponse) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
 type ReturnedUser struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -135,7 +215,7 @@ type ReturnedUser struct {
 
 func (x *ReturnedUser) Reset() {
 	*x = ReturnedUser{}
-	mi := &file_auth_proto_msgTypes[2]
+	mi := &file_auth_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -147,7 +227,7 @@ func (x *ReturnedUser) String() string {
 func (*ReturnedUser) ProtoMessage() {}
 
 func (x *ReturnedUser) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_proto_msgTypes[2]
+	mi := &file_auth_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -160,7 +240,7 @@ func (x *ReturnedUser) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReturnedUser.ProtoReflect.Descriptor instead.
 func (*ReturnedUser) Descriptor() ([]byte, []int) {
-	return file_auth_proto_rawDescGZIP(), []int{2}
+	return file_auth_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ReturnedUser) GetId() string {
@@ -188,14 +268,18 @@ const file_auth_proto_rawDesc = "" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1a\n" +
 	"\bpassword\x18\x03 \x01(\tR\bpassword\"<\n" +
 	"\x12CreateUserResponse\x12&\n" +
-	"\x04user\x18\x01 \x01(\v2\x12.auth.ReturnedUserR\x04user\"=\n" +
+	"\x04user\x18\x01 \x01(\v2\x12.auth.ReturnedUserR\x04user\"\x18\n" +
+	"\x16ForgeGuestTokenRequest\"/\n" +
+	"\x17ForgeGuestTokenResponse\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\"=\n" +
 	"\fReturnedUser\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x02 \x01(\tR\tcreatedAt2N\n" +
+	"created_at\x18\x02 \x01(\tR\tcreatedAt2\x9e\x01\n" +
 	"\vAuthService\x12?\n" +
 	"\n" +
-	"CreateUser\x12\x17.auth.CreateUserRequest\x1a\x18.auth.CreateUserResponseB\x13Z\x11shared/proto/authb\x06proto3"
+	"CreateUser\x12\x17.auth.CreateUserRequest\x1a\x18.auth.CreateUserResponse\x12N\n" +
+	"\x0fForgeGuestToken\x12\x1c.auth.ForgeGuestTokenRequest\x1a\x1d.auth.ForgeGuestTokenResponseB\x13Z\x11shared/proto/authb\x06proto3"
 
 var (
 	file_auth_proto_rawDescOnce sync.Once
@@ -209,18 +293,22 @@ func file_auth_proto_rawDescGZIP() []byte {
 	return file_auth_proto_rawDescData
 }
 
-var file_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_auth_proto_goTypes = []any{
-	(*CreateUserRequest)(nil),  // 0: auth.CreateUserRequest
-	(*CreateUserResponse)(nil), // 1: auth.CreateUserResponse
-	(*ReturnedUser)(nil),       // 2: auth.ReturnedUser
+	(*CreateUserRequest)(nil),       // 0: auth.CreateUserRequest
+	(*CreateUserResponse)(nil),      // 1: auth.CreateUserResponse
+	(*ForgeGuestTokenRequest)(nil),  // 2: auth.ForgeGuestTokenRequest
+	(*ForgeGuestTokenResponse)(nil), // 3: auth.ForgeGuestTokenResponse
+	(*ReturnedUser)(nil),            // 4: auth.ReturnedUser
 }
 var file_auth_proto_depIdxs = []int32{
-	2, // 0: auth.CreateUserResponse.user:type_name -> auth.ReturnedUser
+	4, // 0: auth.CreateUserResponse.user:type_name -> auth.ReturnedUser
 	0, // 1: auth.AuthService.CreateUser:input_type -> auth.CreateUserRequest
-	1, // 2: auth.AuthService.CreateUser:output_type -> auth.CreateUserResponse
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
+	2, // 2: auth.AuthService.ForgeGuestToken:input_type -> auth.ForgeGuestTokenRequest
+	1, // 3: auth.AuthService.CreateUser:output_type -> auth.CreateUserResponse
+	3, // 4: auth.AuthService.ForgeGuestToken:output_type -> auth.ForgeGuestTokenResponse
+	3, // [3:5] is the sub-list for method output_type
+	1, // [1:3] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name
 	1, // [1:1] is the sub-list for extension extendee
 	0, // [0:1] is the sub-list for field type_name
@@ -237,7 +325,7 @@ func file_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_proto_rawDesc), len(file_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

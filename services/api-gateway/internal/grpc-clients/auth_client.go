@@ -19,6 +19,10 @@ func (c authServiceClient) CreateUser(ctx context.Context, in *pb.CreateUserRequ
 	return c.asc.CreateUser(ctx, in, opts...)
 }
 
+func (c authServiceClient) ForgeGuestToken(ctx context.Context, in *pb.ForgeGuestTokenRequest, opts ...grpc.CallOption) (*pb.ForgeGuestTokenResponse, error) {
+	return c.asc.ForgeGuestToken(ctx, in, opts...)
+}
+
 func (c authServiceClient) CloseConn() error {
 	return c.conn.Close()
 }
