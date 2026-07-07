@@ -11,24 +11,30 @@ import (
 )
 
 type liveRoom struct {
+	videoState   *videoState
+	usersState   *usersState
+	logger       DebugLogger
+	msgPublisher MessagePublisher
+}
+
+type videoState struct {
 	videoPlayState      VideoPlayState
 	videoPlayStateCh    chan VideoPlayState
 	videoSecondsElapsed float64
 	videoId             string
-	owner               owner
-	viewer              *viewer
-	logger              DebugLogger
-	msgPublisher        MessagePublisher
+	mu                  sync.RWMutex
 }
 
-type owner struct {
-	id        string
-	connected bool
+type usersState struct {
+	ownerUserId string
+	users       map[string]*user
+	mu          sync.RWMutex
 }
 
-type viewer struct {
-	ids []string
-	mu  sync.RWMutex
+type user struct {
+	id      string
+	name    string
+	isOwner bool
 }
 
 type VideoPlayState string
@@ -39,49 +45,33 @@ const (
 	VideoPaused    VideoPlayState = "paused"
 )
 
-func (r *liveRoom) AddUser(ctx context.Context, userId string) error {
-	r.viewer.mu.Lock()
-	defer r.viewer.mu.Unlock()
+func (r *liveRoom) AddUser(ctx context.Context, userId, userName string) error {
+	r.usersState.mu.Lock()
 
-	r.logger.Debugw("room user added", "userId", userId)
-
-	if userId == r.owner.id {
-		r.owner.connected = true
-	} else {
-		r.viewer.ids = append(r.viewer.ids, userId)
+	user := &user{
+		id:   userId,
+		name: userName,
 	}
 
-	data, err := json.Marshal(contracts.RoomEventUsersUpdatedData{
-		OwnerId:   r.owner.id,
-		ViewerIds: r.viewer.ids,
-	})
-	if err != nil {
-		return fmt.Errorf("failed to marshal json: %w", err)
+	if userId == r.usersState.ownerUserId {
+		user.isOwner = true
 	}
 
-	userIds := []string{r.owner.id}
-	userIds = append(userIds, r.viewer.ids...)
+	r.usersState.users[userId] = user
 
-	err = r.msgPublisher.PublishWithContext(
-		ctx,
-		messaging.RoomExchange,
-		contracts.RoomEventUsersUpdated,
-		messaging.Message{
-			Target: messaging.MessageTarget{
-				Type: "user",
-				Ids:  userIds,
-			},
-			Type: contracts.RoomEventUsersUpdated,
-			Data: data,
-		},
-	)
+	r.usersState.mu.Unlock()
 
-	if err != nil {
+	r.logger.Debugw("room user added", "userId", userId, "isOwner", user.isOwner)
+
+	if err := r.publishUsersUpdatedMessage(ctx); err != nil {
 		return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventUsersUpdated, err)
 	}
 
-	if r.videoId != "" {
-		data, err := json.Marshal(contracts.RoomEventYtVideoUpdatedData{VideoId: r.videoId})
+	r.videoState.mu.RLock()
+	defer r.videoState.mu.RUnlock()
+
+	if r.videoState.videoId != "" {
+		data, err := json.Marshal(contracts.RoomEventYtVideoUpdatedData{VideoId: r.videoState.videoId})
 		if err != nil {
 			return fmt.Errorf("failed to marshal message: %w", err)
 		}
@@ -108,58 +98,59 @@ func (r *liveRoom) AddUser(ctx context.Context, userId string) error {
 	return nil
 }
 
-func (r *liveRoom) RemoveUser(userId string) error {
-	if userId == r.owner.id {
-		r.owner.connected = false
-		return nil
+func (r *liveRoom) RemoveUser(ctx context.Context, userId string) error {
+	r.usersState.mu.Lock()
+	defer r.usersState.mu.Unlock()
+
+	user, exists := r.usersState.users[userId]
+	if !exists {
+		return fmt.Errorf("no user with userId '%v'", userId)
 	}
 
-	r.viewer.mu.Lock()
-	defer r.viewer.mu.Unlock()
+	delete(r.usersState.users, user.id)
 
-	for i, id := range r.viewer.ids {
-		if id == userId {
-			newViewerIds := append([]string{}, r.viewer.ids[:i]...)
+	r.logger.Debugw("room user removed", "userId", user.id, "isOwner", user.isOwner)
 
-			if (i + 1) < len(r.viewer.ids) {
-				newViewerIds = append(newViewerIds, r.viewer.ids[i+1:]...)
-			}
-
-			r.viewer.ids = newViewerIds
-
-			return nil
-		}
+	if err := r.publishUsersUpdatedMessage(ctx); err != nil {
+		return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventUsersUpdated, err)
 	}
 
-	return fmt.Errorf("no user with userId '%v'", userId)
+	return nil
 }
 
 func (r *liveRoom) SetVideoPlayState(val VideoPlayState, msgType contracts.Contract) {
-	r.logger.Debugw("room 'videoPlayState' updated", "msgType", msgType, "old", r.videoPlayState, "new", val)
-	r.videoPlayState = val
-	r.videoPlayStateCh <- val
+	r.videoState.mu.Lock()
+	defer r.videoState.mu.Unlock()
+
+	r.logger.Debugw("room 'videoPlayState' updated", "msgType", msgType, "old", r.videoState.videoPlayState, "new", val)
+	r.videoState.videoPlayState = val
+	r.videoState.videoPlayStateCh <- val
 }
 
 func (r *liveRoom) SetVideoSecondsElapsed(val float64, msgType contracts.Contract) {
-	r.logger.Debugw("room 'videoSecondsElapsed' updated", "msgType", msgType, "old", r.videoSecondsElapsed, "new", val)
-	r.videoSecondsElapsed = val
+	r.videoState.mu.Lock()
+	defer r.videoState.mu.Unlock()
+
+	r.logger.Debugw("room 'videoSecondsElapsed' updated", "msgType", msgType, "old", r.videoState.videoSecondsElapsed, "new", val)
+	r.videoState.videoSecondsElapsed = val
 }
 
 func (r *liveRoom) SetVideoId(val string, msgType contracts.Contract) {
-	r.logger.Debugw("room 'videoId' updated", "msgType", msgType, "old", r.videoId, "new", val)
-	r.videoId = val
+	r.videoState.mu.Lock()
+	defer r.videoState.mu.Unlock()
+
+	r.logger.Debugw("room 'videoId' updated", "msgType", msgType, "old", r.videoState.videoId, "new", val)
+	r.videoState.videoId = val
 }
 
 func (r *liveRoom) PublishToUsers(ctx context.Context, msgType contracts.Contract, data []byte) error {
+	r.usersState.mu.RLock()
+	defer r.usersState.mu.RUnlock()
+
 	userIds := []string{}
-
-	if r.owner.connected {
-		userIds = append(userIds, r.owner.id)
+	for _, user := range r.usersState.users {
+		userIds = append(userIds, user.id)
 	}
-
-	r.viewer.mu.RLock()
-	userIds = append(userIds, r.viewer.ids...)
-	defer r.viewer.mu.RUnlock()
 
 	if len(userIds) == 0 {
 		return nil
@@ -181,9 +172,15 @@ func (r *liveRoom) PublishToUsers(ctx context.Context, msgType contracts.Contrac
 }
 
 func (r *liveRoom) PublishToViewers(ctx context.Context, msgType contracts.Contract, data []byte) error {
-	r.viewer.mu.RLock()
-	viewerIds := r.viewer.ids
-	defer r.viewer.mu.RUnlock()
+	r.usersState.mu.RLock()
+	defer r.usersState.mu.RUnlock()
+
+	viewerIds := []string{}
+	for _, user := range r.usersState.users {
+		if !user.isOwner {
+			viewerIds = append(viewerIds, user.id)
+		}
+	}
 
 	if len(viewerIds) == 0 {
 		return nil
@@ -205,22 +202,46 @@ func (r *liveRoom) PublishToViewers(ctx context.Context, msgType contracts.Contr
 }
 
 func (r *liveRoom) IsOwner(userId string) bool {
-	return r.owner.id == userId
+	r.usersState.mu.RLock()
+	defer r.usersState.mu.RUnlock()
+
+	return r.usersState.ownerUserId == userId
 }
 
-func (r *liveRoom) Owner() struct {
-	Id        string
-	Connected bool
-} {
-	return struct {
-		Id        string
-		Connected bool
-	}{
-		Id:        r.owner.id,
-		Connected: r.owner.connected,
+func (r *liveRoom) publishUsersUpdatedMessage(ctx context.Context) error {
+	r.usersState.mu.RLock()
+	defer r.usersState.mu.RUnlock()
+
+	users := []contracts.User{}
+	for _, user := range r.usersState.users {
+		users = append(users, contracts.User{
+			Id:      user.id,
+			Name:    user.name,
+			IsOwner: user.isOwner,
+		})
 	}
-}
 
-func (r *liveRoom) ViewerIds() []string {
-	return r.viewer.ids
+	data, err := json.Marshal(contracts.RoomEventUsersUpdatedData{Users: users})
+	if err != nil {
+		return fmt.Errorf("failed to marshal json: %w", err)
+	}
+
+	userIds := []string{}
+	for _, user := range users {
+		userIds = append(userIds, user.Id)
+	}
+
+	return r.msgPublisher.PublishWithContext(
+		ctx,
+		messaging.RoomExchange,
+		contracts.RoomEventUsersUpdated,
+		messaging.Message{
+			Target: messaging.MessageTarget{
+				Type: "user",
+				Ids:  userIds,
+			},
+			Type: contracts.RoomEventUsersUpdated,
+			Data: data,
+		},
+	)
 }

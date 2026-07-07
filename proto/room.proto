@@ -21,6 +21,7 @@ message CreateRoomResponse {
 message JoinRoomRequest {
   string room_id = 1;
   string user_id = 2;
+  string user_name = 3;
 }
 
 message JoinRoomResponse {}

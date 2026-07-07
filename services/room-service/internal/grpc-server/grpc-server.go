@@ -12,10 +12,6 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-type RoomServiceServer interface {
-	roomPb.UnimplementedRoomServiceServer
-}
-
 type roomServiceServer struct {
 	roomPb.UnimplementedRoomServiceServer
 	svc    service.Service
@@ -35,7 +31,7 @@ func (s roomServiceServer) CreateRoom(ctx context.Context, r *roomPb.CreateRoomR
 }
 
 func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomRequest) (*roomPb.JoinRoomResponse, error) {
-	if err := s.svc.JoinRoom(ctx, r.GetRoomId(), r.GetUserId()); err != nil {
+	if err := s.svc.JoinRoom(ctx, r.GetRoomId(), r.GetUserId(), r.GetUserName()); err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 

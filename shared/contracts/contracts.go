@@ -53,8 +53,13 @@ type RoomEventYtVideoSeekedData struct {
 }
 
 type RoomEventUsersUpdatedData struct {
-	OwnerId   string   `json:"owner_id"`
-	ViewerIds []string `json:"viewer_ids"`
+	Users []User `json:"users"`
+}
+
+type User struct {
+	Id      string `json:"id"`
+	Name    string `json:"name"`
+	IsOwner bool   `json:"is_owner"`
 }
 
 type RoomEventUserDisconnectedData struct {

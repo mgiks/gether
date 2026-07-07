@@ -37,12 +37,16 @@ func (m *roomManager) NewLiveRoom(roomId, ownerId string, maxViewers int, logger
 	vpsCh := make(chan VideoPlayState)
 
 	room := &liveRoom{
-		videoPlayState:   VideoUnstarted,
-		videoPlayStateCh: vpsCh,
-		owner:            owner{id: ownerId},
-		viewer:           &viewer{ids: make([]string, 0, maxViewers)},
-		msgPublisher:     msgPublisher,
-		logger:           logger,
+		videoState: &videoState{
+			videoPlayState:   VideoUnstarted,
+			videoPlayStateCh: vpsCh,
+		},
+		usersState: &usersState{
+			ownerUserId: ownerId,
+			users:       make(map[string]*user),
+		},
+		msgPublisher: msgPublisher,
+		logger:       logger,
 	}
 
 	m.liveRooms[roomId] = room

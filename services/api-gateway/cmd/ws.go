@@ -41,8 +41,13 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			return
 		}
 
-		ctx := r.Context()
+		userName := r.URL.Query().Get("userName")
+		if userName == "" {
+			h.badRequest(w, "no 'userName' query parameter provided")
+			return
+		}
 
+		ctx := r.Context()
 		userId, err := middleware.GetUserIdFromContext(ctx)
 		if err != nil {
 			h.internalServerError(w, r, fmt.Errorf("failed to get user id from context: %w", err))
@@ -56,7 +61,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 		}
 
 		defer func() {
-			h.wsManager.RemoveAndCloseConn(userId, roomId)
+			h.wsManager.RemoveAndCloseConn(userId)
 
 			data, err := json.Marshal(contracts.RoomEventUserDisconnectedData{UserId: userId})
 			if err != nil {
@@ -89,8 +94,9 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 		}
 
 		_, err = roomService.JoinRoom(r.Context(), &room.JoinRoomRequest{
-			RoomId: roomId,
-			UserId: userId,
+			RoomId:   roomId,
+			UserId:   userId,
+			UserName: userName,
 		})
 
 		if err != nil {

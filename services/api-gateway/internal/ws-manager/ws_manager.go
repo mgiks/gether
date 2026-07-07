@@ -14,7 +14,7 @@ type WsManager struct {
 	mu    sync.RWMutex
 }
 
-func (m *WsManager) RemoveAndCloseConn(userId, roomId string) error {
+func (m *WsManager) RemoveAndCloseConn(userId string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 

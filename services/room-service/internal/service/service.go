@@ -15,7 +15,7 @@ import (
 
 type Service interface {
 	CreateRoom(ctx context.Context, ownerId string, maxViewers int) (*store.Room, error)
-	JoinRoom(ctx context.Context, roomId, userId string) error
+	JoinRoom(ctx context.Context, roomId, userId, userName string) error
 	HandleRoomMessage(ctx context.Context, msg RoomMessage) error
 }
 
@@ -46,7 +46,7 @@ func (s service) CreateRoom(ctx context.Context, ownerId string, maxViewers int)
 	return room, nil
 }
 
-func (s service) JoinRoom(ctx context.Context, roomId, userId string) error {
+func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) error {
 	room, exists := s.roomMngr.GetLiveRoom(roomId)
 
 	if !exists {
@@ -60,10 +60,10 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId string) error {
 			return fmt.Errorf("failed to get room by id '%v': %w", roomId, err)
 		}
 
-		room = s.roomMngr.NewLiveRoom(roomId, r.OwnerId, int(r.MaxViewers), s.logger, s.rmq)
+		room = s.roomMngr.NewLiveRoom(roomId, r.OwnerId, r.MaxViewers, s.logger, s.rmq)
 	}
 
-	if err := room.AddUser(ctx, userId); err != nil {
+	if err := room.AddUser(ctx, userId, userName); err != nil {
 		return fmt.Errorf("failed to add user to room: %w", err)
 	}
 
@@ -155,35 +155,6 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 		}
 
-	case contracts.RoomEventUserDisconnected:
-		var payload contracts.RoomEventUserDisconnectedData
-		if err := json.Unmarshal(msg.Data, &payload); err != nil {
-			return fmt.Errorf("failed to unmarshal message: %w", err)
-		}
-
-		if err := room.RemoveUser(payload.UserId); err != nil {
-			return fmt.Errorf("failed to remove user: %w", err)
-		}
-
-		msg := contracts.RoomEventUsersUpdatedData{
-			ViewerIds: room.ViewerIds(),
-		}
-
-		owner := room.Owner()
-		if owner.Connected {
-			msg.OwnerId = owner.Id
-		}
-
-		data, err := json.Marshal(msg)
-		if err != nil {
-			return fmt.Errorf("failed to marshal json: %w", err)
-		}
-
-		msgType := contracts.RoomEventUsersUpdated
-		if err := room.PublishToUsers(ctx, msgType, data); err != nil {
-			return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventUsersUpdated, err)
-		}
-
 	case contracts.RoomStateYtVideoProgress:
 		var payload contracts.RoomStateYtVideoProgressData
 		if err := json.Unmarshal(msg.Data, &payload); err != nil {
@@ -200,6 +171,18 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		msgType := contracts.RoomEventYtVideoProgressUpdated
 		if err := room.PublishToViewers(ctx, msgType, data); err != nil {
 			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
+		}
+
+	case contracts.RoomEventUserDisconnected:
+		var payload contracts.RoomEventUserDisconnectedData
+		if err := json.Unmarshal(msg.Data, &payload); err != nil {
+			return fmt.Errorf("failed to unmarshal message: %w", err)
+		}
+
+		ctx := context.Background()
+
+		if err := room.RemoveUser(ctx, payload.UserId); err != nil {
+			return fmt.Errorf("failed to remove user: '%v'", err)
 		}
 	}
 
