@@ -51,8 +51,8 @@ func main() {
 	}
 	mux.HandleFunc("GET /ws/rooms/{roomId}", middlewareProvider.AuthMiddleware(handleRoomWebsocket))
 
-	mux.HandleFunc("POST /auth/register", transportHandler.handleRegisterUser)
-	mux.HandleFunc("GET /auth/guest-token", transportHandler.handleGetGuestToken)
+	mux.HandleFunc("POST /api/auth/register", transportHandler.handleRegisterUser)
+	mux.HandleFunc("GET /api/auth/guest-token", transportHandler.handleGetGuestToken)
 
 	cors := c.New(c.Options{})
 	handler := cors.Handler(mux)

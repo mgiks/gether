@@ -99,19 +99,28 @@ func (h transportHandler) handleGetGuestToken(w http.ResponseWriter, r *http.Req
 
 	ctx := r.Context()
 
+	tokenCookie, err := r.Cookie("auth_token")
+	if err == nil {
+		_, err := authService.ParseToken(ctx, &auth.ParseTokenRequest{Token: tokenCookie.Value})
+		if err == nil {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+	}
+
 	resp, err := authService.ForgeGuestToken(ctx, nil)
 	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to forge guest token: %w", err))
 		return
 	}
 
-	token := resp.GetToken()
-
 	cookie := http.Cookie{
 		Name:     "auth_token",
-		Value:    token,
+		Value:    resp.GetToken(),
 		HttpOnly: true,
 		Expires:  time.Now().Add(time.Hour * 24),
+		Path:     "/",
+		SameSite: http.SameSiteLaxMode,
 	}
 
 	http.SetCookie(w, &cookie)

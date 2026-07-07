@@ -3,7 +3,7 @@ import type YouTube from "react-youtube"
 
 export type RoomModel = {
   id: number
-  owner_id: number
+  owner_id: string
   max_viewers: number
   room_code: string
 }

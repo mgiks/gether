@@ -5,7 +5,6 @@ import { PlayState, type Player, type PlayerOnPause, type PlayerOnPlay, type Pla
 
 export function useRoom(
   roomId: string,
-  userId: string,
   role: UserRole,
   player: Player,
 ) {
@@ -95,7 +94,9 @@ export function useRoom(
   }
 
   useEffect(() => {
-    wsConnRef.current = connectToRoom(roomId, userId, role, handlers)
+    (async function() {
+      wsConnRef.current = await connectToRoom(roomId, role, handlers)
+    })()
 
     return () => {
       wsConnRef.current?.close()

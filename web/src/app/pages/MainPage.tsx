@@ -7,14 +7,15 @@ import { useJoinRoom } from "../../features/room/hooks/useJoinRoom"
 function MainPage() {
   const modalRef = useRef<HTMLDialogElement | null>(null)
   const modalInputRef = useRef<HTMLInputElement | null>(null)
+
   const openModal = () => {
     modalRef.current?.showModal()
     modalInputRef.current?.focus()
   }
   const closeModal = () => { modalRef.current?.close() }
 
-  const createRoomHandler = useCreateRoom("1", 3)
-  const joinRoomHandler = useJoinRoom(Math.floor(Math.random() * 100).toString())
+  const createRoomHandler = useCreateRoom()
+  const joinRoomHandler = useJoinRoom()
 
   return (
     <div className="main-page">

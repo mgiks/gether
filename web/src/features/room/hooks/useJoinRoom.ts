@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router"
 import { roomPath, type RoomRouteState } from "../../../app/routes/room"
 
-export function useJoinRoom(userId: string) {
+export function useJoinRoom() {
   const navigate = useNavigate()
 
   return (ev: React.SubmitEvent<HTMLFormElement>) => {
@@ -14,7 +14,6 @@ export function useJoinRoom(userId: string) {
 
     const state: RoomRouteState = {
       userRole: "viewer",
-      userId: userId,
     }
 
     navigate(roomPath(roomId), { state: state })

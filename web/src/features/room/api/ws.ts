@@ -1,4 +1,5 @@
 import { BACKEND_WS_URL } from "../../../consts"
+import { getGuestTokenCookie } from "../../auth/api/api"
 import { RoomCmdSetYtVideo, type RoomOutgoing, type RoomIncoming } from "../contracts"
 import type { UserRole } from "../types/types"
 
@@ -30,13 +31,14 @@ export type WsConn = {
   close: () => void
 }
 
-export function connectToRoom(
+export async function connectToRoom(
   roomId: string,
-  userId: string,
   role: UserRole,
   handlers: WsMsgHandlers
 ) {
-  const conn = new WebSocket(`${BACKEND_WS_URL}${ROOMS_WS_ENDPOINT}${roomId}?userId=${userId}`)
+  await getGuestTokenCookie()
+
+  const conn = new WebSocket(`${BACKEND_WS_URL}${ROOMS_WS_ENDPOINT}${roomId}`)
 
   const wsConn: WsConn = {
     conn: conn,

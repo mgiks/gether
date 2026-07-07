@@ -12,10 +12,10 @@ function RoomPage() {
   }
 
   const location = useLocation()
-  const { userRole, userId } = location.state as RoomRouteState || {}
+  const { userRole } = location.state as RoomRouteState || {}
 
   const player = useYtPlayer()
-  const room = useRoom(roomId, userId, userRole, player)
+  const room = useRoom(roomId, userRole, player)
 
   return <div className="room-page">
     <div>{userRole}</div>
@@ -27,7 +27,7 @@ function RoomPage() {
       onSeek={room.onPlayerSeek}
     />
     <PlayerList
-      userName={userId}
+      userName={"1"}
       ownerName={room.ownerName}
       viewerNames={room.viewerNames}
     />

@@ -1,7 +1,6 @@
 import type { UserRole } from "../../features/room/types/types";
 
 export type RoomRouteState = {
-  userId: string
   userRole: UserRole;
 };
 
