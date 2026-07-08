@@ -3,10 +3,8 @@ package main
 import (
 	"fmt"
 	"net/http"
-	"time"
 
 	grpcclients "github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
-	"github.com/mgiks/gether/services/api-gateway/internal/middleware"
 	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
 )
@@ -18,7 +16,7 @@ type createRoomPayload struct {
 func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 	var payload createRoomPayload
 	if err := readJson(w, r, &payload); err != nil {
-		h.badRequest(w, "invalid json")
+		h.badRequestResponse(w, "invalid json")
 		return
 	}
 
@@ -31,7 +29,7 @@ func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Reques
 
 	ctx := r.Context()
 
-	ownerId, err := middleware.GetUserIdFromContext(ctx)
+	ownerId, err := getUserIdFromContext(ctx)
 	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to get user id from context: %w", err))
 		return
@@ -47,7 +45,7 @@ func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if err := writeJson(w, http.StatusCreated, resp.GetRoom()); err != nil {
+	if err := jsonResponse(w, http.StatusCreated, resp.GetRoom()); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }
@@ -61,7 +59,7 @@ type createUserPayload struct {
 func (h transportHandler) handleRegisterUser(w http.ResponseWriter, r *http.Request) {
 	var payload createUserPayload
 	if err := readJson(w, r, &payload); err != nil {
-		h.badRequest(w, "invalid json")
+		h.badRequestResponse(w, "invalid json")
 		return
 	}
 
@@ -84,7 +82,7 @@ func (h transportHandler) handleRegisterUser(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	if err := writeJson(w, http.StatusCreated, resp.GetUser()); err != nil {
+	if err := jsonResponse(w, http.StatusCreated, resp.GetUser()); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }
@@ -99,29 +97,13 @@ func (h transportHandler) handleGetGuestToken(w http.ResponseWriter, r *http.Req
 
 	ctx := r.Context()
 
-	tokenCookie, err := r.Cookie("auth_token")
-	if err == nil {
-		_, err := authService.ParseToken(ctx, &auth.ParseTokenRequest{Token: tokenCookie.Value})
-		if err == nil {
-			w.WriteHeader(http.StatusOK)
-			return
-		}
-	}
-
 	resp, err := authService.ForgeGuestToken(ctx, nil)
 	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to forge guest token: %w", err))
 		return
 	}
 
-	cookie := http.Cookie{
-		Name:     "auth_token",
-		Value:    resp.GetToken(),
-		HttpOnly: true,
-		Expires:  time.Now().Add(time.Hour * 24),
-		Path:     "/",
-		SameSite: http.SameSiteLaxMode,
+	if err := jsonResponse(w, http.StatusCreated, resp); err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
-
-	http.SetCookie(w, &cookie)
 }

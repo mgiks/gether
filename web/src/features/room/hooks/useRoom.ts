@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react"
 import { connectToRoom, exampleVideoId, type WsConn, type WsMsgHandlers } from "../api/ws"
 import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomCmdSeekYtVideo, RoomEventUsersUpdated, RoomEventYtVideoPaused, RoomEventYtVideoPlayed, RoomEventYtVideoProgressUpdated, RoomEventYtVideoSeeked, RoomEventYtVideoSet, RoomQueryYtVideoProgress, RoomStateYtVideoProgress } from "../contracts"
-import { PlayState, type Player, type PlayerOnPause, type PlayerOnPlay, type PlayerOnSeek, type PlayerState, type Room, type UserRole } from "../types/types"
+import { PlayState, type Player, type PlayerOnPause, type PlayerOnPlay, type PlayerOnSeek, type PlayerState, type Room, type User, } from "../types/types"
 
 export function useRoom(
   roomId: string,
-  role: UserRole,
+  user: User,
   player: Player,
 ) {
   const wsConnRef = useRef<WsConn | null>(null)
@@ -95,17 +95,17 @@ export function useRoom(
 
   useEffect(() => {
     (async function() {
-      wsConnRef.current = await connectToRoom(roomId, role, handlers)
+      wsConnRef.current = await connectToRoom(roomId, user, handlers)
     })()
 
     return () => {
       wsConnRef.current?.close()
       wsConnRef.current = null
     }
-  }, [role])
+  }, [user.role])
 
   useEffect(() => {
-    if (role === "owner") {
+    if (user.role === "owner") {
       return
     }
 
@@ -147,7 +147,7 @@ export function useRoom(
     viewerNames,
   }
 
-  if (role === "owner") {
+  if (user.role === "owner") {
     room.onPlayerPlay = onPlayerPlay
     room.onPlayerPause = onPlayerPause
     room.onPlayerSeek = onPlayerSeek

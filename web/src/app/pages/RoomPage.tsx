@@ -4,6 +4,9 @@ import RoomYtPlayer from "../../features/room/components/RoomYtPlayer"
 import type { RoomRouteState } from "../routes/room"
 import { useYtPlayer } from "../../features/room/hooks/useYtPlayer"
 import PlayerList from "../../features/room/components/PlayerList"
+import JoinRoomModal from "../../features/room/components/JoinRoomModal"
+import { useJoinRoom } from "../../features/room/hooks/useJoinRoom"
+import type { User } from "../../features/room/types/types"
 
 function RoomPage() {
   const { roomId } = useParams()
@@ -15,7 +18,13 @@ function RoomPage() {
   const { userRole } = location.state as RoomRouteState || {}
 
   const player = useYtPlayer()
-  const room = useRoom(roomId, userRole, player)
+
+  const user: User = {
+    role: userRole
+  }
+  const room = useRoom(roomId, user, player)
+
+  const joinRoomHandler = useJoinRoom()
 
   return <div className="room-page">
     <div>{userRole}</div>
@@ -30,6 +39,10 @@ function RoomPage() {
       userName={"1"}
       ownerName={room.ownerName}
       viewerNames={room.viewerNames}
+    />
+    <JoinRoomModal
+      onSubmit={joinRoomHandler}
+      defaultInputValue="userName"
     />
   </div>
 }

@@ -1,7 +1,7 @@
 import { BACKEND_WS_URL } from "../../../consts"
-import { getGuestTokenCookie } from "../../auth/api/api"
+import { getGuestToken } from "../../auth/api/api"
 import { RoomCmdSetYtVideo, type RoomOutgoing, type RoomIncoming } from "../contracts"
-import type { UserRole } from "../types/types"
+import type { User } from "../types/types"
 
 export type WsMsgOutgoing = {
   [K in keyof RoomOutgoing]: {
@@ -33,12 +33,12 @@ export type WsConn = {
 
 export async function connectToRoom(
   roomId: string,
-  role: UserRole,
+  user: User,
   handlers: WsMsgHandlers
 ) {
-  await getGuestTokenCookie()
+  await getGuestToken()
 
-  const conn = new WebSocket(`${BACKEND_WS_URL}${ROOMS_WS_ENDPOINT}${roomId}`)
+  const conn = new WebSocket(`${BACKEND_WS_URL}${ROOMS_WS_ENDPOINT}${roomId}?userName=${user.name}`)
 
   const wsConn: WsConn = {
     conn: conn,
@@ -51,7 +51,7 @@ export async function connectToRoom(
     }
   }
 
-  if (role === "owner") {
+  if (user.role === "owner") {
     wsConn.conn.addEventListener("open", () => {
       const msg: WsMsgOutgoing = {
         type: RoomCmdSetYtVideo,

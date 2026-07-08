@@ -23,8 +23,8 @@ func (c authServiceClient) ForgeGuestToken(ctx context.Context, in *pb.ForgeGues
 	return c.asc.ForgeGuestToken(ctx, in, opts...)
 }
 
-func (c authServiceClient) ParseToken(ctx context.Context, in *pb.ParseTokenRequest, opts ...grpc.CallOption) (*pb.ParseTokenResponse, error) {
-	return c.asc.ParseToken(ctx, in, opts...)
+func (c authServiceClient) ValidateToken(ctx context.Context, in *pb.ValidateTokenRequest, opts ...grpc.CallOption) (*pb.ValidateTokenResponse, error) {
+	return c.asc.ValidateToken(ctx, in, opts...)
 }
 
 func (c authServiceClient) CloseConn() error {

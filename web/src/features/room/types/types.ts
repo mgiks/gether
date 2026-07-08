@@ -17,6 +17,11 @@ export type Room = {
   onPlayerSeek?: PlayerOnSeek
 }
 
+export type User = {
+  name: string
+  role: UserRole
+}
+
 export type UserRole = "owner" | "viewer"
 
 export type Player = {

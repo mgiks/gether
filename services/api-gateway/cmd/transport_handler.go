@@ -16,11 +16,15 @@ type transportHandler struct {
 
 func (h transportHandler) internalServerError(w http.ResponseWriter, r *http.Request, err error) {
 	h.logger.Errorw("internal server error", "method", r.Method, "path", r.URL.Path, "status", http.StatusInternalServerError, "err", err)
-	http.Error(w, "internal server error", http.StatusInternalServerError)
+	jsonError(w, http.StatusInternalServerError, "internal server error")
 }
 
-func (h transportHandler) badRequest(w http.ResponseWriter, msg string) {
-	http.Error(w, msg, http.StatusBadRequest)
+func (h transportHandler) badRequestResponse(w http.ResponseWriter, msg string) {
+	jsonError(w, http.StatusBadRequest, msg)
+}
+
+func (h transportHandler) unauthorizedResponse(w http.ResponseWriter, msg string) {
+	jsonError(w, http.StatusUnauthorized, msg)
 }
 
 func newTransportHandler(logger logging.Logger, wsManager *wsmanager.WsManager, rmq messaging.RabbitMq) transportHandler {
