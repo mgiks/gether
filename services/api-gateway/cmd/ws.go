@@ -10,9 +10,9 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
-	"github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/messaging"
+	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
 )
 
@@ -40,18 +40,36 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			return
 		}
 
-		userName := r.URL.Query().Get("userName")
+		token := r.URL.Query().Get("access_token")
+		if token == "" {
+			h.badRequestResponse(w, "no 'access_token' query string provided")
+			return
+		}
+
+		userName := r.URL.Query().Get("user_name")
 		if userName == "" {
-			h.badRequestResponse(w, "no 'userName' query parameter provided")
+			h.badRequestResponse(w, "no 'user_name' query parameter provided")
 			return
 		}
 
 		ctx := r.Context()
-		userId, err := getUserIdFromContext(ctx)
+
+		resp, err := h.authService.ValidateRoomAccessToken(ctx, &auth.ValidateRoomAccessTokenRequest{
+			Token:  token,
+			RoomId: roomId,
+		})
+
 		if err != nil {
-			h.internalServerError(w, r, fmt.Errorf("failed to get user id from context: %w", err))
+			h.internalServerError(w, r, fmt.Errorf("failed to validate room access token: %w", err))
 			return
 		}
+
+		if !resp.Valid {
+			h.badRequestResponse(w, fmt.Sprintf("invalid access token: %v", resp.Reason))
+			return
+		}
+
+		userId := resp.GetSub()
 
 		conn, err := h.wsManager.AcceptAndAddConn(userId, w, r)
 		if err != nil {
@@ -86,13 +104,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			}
 		}()
 
-		roomService, err := grpcclients.NewRoomServiceClient()
-		if err != nil {
-			h.logger.Errorw("failed to create room service", "err", err)
-			return
-		}
-
-		_, err = roomService.JoinRoom(r.Context(), &room.JoinRoomRequest{
+		_, err = h.roomService.JoinRoom(r.Context(), &room.JoinRoomRequest{
 			RoomId:   roomId,
 			UserId:   userId,
 			UserName: userName,

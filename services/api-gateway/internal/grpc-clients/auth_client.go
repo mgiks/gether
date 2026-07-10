@@ -37,6 +37,10 @@ func (c authServiceClient) ForgeRoomAccessToken(ctx context.Context, in *pb.Forg
 	return c.asc.ForgeRoomAccessToken(ctx, in, opts...)
 }
 
+func (c authServiceClient) ValidateRoomAccessToken(ctx context.Context, in *pb.ValidateRoomAccessTokenRequest, opts ...grpc.CallOption) (*pb.ValidateRoomAccessTokenResponse, error) {
+	return c.asc.ValidateRoomAccessToken(ctx, in, opts...)
+}
+
 func (c authServiceClient) CloseConn() error {
 	return c.conn.Close()
 }

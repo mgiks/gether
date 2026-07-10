@@ -71,6 +71,25 @@ func (s authServiceServer) ForgeRoomAccessToken(ctx context.Context, r *authPb.F
 	return &authPb.ForgeRoomAccessTokenResponse{Token: token}, nil
 }
 
+func (s authServiceServer) ValidateRoomAccessToken(ctx context.Context, r *authPb.ValidateRoomAccessTokenRequest) (*authPb.ValidateRoomAccessTokenResponse, error) {
+	token, err := s.svc.ParseRoomAccessToken(r.GetToken())
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	valid, reason, err := s.svc.IsValidRoomAccessToken(token, r.GetRoomId())
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	sub, err := token.Claims.GetSubject()
+	if err != nil {
+		return nil, status.Error(codes.Internal, fmt.Sprintf("failed to get subject from token: %v", err.Error()))
+	}
+
+	return &authPb.ValidateRoomAccessTokenResponse{Valid: valid, Reason: reason, Sub: sub}, nil
+}
+
 func NewServer(svc service.Service, logger logging.Logger) (authServiceServer, error) {
 	srv := authServiceServer{
 		svc:    svc,

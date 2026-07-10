@@ -11,6 +11,7 @@ service AuthService {
   rpc ValidateAuthToken(ValidateAuthTokenRequest) returns (ValidateAuthTokenResponse);
 
   rpc ForgeRoomAccessToken(ForgeRoomAccessTokenRequest) returns (ForgeRoomAccessTokenResponse);
+  rpc ValidateRoomAccessToken(ValidateRoomAccessTokenRequest) returns (ValidateRoomAccessTokenResponse);
 }
 
 message CreateUserRequest {
@@ -29,6 +30,16 @@ message ForgeGuestTokenResponse {
   string token = 1;
 }
 
+message ValidateAuthTokenRequest {
+  string token = 1;
+}
+
+message ValidateAuthTokenResponse {
+  bool valid = 1;
+  string reason = 2;
+  string sub = 3;
+}
+
 message ForgeRoomAccessTokenRequest {
   string room_id = 1;
   string user_id = 2;
@@ -38,11 +49,12 @@ message ForgeRoomAccessTokenResponse {
   string token = 1;
 }
 
-message ValidateAuthTokenRequest {
+message ValidateRoomAccessTokenRequest {
   string token = 1;
+  string room_id = 2;
 }
 
-message ValidateAuthTokenResponse {
+message ValidateRoomAccessTokenResponse {
   bool valid = 1;
   string reason = 2;
   string sub = 3;

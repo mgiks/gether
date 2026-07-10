@@ -19,10 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AuthService_CreateUser_FullMethodName           = "/auth.AuthService/CreateUser"
-	AuthService_ForgeGuestToken_FullMethodName      = "/auth.AuthService/ForgeGuestToken"
-	AuthService_ValidateAuthToken_FullMethodName    = "/auth.AuthService/ValidateAuthToken"
-	AuthService_ForgeRoomAccessToken_FullMethodName = "/auth.AuthService/ForgeRoomAccessToken"
+	AuthService_CreateUser_FullMethodName              = "/auth.AuthService/CreateUser"
+	AuthService_ForgeGuestToken_FullMethodName         = "/auth.AuthService/ForgeGuestToken"
+	AuthService_ValidateAuthToken_FullMethodName       = "/auth.AuthService/ValidateAuthToken"
+	AuthService_ForgeRoomAccessToken_FullMethodName    = "/auth.AuthService/ForgeRoomAccessToken"
+	AuthService_ValidateRoomAccessToken_FullMethodName = "/auth.AuthService/ValidateRoomAccessToken"
 )
 
 // AuthServiceClient is the client API for AuthService service.
@@ -33,6 +34,7 @@ type AuthServiceClient interface {
 	ForgeGuestToken(ctx context.Context, in *ForgeGuestTokenRequest, opts ...grpc.CallOption) (*ForgeGuestTokenResponse, error)
 	ValidateAuthToken(ctx context.Context, in *ValidateAuthTokenRequest, opts ...grpc.CallOption) (*ValidateAuthTokenResponse, error)
 	ForgeRoomAccessToken(ctx context.Context, in *ForgeRoomAccessTokenRequest, opts ...grpc.CallOption) (*ForgeRoomAccessTokenResponse, error)
+	ValidateRoomAccessToken(ctx context.Context, in *ValidateRoomAccessTokenRequest, opts ...grpc.CallOption) (*ValidateRoomAccessTokenResponse, error)
 }
 
 type authServiceClient struct {
@@ -83,6 +85,16 @@ func (c *authServiceClient) ForgeRoomAccessToken(ctx context.Context, in *ForgeR
 	return out, nil
 }
 
+func (c *authServiceClient) ValidateRoomAccessToken(ctx context.Context, in *ValidateRoomAccessTokenRequest, opts ...grpc.CallOption) (*ValidateRoomAccessTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ValidateRoomAccessTokenResponse)
+	err := c.cc.Invoke(ctx, AuthService_ValidateRoomAccessToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServiceServer is the server API for AuthService service.
 // All implementations must embed UnimplementedAuthServiceServer
 // for forward compatibility.
@@ -91,6 +103,7 @@ type AuthServiceServer interface {
 	ForgeGuestToken(context.Context, *ForgeGuestTokenRequest) (*ForgeGuestTokenResponse, error)
 	ValidateAuthToken(context.Context, *ValidateAuthTokenRequest) (*ValidateAuthTokenResponse, error)
 	ForgeRoomAccessToken(context.Context, *ForgeRoomAccessTokenRequest) (*ForgeRoomAccessTokenResponse, error)
+	ValidateRoomAccessToken(context.Context, *ValidateRoomAccessTokenRequest) (*ValidateRoomAccessTokenResponse, error)
 	mustEmbedUnimplementedAuthServiceServer()
 }
 
@@ -112,6 +125,9 @@ func (UnimplementedAuthServiceServer) ValidateAuthToken(context.Context, *Valida
 }
 func (UnimplementedAuthServiceServer) ForgeRoomAccessToken(context.Context, *ForgeRoomAccessTokenRequest) (*ForgeRoomAccessTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ForgeRoomAccessToken not implemented")
+}
+func (UnimplementedAuthServiceServer) ValidateRoomAccessToken(context.Context, *ValidateRoomAccessTokenRequest) (*ValidateRoomAccessTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ValidateRoomAccessToken not implemented")
 }
 func (UnimplementedAuthServiceServer) mustEmbedUnimplementedAuthServiceServer() {}
 func (UnimplementedAuthServiceServer) testEmbeddedByValue()                     {}
@@ -206,6 +222,24 @@ func _AuthService_ForgeRoomAccessToken_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthService_ValidateRoomAccessToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ValidateRoomAccessTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).ValidateRoomAccessToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_ValidateRoomAccessToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).ValidateRoomAccessToken(ctx, req.(*ValidateRoomAccessTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AuthService_ServiceDesc is the grpc.ServiceDesc for AuthService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -228,6 +262,10 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ForgeRoomAccessToken",
 			Handler:    _AuthService_ForgeRoomAccessToken_Handler,
+		},
+		{
+			MethodName: "ValidateRoomAccessToken",
+			Handler:    _AuthService_ValidateRoomAccessToken_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
