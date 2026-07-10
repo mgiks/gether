@@ -8,11 +8,11 @@ import (
 
 type RoomRepository interface {
 	CreateRoom(context.Context, *Room) error
-	GetRoomByID(ctx context.Context, id uint64) (Room, error)
+	GetRoomByID(ctx context.Context, id string) (Room, error)
 }
 
 type Room struct {
-	Id         uint64 `json:"id"`
+	Id         string `json:"id"`
 	OwnerId    string `json:"owner_id"`
 	MaxViewers int    `json:"max_viewers"`
 	RoomCode   string `json:"room_code"`

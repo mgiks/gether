@@ -6,8 +6,11 @@ option go_package = "shared/proto/auth";
 
 service AuthService {
   rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+
   rpc ForgeGuestToken(ForgeGuestTokenRequest) returns (ForgeGuestTokenResponse);
-  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+  rpc ValidateAuthToken(ValidateAuthTokenRequest) returns (ValidateAuthTokenResponse);
+
+  rpc ForgeRoomAccessToken(ForgeRoomAccessTokenRequest) returns (ForgeRoomAccessTokenResponse);
 }
 
 message CreateUserRequest {
@@ -26,13 +29,23 @@ message ForgeGuestTokenResponse {
   string token = 1;
 }
 
-message ValidateTokenRequest {
+message ForgeRoomAccessTokenRequest {
+  string room_id = 1;
+  string user_id = 2;
+}
+
+message ForgeRoomAccessTokenResponse {
   string token = 1;
 }
 
-message ValidateTokenResponse {
+message ValidateAuthTokenRequest {
+  string token = 1;
+}
+
+message ValidateAuthTokenResponse {
   bool valid = 1;
-  string sub = 2;
+  string reason = 2;
+  string sub = 3;
 }
 
 message ReturnedUser {

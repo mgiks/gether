@@ -3,7 +3,6 @@ package grpcserver
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"github.com/mgiks/gether/services/auth-service/internal/service"
 	"github.com/mgiks/gether/shared/logging"
@@ -44,8 +43,13 @@ func (s authServiceServer) ForgeGuestToken(ctx context.Context, r *authPb.ForgeG
 	return &authPb.ForgeGuestTokenResponse{Token: token}, nil
 }
 
-func (s authServiceServer) ValidateToken(ctx context.Context, r *authPb.ValidateTokenRequest) (*authPb.ValidateTokenResponse, error) {
-	token, err := s.svc.ParseToken(r.GetToken())
+func (s authServiceServer) ValidateAuthToken(ctx context.Context, r *authPb.ValidateAuthTokenRequest) (*authPb.ValidateAuthTokenResponse, error) {
+	token, err := s.svc.ParseAuthToken(r.GetToken())
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	valid, reason, err := s.svc.IsValidAuthToken(token)
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
@@ -55,18 +59,16 @@ func (s authServiceServer) ValidateToken(ctx context.Context, r *authPb.Validate
 		return nil, status.Error(codes.Internal, fmt.Sprintf("failed to get subject from token: %v", err.Error()))
 	}
 
-	exp, err := token.Claims.GetExpirationTime()
+	return &authPb.ValidateAuthTokenResponse{Valid: valid, Reason: reason, Sub: sub}, nil
+}
+
+func (s authServiceServer) ForgeRoomAccessToken(ctx context.Context, r *authPb.ForgeRoomAccessTokenRequest) (*authPb.ForgeRoomAccessTokenResponse, error) {
+	token, err := s.svc.ForgeRoomAccessToken(r.GetRoomId(), r.GetUserId())
 	if err != nil {
-		return nil, status.Error(codes.Internal, fmt.Sprintf("failed to get expiration time from token: %v", err.Error()))
+		return nil, status.Error(codes.Internal, err.Error())
 	}
 
-	resp := &authPb.ValidateTokenResponse{Sub: sub, Valid: true}
-
-	if time.Now().Unix() > exp.Unix() {
-		resp.Valid = false
-	}
-
-	return resp, nil
+	return &authPb.ForgeRoomAccessTokenResponse{Token: token}, nil
 }
 
 func NewServer(svc service.Service, logger logging.Logger) (authServiceServer, error) {

@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"strconv"
 
 	roommanager "github.com/mgiks/gether/services/room-service/internal/room-manager"
 	"github.com/mgiks/gether/services/room-service/internal/store"
@@ -15,6 +14,7 @@ import (
 
 type Service interface {
 	CreateRoom(ctx context.Context, ownerId string, maxViewers int) (*store.Room, error)
+	GetRoomById(ctx context.Context, id string) (*store.Room, error)
 	JoinRoom(ctx context.Context, roomId, userId, userName string) error
 	HandleRoomMessage(ctx context.Context, msg RoomMessage) error
 }
@@ -27,10 +27,10 @@ type RoomMessage struct {
 }
 
 type service struct {
-	repo     store.RoomRepository
-	logger   logging.Logger
-	rmq      messaging.RabbitMq
-	roomMngr roommanager.RoomManager
+	repo      store.RoomRepository
+	logger    logging.Logger
+	msgBroker messaging.MessageBroker
+	roomMngr  roommanager.RoomManager
 }
 
 func (s service) CreateRoom(ctx context.Context, ownerId string, maxViewers int) (*store.Room, error) {
@@ -46,21 +46,25 @@ func (s service) CreateRoom(ctx context.Context, ownerId string, maxViewers int)
 	return room, nil
 }
 
+func (s service) GetRoomById(ctx context.Context, id string) (*store.Room, error) {
+	room, err := s.repo.GetRoomByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	return &room, nil
+}
+
 func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) error {
 	room, exists := s.roomMngr.GetLiveRoom(roomId)
 
 	if !exists {
-		roomIdAsUint, err := strconv.ParseUint(roomId, 10, 64)
-		if err != nil {
-			return fmt.Errorf("failed to convert room id '%v' to int: %w", roomId, err)
-		}
-
-		r, err := s.repo.GetRoomByID(ctx, roomIdAsUint)
+		r, err := s.repo.GetRoomByID(ctx, roomId)
 		if err != nil {
 			return fmt.Errorf("failed to get room by id '%v': %w", roomId, err)
 		}
 
-		room = s.roomMngr.NewLiveRoom(roomId, r.OwnerId, r.MaxViewers, s.logger, s.rmq)
+		room = s.roomMngr.NewLiveRoom(roomId, r.OwnerId, r.MaxViewers, s.logger, s.msgBroker)
 	}
 
 	if err := room.AddUser(ctx, userId, userName); err != nil {
@@ -207,11 +211,11 @@ func isMessageAllowed(msgType contracts.Contract, senderId string, room isOwnere
 	return false
 }
 
-func NewService(repo store.RoomRepository, roomMngr roommanager.RoomManager, logger logging.Logger, rmq messaging.RabbitMq) service {
+func NewService(repo store.RoomRepository, roomMngr roommanager.RoomManager, logger logging.Logger, msgBroker messaging.MessageBroker) service {
 	return service{
-		repo:     repo,
-		logger:   logger,
-		rmq:      rmq,
-		roomMngr: roomMngr,
+		repo:      repo,
+		logger:    logger,
+		msgBroker: msgBroker,
+		roomMngr:  roomMngr,
 	}
 }

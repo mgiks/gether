@@ -68,7 +68,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 				return
 			}
 
-			err = h.rmq.PublishWithContext(context.Background(),
+			err = h.msgBroker.PublishWithContext(context.Background(),
 				messaging.RoomExchange,
 				contracts.RoomEventUserDisconnected,
 				messaging.Message{
@@ -126,7 +126,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 
 				h.logger.Debugw("ws message received", "msg", msg.Type, "data", string(msg.Data))
 
-				err := h.rmq.PublishWithContext(ctx,
+				err := h.msgBroker.PublishWithContext(ctx,
 					messaging.RoomExchange,
 					msg.Type,
 					messaging.Message{
@@ -150,7 +150,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 
 func (h transportHandler) consumeMessages(queues []string) error {
 	for _, queue := range queues {
-		msgs, err := h.rmq.ConsumeMessages(context.Background(), queue)
+		msgs, err := h.msgBroker.ConsumeMessages(context.Background(), queue)
 		if err != nil {
 			return err
 		}

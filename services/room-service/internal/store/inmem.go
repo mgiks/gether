@@ -4,35 +4,38 @@ import (
 	"context"
 	"fmt"
 	"sync"
+
+	"github.com/google/uuid"
 )
 
 type InMemStore struct {
-	rooms         map[uint64]*Room
-	currentRoomId uint64
-	sync.Mutex
+	rooms map[string]*Room
+	mu    sync.Mutex
 }
 
 func (s *InMemStore) CreateRoom(ctx context.Context, room *Room) error {
-	s.Lock()
-	defer func() {
-		s.Unlock()
-		s.currentRoomId++
-	}()
+	s.mu.Lock()
+	defer s.mu.Unlock()
 
-	room.Id = s.currentRoomId
+	id, err := uuid.NewV7()
+	if err != nil {
+		return fmt.Errorf("failed to generate uuid: %w", err)
+	}
+
+	room.Id = id.String()
 
 	s.rooms[room.Id] = room
 
 	return nil
 }
 
-func (s *InMemStore) GetRoomByID(ctx context.Context, id uint64) (Room, error) {
-	s.Lock()
-	defer s.Unlock()
+func (s *InMemStore) GetRoomByID(ctx context.Context, id string) (Room, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 
 	room, exists := s.rooms[id]
 	if !exists {
-		return Room{}, fmt.Errorf("no such room with id '%d'", id)
+		return Room{}, fmt.Errorf("no such room with id '%v'", id)
 	}
 
 	return *room, nil
@@ -40,7 +43,6 @@ func (s *InMemStore) GetRoomByID(ctx context.Context, id uint64) (Room, error) {
 
 func NewInMemStore() *InMemStore {
 	return &InMemStore{
-		rooms:         make(map[uint64]*Room),
-		currentRoomId: 1,
+		rooms: make(map[string]*Room),
 	}
 }

@@ -12,8 +12,14 @@ import (
 
 type Service interface {
 	CreateUser(ctx context.Context, username, email, password string) (*store.User, error)
+
 	ForgeGuestToken() (string, error)
-	ParseToken(token string) (*jwt.Token, error)
+	ParseAuthToken(token string) (*jwt.Token, error)
+	IsValidAuthToken(token *jwt.Token) (valid bool, reason string, err error)
+
+	ForgeRoomAccessToken(roomId, userId string) (string, error)
+	ParseRoomAccessToken(token string) (*jwt.Token, error)
+	IsValidRoomAccessToken(token *jwt.Token, roomId string) (valid bool, reason string, err error)
 }
 
 type service struct {
@@ -44,6 +50,72 @@ func (s service) CreateUser(ctx context.Context, username, email, password strin
 	return user, nil
 }
 
+type roomAccessTokenClaims struct {
+	RoomId string `json:"room_id"`
+	jwt.RegisteredClaims
+}
+
+func (s service) ForgeRoomAccessToken(roomId, userId string) (string, error) {
+	claims := roomAccessTokenClaims{
+		roomId,
+		jwt.RegisteredClaims{
+			Subject:   userId,
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Second * 30)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+			NotBefore: jwt.NewNumericDate(time.Now()),
+			Issuer:    s.jwtConfig.iss,
+			Audience:  jwt.ClaimStrings([]string{s.jwtConfig.aud}),
+		},
+	}
+
+	t := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+
+	return t.SignedString(s.jwtConfig.secret)
+}
+
+func (s service) ParseRoomAccessToken(token string) (*jwt.Token, error) {
+	options := []jwt.ParserOption{
+		jwt.WithExpirationRequired(),
+		jwt.WithIssuedAt(),
+		jwt.WithNotBeforeRequired(),
+		jwt.WithIssuer(s.jwtConfig.iss),
+		jwt.WithAudience(),
+		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Name}),
+	}
+
+	t, err := jwt.ParseWithClaims(token, &roomAccessTokenClaims{}, func(t *jwt.Token) (any, error) {
+		return s.jwtConfig.secret, nil
+	}, options...)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return t, nil
+}
+
+func (s service) IsValidRoomAccessToken(token *jwt.Token, roomId string) (valid bool, reason string, err error) {
+	claims, ok := token.Claims.(roomAccessTokenClaims)
+	if !ok {
+		return false, "", fmt.Errorf("failed to assert token's claims as room access token claims")
+	}
+
+	exp, err := claims.GetExpirationTime()
+	if err != nil {
+		return false, "", fmt.Errorf("failed to get token's expiration time: %w", err)
+	}
+
+	if time.Now().Unix() > exp.Unix() {
+		return false, "expired token", nil
+	}
+
+	if claims.RoomId != roomId {
+		return false, "wrong room id", nil
+	}
+
+	return true, "", nil
+}
+
 func (s service) ForgeGuestToken() (string, error) {
 	id, err := uuid.NewRandom()
 	if err != nil {
@@ -64,7 +136,7 @@ func (s service) ForgeGuestToken() (string, error) {
 	return t.SignedString(s.jwtConfig.secret)
 }
 
-func (s service) ParseToken(token string) (*jwt.Token, error) {
+func (s service) ParseAuthToken(token string) (*jwt.Token, error) {
 	options := []jwt.ParserOption{
 		jwt.WithExpirationRequired(),
 		jwt.WithIssuedAt(),
@@ -82,16 +154,20 @@ func (s service) ParseToken(token string) (*jwt.Token, error) {
 		return nil, err
 	}
 
-	exp, err := t.Claims.GetExpirationTime()
-	if err != nil {
-		return nil, fmt.Errorf("failed to get expiration time: %w", err)
-	}
-
-	if exp.Before(time.Now()) {
-		return nil, fmt.Errorf("expired token")
-	}
-
 	return t, nil
+}
+
+func (s service) IsValidAuthToken(token *jwt.Token) (valid bool, reason string, err error) {
+	exp, err := token.Claims.GetExpirationTime()
+	if err != nil {
+		return false, "", fmt.Errorf("failed to get token's expiration time: %w", err)
+	}
+
+	if time.Now().Unix() > exp.Unix() {
+		return false, "expired token", nil
+	}
+
+	return true, "", nil
 }
 
 func NewService(repo store.UserRepository, secret []byte) service {

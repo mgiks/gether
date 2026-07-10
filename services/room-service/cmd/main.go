@@ -27,22 +27,18 @@ func main() {
 	logger.Info("starting...")
 
 	logger.Info("connecting to rabbitMq...")
-
 	rmq, err := messaging.NewRabbitMq()
 	if err != nil {
 		logger.Fatalw("failed to connect to rabbitMq", "err", err)
 	}
-
+	defer rmq.CloseConn()
 	logger.Info("successfully connected to rabbitMq")
 
 	storage := store.NewInMemStore()
-
 	roomMngr := roommanager.NewRoomManager()
-
 	svc := service.NewService(storage, roomMngr, logger, rmq)
 
 	logger.Info("initializing grpc server...")
-
 	srv, err := grpcserver.NewServer(svc, logger, rmq)
 	if err != nil {
 		logger.Fatalw("failed to create grpc server", "err", err)

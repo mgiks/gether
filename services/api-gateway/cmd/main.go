@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	c "github.com/go-chi/cors"
+	grpcclients "github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
 	wsmanager "github.com/mgiks/gether/services/api-gateway/internal/ws-manager"
 	"github.com/mgiks/gether/shared/env"
 	"github.com/mgiks/gether/shared/logging"
@@ -34,10 +35,27 @@ func main() {
 	if err != nil {
 		logger.Fatalw("failed to connect to rabbitMq", "err", err)
 	}
+	defer rmq.CloseConn()
 	logger.Info("successfully connected to rabbitMq")
 
+	logger.Info("connecting to room service...")
+	roomService, err := grpcclients.NewRoomServiceClient()
+	if err != nil {
+		logger.Fatalw("failed to connect to room service", "err", err)
+	}
+	defer roomService.CloseConn()
+	logger.Info("successfully connected to room service")
+
+	logger.Info("connecting to auth service...")
+	authService, err := grpcclients.NewAuthServiceClient()
+	if err != nil {
+		logger.Fatalw("failed to connect to room service", "err", err)
+	}
+	defer authService.CloseConn()
+	logger.Info("successfully connected to auth service")
+
 	wsMngr := wsmanager.NewWsManager()
-	transportHandler := newTransportHandler(logger, wsMngr, rmq)
+	transportHandler := newTransportHandler(roomService, authService, wsMngr, rmq, logger)
 
 	handleRoomWebsocket, err := transportHandler.newRoomWebsocketHandler()
 	if err != nil {
@@ -46,9 +64,10 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/rooms", transportHandler.authMiddleware(transportHandler.handleCreateRoom))
+	mux.HandleFunc("POST /api/rooms/{roomId}/access-token", transportHandler.authMiddleware(transportHandler.handleCreateRoomAccessToken))
 	mux.HandleFunc("POST /api/auth/register", transportHandler.handleRegisterUser)
-	mux.HandleFunc("GET /api/auth/guest-token", transportHandler.handleGetGuestToken)
-	mux.HandleFunc("GET /ws/rooms/{roomId}", transportHandler.authMiddleware(handleRoomWebsocket))
+	mux.HandleFunc("POST /api/auth/guest-token", transportHandler.handleCreateGuestToken)
+	mux.HandleFunc("GET /ws/rooms/{roomId}", handleRoomWebsocket)
 
 	cors := c.New(c.Options{
 		AllowedOrigins:   []string{frontEndOrigin},

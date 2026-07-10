@@ -6,9 +6,15 @@ import (
 
 	"github.com/mgiks/gether/shared/env"
 	pb "github.com/mgiks/gether/shared/proto/room"
+	"github.com/mgiks/gether/shared/types"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
+
+type RoomServiceClient interface {
+	types.ConnCloser
+	pb.RoomServiceClient
+}
 
 type roomServiceClient struct {
 	rsc  pb.RoomServiceClient
@@ -17,6 +23,10 @@ type roomServiceClient struct {
 
 func (c roomServiceClient) CreateRoom(ctx context.Context, in *pb.CreateRoomRequest, opts ...grpc.CallOption) (*pb.CreateRoomResponse, error) {
 	return c.rsc.CreateRoom(ctx, in, opts...)
+}
+
+func (c roomServiceClient) GetRoomById(ctx context.Context, in *pb.GetRoomByIdRequest, opts ...grpc.CallOption) (*pb.GetRoomByIdResponse, error) {
+	return c.rsc.GetRoomById(ctx, in, opts...)
 }
 
 func (c roomServiceClient) JoinRoom(ctx context.Context, in *pb.JoinRoomRequest, opts ...grpc.CallOption) (*pb.JoinRoomResponse, error) {

@@ -3,15 +3,18 @@ package main
 import (
 	"net/http"
 
+	grpcclients "github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
 	wsmanager "github.com/mgiks/gether/services/api-gateway/internal/ws-manager"
 	"github.com/mgiks/gether/shared/logging"
 	"github.com/mgiks/gether/shared/messaging"
 )
 
 type transportHandler struct {
-	logger    logging.Logger
-	wsManager *wsmanager.WsManager
-	rmq       messaging.RabbitMq
+	roomService grpcclients.RoomServiceClient
+	authService grpcclients.AuthServiceClient
+	wsManager   *wsmanager.WsManager
+	msgBroker   messaging.MessageBroker
+	logger      logging.Logger
 }
 
 func (h transportHandler) internalServerError(w http.ResponseWriter, r *http.Request, err error) {
@@ -27,10 +30,17 @@ func (h transportHandler) unauthorizedResponse(w http.ResponseWriter, msg string
 	jsonError(w, http.StatusUnauthorized, msg)
 }
 
-func newTransportHandler(logger logging.Logger, wsManager *wsmanager.WsManager, rmq messaging.RabbitMq) transportHandler {
+func newTransportHandler(
+	roomService grpcclients.RoomServiceClient,
+	authService grpcclients.AuthServiceClient,
+	wsManager *wsmanager.WsManager,
+	msgBroker messaging.MessageBroker, logger logging.Logger,
+) transportHandler {
 	return transportHandler{
-		logger:    logger,
-		wsManager: wsManager,
-		rmq:       rmq,
+		roomService: roomService,
+		authService: authService,
+		wsManager:   wsManager,
+		msgBroker:   msgBroker,
+		logger:      logger,
 	}
 }

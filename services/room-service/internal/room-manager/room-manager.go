@@ -10,7 +10,7 @@ import (
 )
 
 type RoomManager interface {
-	NewLiveRoom(roomId, ownerId string, maxViewers int, logger DebugLogger, rmq MessagePublisher) *liveRoom
+	NewLiveRoom(roomId, ownerId string, maxViewers int, logger DebugLogger, msgPublisher MessagePublisher) *liveRoom
 	GetLiveRoom(roomId string) (room *liveRoom, exists bool)
 }
 

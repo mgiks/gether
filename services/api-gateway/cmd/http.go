@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/http"
 
-	grpcclients "github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
 	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
 )
@@ -20,13 +19,6 @@ func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	roomService, err := grpcclients.NewRoomServiceClient()
-	if err != nil {
-		h.internalServerError(w, r, fmt.Errorf("failed to create room service: %w", err))
-		return
-	}
-	defer roomService.CloseConn()
-
 	ctx := r.Context()
 
 	ownerId, err := getUserIdFromContext(ctx)
@@ -35,7 +27,7 @@ func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	resp, err := roomService.CreateRoom(ctx, &room.CreateRoomRequest{
+	resp, err := h.roomService.CreateRoom(ctx, &room.CreateRoomRequest{
 		OwnerId:    ownerId,
 		MaxViewers: payload.MaxViewers,
 	})
@@ -63,15 +55,9 @@ func (h transportHandler) handleRegisterUser(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	authService, err := grpcclients.NewAuthServiceClient()
-	if err != nil {
-		h.internalServerError(w, r, fmt.Errorf("failed to create auth service: %w", err))
-	}
-	defer authService.CloseConn()
-
 	ctx := r.Context()
 
-	resp, err := authService.CreateUser(ctx, &auth.CreateUserRequest{
+	resp, err := h.authService.CreateUser(ctx, &auth.CreateUserRequest{
 		Username: payload.Username,
 		Email:    payload.Email,
 		Password: payload.Password,
@@ -87,23 +73,53 @@ func (h transportHandler) handleRegisterUser(w http.ResponseWriter, r *http.Requ
 	}
 }
 
-func (h transportHandler) handleGetGuestToken(w http.ResponseWriter, r *http.Request) {
-	authService, err := grpcclients.NewAuthServiceClient()
-	if err != nil {
-		h.internalServerError(w, r, fmt.Errorf("failed to create auth service: %w", err))
-		return
-	}
-	defer authService.CloseConn()
-
+func (h transportHandler) handleCreateGuestToken(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
-	resp, err := authService.ForgeGuestToken(ctx, nil)
+	resp, err := h.authService.ForgeGuestToken(ctx, nil)
 	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to forge guest token: %w", err))
 		return
 	}
 
 	if err := jsonResponse(w, http.StatusCreated, resp); err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
+	}
+}
+
+func (h transportHandler) handleCreateRoomAccessToken(w http.ResponseWriter, r *http.Request) {
+	roomId := r.PathValue("roomId")
+	if roomId == "" {
+		h.badRequestResponse(w, "'roomId' path value missing")
+		return
+	}
+
+	ctx := r.Context()
+
+	_, err := h.roomService.GetRoomById(ctx, &room.GetRoomByIdRequest{Id: roomId})
+	if err != nil {
+		fmt.Println(err)
+		h.badRequestResponse(w, "no such room exists")
+		return
+	}
+
+	userId, err := getUserIdFromContext(ctx)
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to get user id from context: %w", err))
+		return
+	}
+
+	resp, err := h.authService.ForgeRoomAccessToken(ctx, &auth.ForgeRoomAccessTokenRequest{
+		RoomId: roomId,
+		UserId: userId,
+	})
+
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to forge room access token: %w", err))
+		return
+	}
+
+	if err := writeJson(w, http.StatusCreated, resp); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }

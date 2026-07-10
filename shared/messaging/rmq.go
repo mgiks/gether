@@ -11,12 +11,12 @@ import (
 	amqp "github.com/rabbitmq/amqp091-go"
 )
 
-type RabbitMq struct {
+type rabbitMq struct {
 	conn *amqp.Connection
 	ch   *amqp.Channel
 }
 
-func (q RabbitMq) CloseConn() error {
+func (q rabbitMq) CloseConn() error {
 	return q.conn.Close()
 }
 
@@ -32,7 +32,7 @@ type MessageTarget struct {
 	Ids  []string `json:"ids"`
 }
 
-func (q RabbitMq) PublishWithContext(ctx context.Context, exchange string, routingKey contracts.Contract, msg Message) error {
+func (q rabbitMq) PublishWithContext(ctx context.Context, exchange string, routingKey contracts.Contract, msg Message) error {
 	body, err := json.Marshal(msg)
 	if err != nil {
 		return fmt.Errorf("failed to marshal message: %w", err)
@@ -50,7 +50,7 @@ func (q RabbitMq) PublishWithContext(ctx context.Context, exchange string, routi
 		})
 }
 
-func (q RabbitMq) ConsumeMessages(ctx context.Context, queue string) (chan Message, error) {
+func (q rabbitMq) ConsumeMessages(ctx context.Context, queue string) (chan Message, error) {
 	msgs, err := q.ch.ConsumeWithContext(ctx,
 		queue, // queue
 		"",    // consumer
@@ -84,27 +84,27 @@ func (q RabbitMq) ConsumeMessages(ctx context.Context, queue string) (chan Messa
 	return msgChan, nil
 }
 
-func NewRabbitMq() (RabbitMq, error) {
+func NewRabbitMq() (rabbitMq, error) {
 	url := env.GetString("RABBITMQ_URL", "amqp://guest:guest@rabbitmq:5672/")
 
 	conn, err := amqp.Dial(url)
 	if err != nil {
-		return RabbitMq{}, err
+		return rabbitMq{}, err
 	}
 
 	ch, err := conn.Channel()
 	if err != nil {
-		return RabbitMq{}, err
+		return rabbitMq{}, err
 	}
 
-	rmq := RabbitMq{
+	rmq := rabbitMq{
 		conn: conn,
 		ch:   ch,
 	}
 
 	if err := rmq.declareExchangesAndQueues(); err != nil {
 		rmq.CloseConn()
-		return RabbitMq{}, fmt.Errorf("failed to declare exchanges and queues: %w", err)
+		return rabbitMq{}, fmt.Errorf("failed to declare exchanges and queues: %w", err)
 	}
 
 	return rmq, nil
@@ -124,7 +124,7 @@ const (
 	SendQueryQueue = "send_query_queue"
 )
 
-func (rmq RabbitMq) declareExchangesAndQueues() error {
+func (rmq rabbitMq) declareExchangesAndQueues() error {
 	errs := []error{}
 
 	errs = append(errs, rmq.ch.ExchangeDeclare(
@@ -184,7 +184,7 @@ func (rmq RabbitMq) declareExchangesAndQueues() error {
 	return errors.Join(errs...)
 }
 
-func (rmq RabbitMq) declareAndBindQueue(queue, exchange string, routingKeys []contracts.Contract) error {
+func (rmq rabbitMq) declareAndBindQueue(queue, exchange string, routingKeys []contracts.Contract) error {
 	_, err := rmq.ch.QueueDeclare(
 		queue, // name
 		true,  // durability

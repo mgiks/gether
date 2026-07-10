@@ -14,9 +14,9 @@ import (
 
 type roomServiceServer struct {
 	roomPb.UnimplementedRoomServiceServer
-	svc    service.Service
-	logger logging.Logger
-	rmq    messaging.RabbitMq
+	svc       service.Service
+	logger    logging.Logger
+	msgBroker messaging.MessageBroker
 }
 
 func (s roomServiceServer) CreateRoom(ctx context.Context, r *roomPb.CreateRoomRequest) (*roomPb.CreateRoomResponse, error) {
@@ -30,6 +30,15 @@ func (s roomServiceServer) CreateRoom(ctx context.Context, r *roomPb.CreateRoomR
 	return &roomPb.CreateRoomResponse{Room: room.ToProto()}, nil
 }
 
+func (s roomServiceServer) GetRoomById(ctx context.Context, r *roomPb.GetRoomByIdRequest) (*roomPb.GetRoomByIdResponse, error) {
+	room, err := s.svc.GetRoomById(ctx, r.GetId())
+	if err != nil {
+		return nil, status.Error(codes.NotFound, err.Error())
+	}
+
+	return &roomPb.GetRoomByIdResponse{Room: room.ToProto()}, nil
+}
+
 func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomRequest) (*roomPb.JoinRoomResponse, error) {
 	if err := s.svc.JoinRoom(ctx, r.GetRoomId(), r.GetUserId(), r.GetUserName()); err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
@@ -40,11 +49,11 @@ func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomReque
 	return nil, nil
 }
 
-func NewServer(svc service.Service, logger logging.Logger, rmq messaging.RabbitMq) (roomServiceServer, error) {
+func NewServer(svc service.Service, logger logging.Logger, msgBroker messaging.MessageBroker) (roomServiceServer, error) {
 	srv := roomServiceServer{
-		svc:    svc,
-		logger: logger,
-		rmq:    rmq,
+		svc:       svc,
+		logger:    logger,
+		msgBroker: msgBroker,
 	}
 
 	queues := []string{
@@ -55,7 +64,7 @@ func NewServer(svc service.Service, logger logging.Logger, rmq messaging.RabbitM
 	for _, queue := range queues {
 		ctx := context.Background()
 
-		msgs, err := srv.rmq.ConsumeMessages(ctx, queue)
+		msgs, err := srv.msgBroker.ConsumeMessages(ctx, queue)
 		if err != nil {
 			return roomServiceServer{}, fmt.Errorf("failed to start consuming messages: %w", err)
 		}

@@ -6,9 +6,15 @@ import (
 
 	"github.com/mgiks/gether/shared/env"
 	pb "github.com/mgiks/gether/shared/proto/auth"
+	"github.com/mgiks/gether/shared/types"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
+
+type AuthServiceClient interface {
+	types.ConnCloser
+	pb.AuthServiceClient
+}
 
 type authServiceClient struct {
 	asc  pb.AuthServiceClient
@@ -23,8 +29,12 @@ func (c authServiceClient) ForgeGuestToken(ctx context.Context, in *pb.ForgeGues
 	return c.asc.ForgeGuestToken(ctx, in, opts...)
 }
 
-func (c authServiceClient) ValidateToken(ctx context.Context, in *pb.ValidateTokenRequest, opts ...grpc.CallOption) (*pb.ValidateTokenResponse, error) {
-	return c.asc.ValidateToken(ctx, in, opts...)
+func (c authServiceClient) ValidateAuthToken(ctx context.Context, in *pb.ValidateAuthTokenRequest, opts ...grpc.CallOption) (*pb.ValidateAuthTokenResponse, error) {
+	return c.asc.ValidateAuthToken(ctx, in, opts...)
+}
+
+func (c authServiceClient) ForgeRoomAccessToken(ctx context.Context, in *pb.ForgeRoomAccessTokenRequest, opts ...grpc.CallOption) (*pb.ForgeRoomAccessTokenResponse, error) {
+	return c.asc.ForgeRoomAccessToken(ctx, in, opts...)
 }
 
 func (c authServiceClient) CloseConn() error {

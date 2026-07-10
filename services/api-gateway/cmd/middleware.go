@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"strings"
 
-	grpcclients "github.com/mgiks/gether/services/api-gateway/internal/grpc-clients"
 	"github.com/mgiks/gether/shared/proto/auth"
 )
 
@@ -28,25 +27,18 @@ func (h transportHandler) authMiddleware(handler http.HandlerFunc) http.HandlerF
 			return
 		}
 
-		token := parts[1]
-
-		authService, err := grpcclients.NewAuthServiceClient()
-		if err != nil {
-			h.internalServerError(w, r, fmt.Errorf("failed to initialize auth service: %w", err))
-			return
-		}
-		defer authService.CloseConn()
-
 		ctx := r.Context()
 
-		resp, err := authService.ValidateToken(ctx, &auth.ValidateTokenRequest{Token: token})
+		token := parts[1]
+
+		resp, err := h.authService.ValidateAuthToken(ctx, &auth.ValidateAuthTokenRequest{Token: token})
 		if err != nil {
 			h.internalServerError(w, r, fmt.Errorf("failed to parse token: %w", err))
 			return
 		}
 
 		if !resp.GetValid() {
-			h.writeUnauthorizedStatus(w, "invalid 'Authorization' scheme")
+			h.writeUnauthorizedStatus(w, resp.GetReason())
 			return
 		}
 
