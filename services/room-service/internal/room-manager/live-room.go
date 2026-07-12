@@ -100,16 +100,18 @@ func (r *liveRoom) AddUser(ctx context.Context, userId, userName string) error {
 
 func (r *liveRoom) RemoveUser(ctx context.Context, userId string) error {
 	r.usersState.mu.Lock()
-	defer r.usersState.mu.Unlock()
 
 	user, exists := r.usersState.users[userId]
 	if !exists {
+		r.usersState.mu.Unlock()
 		return fmt.Errorf("no user with userId '%v'", userId)
 	}
 
 	delete(r.usersState.users, user.id)
 
 	r.logger.Debugw("room user removed", "userId", user.id, "isOwner", user.isOwner)
+
+	r.usersState.mu.Unlock()
 
 	if err := r.publishUsersUpdatedMessage(ctx); err != nil {
 		return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventUsersUpdated, err)
