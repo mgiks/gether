@@ -1,44 +1,22 @@
+import type React from "react"
 import { BACKEND_WS_URL } from "../../../consts"
-import { getGuestToken } from "../../auth/api/api"
-import { RoomCmdSetYtVideo, type RoomOutgoing, type RoomIncoming } from "../contracts"
-import type { User } from "../types/types"
+import {
+  RoomEventYtVideoSet, RoomEventYtVideoPaused, RoomEventYtVideoSeeked, RoomCmdSetYtVideo,
+  type RoomIncoming, RoomEventYtVideoPlayed, RoomEventUsersUpdated, RoomQueryYtVideoProgress
+} from "../types/contracts"
+import type { WsConn, WsMsgHandlers, WsMsgIncoming, WsMsgOutgoing } from "../types/ws"
+import { exampleVideoId, type RoomStateAction } from "../reducers/roomStateReducer"
+import type { Player } from "../types/player"
 
-export type WsMsgOutgoing = {
-  [K in keyof RoomOutgoing]: {
-    type: K,
-    data: RoomOutgoing[K],
-  }
-}[keyof RoomOutgoing]
-
-export type WsMsgIncoming = {
-  [K in keyof RoomIncoming]: {
-    type: K,
-    data: RoomIncoming[K],
-  }
-}[keyof RoomIncoming]
-
-export type WsMsgHandlers = {
-  [K in keyof RoomIncoming]:
-  (data: RoomIncoming[K]) => Promise<void>;
-}
-
-export const exampleVideoId = "8HBDE-msUjw"
 const ROOMS_WS_ENDPOINT = "/rooms/"
 
-export type WsConn = {
-  conn: WebSocket
-  sendJson: (data: WsMsgOutgoing) => void
-  close: () => void
-}
-
-export async function connectToRoom(
+export function connectToRoomWs(
   roomId: string,
-  user: User,
-  handlers: WsMsgHandlers
+  userName: string,
+  accessToken: string,
+  wsMsgHandlers: WsMsgHandlers
 ) {
-  await getGuestToken()
-
-  const conn = new WebSocket(`${BACKEND_WS_URL}${ROOMS_WS_ENDPOINT}${roomId}?userName=${user.name}`)
+  const conn = new WebSocket(`${BACKEND_WS_URL}${ROOMS_WS_ENDPOINT}${roomId}?user_name=${userName}&access_token=${accessToken}`)
 
   const wsConn: WsConn = {
     conn: conn,
@@ -51,19 +29,17 @@ export async function connectToRoom(
     }
   }
 
-  if (user.role === "owner") {
-    wsConn.conn.addEventListener("open", () => {
-      const msg: WsMsgOutgoing = {
-        type: RoomCmdSetYtVideo,
-        data: {
-          video_id: exampleVideoId,
-        }
+  wsConn.conn.addEventListener("open", () => {
+    const msg: WsMsgOutgoing = {
+      type: RoomCmdSetYtVideo,
+      data: {
+        video_id: exampleVideoId,
       }
-      wsConn.sendJson(msg)
-    })
-  }
+    }
+    wsConn.sendJson(msg)
+  })
 
-  const dispatch = async <K extends keyof RoomIncoming>(
+  const handleMsg = async <K extends keyof RoomIncoming>(
     handlers: Partial<WsMsgHandlers>,
     msg: { type: K, data: RoomIncoming[K] }
   ) => {
@@ -74,8 +50,107 @@ export async function connectToRoom(
     const payload = JSON.parse(ev.data) as WsMsgIncoming
     console.log(payload)
 
-    await dispatch(handlers, payload)
+    handleMsg(wsMsgHandlers, payload)
   })
 
-  return wsConn
+  return { wsConn: wsConn, connReadyState: conn.readyState }
+}
+
+export function createWsHandlers(
+  dispatch: React.Dispatch<RoomStateAction>,
+  player: Pick<Player, "getCurrentSecondsElapsed">,
+  wsConnRef: React.RefObject<WsConn | null>,
+) {
+  const handlers: WsMsgHandlers = {
+    [RoomEventYtVideoSet](data) {
+      dispatch({
+        type: "VIDEO_SET",
+        videoId: data.video_id,
+      })
+    },
+    [RoomEventYtVideoPlayed](data) {
+      dispatch({
+        type: "VIDEO_PLAYED",
+        secondsElapsed: data.seconds_elapsed,
+      })
+    },
+    [RoomEventYtVideoPaused](data) {
+      dispatch({
+        type: "VIDEO_PAUSED",
+        secondsElapsed: data.seconds_elapsed,
+      })
+    },
+    [RoomEventYtVideoSeeked](data) {
+      dispatch({
+        type: "VIDEO_SEEKED",
+        secondToSeekTo: data.second_to_seek_to
+      })
+    },
+    // [RoomEventYtVideoProgressUpdated](data) {
+    //   dispatch({
+    //     type: "VIDEO_SEEKED",
+    //     secondToSeekTo: data.seconds_elapsed,
+    //   })
+    // },
+    [RoomEventUsersUpdated](data) {
+      dispatch({
+        type: "USERS_UPDATED",
+        users: data.users,
+      })
+    },
+    async [RoomQueryYtVideoProgress]() {
+      const secondsElapsed = await player.getCurrentSecondsElapsed()
+
+      wsConnRef.current?.sendJson({
+        type: "room.state.yt_video_progress",
+        data: {
+          seconds_elapsed: secondsElapsed,
+        }
+      })
+    },
+
+    //     playerState.current.playState = PlayState.PLAYING
+    //     playerState.current.secondsElapsed = data.seconds_elapsed
+    //
+    //     await player.seekTo(data.seconds_elapsed)
+    //     await player.playVideo()
+    //
+    //     incrementSecondsElapsedIntervalIds.current.push(setInterval(incrementSecondsElapsed, 1000))
+    //   },
+    //   async [RoomEventYtVideoPaused](data) {
+    //     playerState.current.playState = PlayState.PAUSED
+    //     playerState.current.secondsElapsed = data.seconds_elapsed
+    //
+    //     clearIntervals(incrementSecondsElapsedIntervalIds.current)
+    //
+    //     await player.seekTo(data.seconds_elapsed)
+    //     player.pauseVideo()
+    //   },
+    //   async [RoomEventYtVideoSeeked](data) {
+    //     playerState.current.secondsElapsed = data.second_to_seek_to
+    //
+    //     player.seekTo(data.second_to_seek_to)
+    //   },
+    //   async [RoomEventYtVideoProgressUpdated](data) {
+    //     clearIntervals(incrementSecondsElapsedIntervalIds.current)
+    //     incrementSecondsElapsedIntervalIds.current.push(setInterval(incrementSecondsElapsed, 1000))
+    //
+    //     playerState.current.secondsElapsed = data.seconds_elapsed
+    //   },
+    //   async [RoomEventUsersUpdated](data) {
+    //     setOwnerName(data.owner_id)
+    //     setViewerNames(data.viewer_ids)
+    //   },
+    //   async[RoomQueryYtVideoProgress]() {
+    //     player.getCurrentSecondsElapsed().then((secondsElapsed) => {
+    //       wsConnRef.current?.sendJson({
+    //         type: RoomStateYtVideoProgress,
+    //         data: { seconds_elapsed: secondsElapsed }
+    //       })
+    //     })
+    //   }
+    // }
+
+  }
+  return handlers
 }

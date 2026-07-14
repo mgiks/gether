@@ -95,7 +95,7 @@ func (s service) ParseRoomAccessToken(token string) (*jwt.Token, error) {
 }
 
 func (s service) IsValidRoomAccessToken(token *jwt.Token, roomId string) (valid bool, reason string, err error) {
-	claims, ok := token.Claims.(roomAccessTokenClaims)
+	claims, ok := token.Claims.(*roomAccessTokenClaims)
 	if !ok {
 		return false, "", fmt.Errorf("failed to assert token's claims as room access token claims")
 	}

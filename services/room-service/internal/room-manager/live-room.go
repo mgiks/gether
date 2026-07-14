@@ -19,7 +19,6 @@ type liveRoom struct {
 
 type videoState struct {
 	videoPlayState      VideoPlayState
-	videoPlayStateCh    chan VideoPlayState
 	videoSecondsElapsed float64
 	videoId             string
 	mu                  sync.RWMutex
@@ -126,7 +125,6 @@ func (r *liveRoom) SetVideoPlayState(val VideoPlayState, msgType contracts.Contr
 
 	r.logger.Debugw("room 'videoPlayState' updated", "msgType", msgType, "old", r.videoState.videoPlayState, "new", val)
 	r.videoState.videoPlayState = val
-	r.videoState.videoPlayStateCh <- val
 }
 
 func (r *liveRoom) SetVideoSecondsElapsed(val float64, msgType contracts.Contract) {

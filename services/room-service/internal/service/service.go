@@ -159,24 +159,6 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 		}
 
-	case contracts.RoomStateYtVideoProgress:
-		var payload contracts.RoomStateYtVideoProgressData
-		if err := json.Unmarshal(msg.Data, &payload); err != nil {
-			return fmt.Errorf("failed to unmarshal message: %w", err)
-		}
-
-		room.SetVideoSecondsElapsed(payload.SecondsElapsed, msg.Type)
-
-		data, err := json.Marshal(contracts.RoomEventYtVideoProgressUpdatedData(payload))
-		if err != nil {
-			return fmt.Errorf("failed to marshal message: %w", err)
-		}
-
-		msgType := contracts.RoomEventYtVideoProgressUpdated
-		if err := room.PublishToViewers(ctx, msgType, data); err != nil {
-			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
-		}
-
 	case contracts.RoomEventUserDisconnected:
 		var payload contracts.RoomEventUserDisconnectedData
 		if err := json.Unmarshal(msg.Data, &payload); err != nil {
@@ -202,8 +184,7 @@ func isMessageAllowed(msgType contracts.Contract, senderId string, room isOwnere
 	case contracts.RoomCmdSetYtVideo,
 		contracts.RoomCmdPlayYtVideo,
 		contracts.RoomCmdPauseYtVideo,
-		contracts.RoomCmdSeekYtVideo,
-		contracts.RoomStateYtVideoProgress:
+		contracts.RoomCmdSeekYtVideo:
 		return room.IsOwner(senderId)
 	case contracts.RoomEventUserDisconnected:
 		return true

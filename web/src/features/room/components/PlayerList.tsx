@@ -1,31 +1,31 @@
+import type { User } from "../types/user"
+
 export type PlayerListProps = {
-  userName: string
-  ownerName: string
-  viewerNames: string[]
+  users: User[]
 }
 
-function PlayerList({ userName, ownerName, viewerNames }: PlayerListProps) {
+function PlayerList({ users }: PlayerListProps) {
   return (
     <div>
-      {sortNames(userName, ownerName, [...viewerNames, ownerName]).map((name, i) => (
-        <div key={i}>
-          {name === ownerName ? name + " - owner" : name}
+      {users.map((user) => {
+        return <div key={user.name}>
+          {user.name}
         </div>
-      ))}
+      })}
     </div>
   )
 }
 
-function sortNames(userName: string, ownerName: string, userNames: string[]) {
-  return userNames.toSorted((a, b) => {
-    const rank = (name: string) => {
-      if (name === userName) return 0
-      if (name === ownerName) return 1
-      return 2
-    }
-
-    return rank(a) - rank(b)
-  })
-}
+// function sortNames(userName: string, ownerName: string, userNames: string[]) {
+//   return userNames.toSorted((a, b) => {
+//     const rank = (name: string) => {
+//       if (name === userName) return 0
+//       if (name === ownerName) return 1
+//       return 2
+//     }
+//
+//     return rank(a) - rank(b)
+//   })
+// }
 
 export default PlayerList

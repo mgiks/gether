@@ -1,3 +1,5 @@
+import type { User } from "./user"
+
 export const RoomCmdSetYtVideo = "room.cmd.set_yt_video"
 export type RoomCmdSetYtVideoType = typeof RoomCmdSetYtVideo
 export type RoomCmdSetYtVideoData = {
@@ -46,7 +48,6 @@ export type RoomEventYtVideoSeekedData = {
   second_to_seek_to: number
 }
 
-
 export const RoomEventYtVideoProgressUpdated = "room.event.yt_video_progress_updated"
 export type RoomEventYtVideoProgressUpdatedType = typeof RoomEventYtVideoProgressUpdated
 export type RoomEventYtVideoProgressUpdatedData = {
@@ -66,8 +67,7 @@ export type RoomStateYtVideoProgressData = {
 export const RoomEventUsersUpdated = "room.event.users_updated"
 export type RoomEventUsersUpdatedType = typeof RoomEventUsersUpdated
 export type RoomEventUsersUpdatedData = {
-  owner_id: string
-  viewer_ids: string[]
+  users: User[]
 }
 
 export type RoomOutgoing = {
@@ -83,7 +83,7 @@ export type RoomIncoming = {
   [RoomEventYtVideoPlayed]: RoomEventYtVideoPlayedData,
   [RoomEventYtVideoPaused]: RoomEvenYtVideoPausedData,
   [RoomEventYtVideoSeeked]: RoomEventYtVideoSeekedData,
-  [RoomEventYtVideoProgressUpdated]: RoomEventYtVideoProgressUpdatedData,
+  // [RoomEventYtVideoProgressUpdated]: RoomEventYtVideoProgressUpdatedData,
   [RoomEventUsersUpdated]: RoomEventUsersUpdatedData,
   [RoomQueryYtVideoProgress]: RoomQueryYtVideoProgressData,
 }

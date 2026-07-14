@@ -1,20 +1,41 @@
 import YouTube from "react-youtube"
-import type { PlayerOnPause, PlayerOnPlay, PlayerOnSeek } from "../types/types"
-import { useRef } from "react"
+import React, { useRef } from "react"
 import { useDebounce } from "../hooks/useDebouncer"
+import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomCmdSeekYtVideo } from "../types/contracts.ts"
+import type { WsConn } from "../types/ws.ts"
 
 export type RoomYtPlayerProps = {
   ref: React.RefObject<YouTube | null>,
+  shown: boolean,
   videoId: string,
-  onPlay?: PlayerOnPlay,
-  onPause?: PlayerOnPause,
-  onSeek?: PlayerOnSeek,
+  wsConnRef: React.RefObject<WsConn | null>
 }
 
-function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerProps) {
+function RoomYtPlayer({ ref, shown, videoId, wsConnRef }: RoomYtPlayerProps) {
   const seekIntervalId = useRef(-1)
   const lastTimeStampInSecondsRef = useRef(0)
   const debounce = useDebounce(1000)
+
+  const onPlay = (secondsElapsed: number) => {
+    wsConnRef.current?.sendJson({
+      type: RoomCmdPlayYtVideo,
+      data: { seconds_elapsed: secondsElapsed },
+    })
+  }
+
+  const onPause = (secondsElapsed: number) => {
+    wsConnRef.current?.sendJson({
+      type: RoomCmdPauseYtVideo,
+      data: { seconds_elapsed: secondsElapsed },
+    })
+  }
+
+  const onSeek = (toSecond: number) => {
+    wsConnRef.current?.sendJson({
+      type: RoomCmdSeekYtVideo,
+      data: { second_to_seek_to: toSecond }
+    })
+  }
 
   const checkSeeked = async () => {
     if (!ref.current) {
@@ -28,6 +49,10 @@ function RoomYtPlayer({ ref, videoId, onPlay, onPause, onSeek }: RoomYtPlayerPro
       debounce(() => onSeek?.(playerCurrentTimeInSeconds))
       lastTimeStampInSecondsRef.current = playerCurrentTimeInSeconds
     }
+  }
+
+  if (!shown) {
+    return null
   }
 
   return (

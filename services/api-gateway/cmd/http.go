@@ -119,7 +119,7 @@ func (h transportHandler) handleCreateRoomAccessToken(w http.ResponseWriter, r *
 		return
 	}
 
-	if err := writeJson(w, http.StatusCreated, resp); err != nil {
+	if err := jsonResponse(w, http.StatusCreated, resp); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }

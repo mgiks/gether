@@ -1,12 +1,15 @@
 import { useLocation, useParams } from "react-router"
-import { useRoom } from "../../features/room/hooks/useRoom"
+import { useRoomState } from "../../features/room/hooks/useRoomState"
 import RoomYtPlayer from "../../features/room/components/RoomYtPlayer"
-import type { RoomRouteState } from "../routes/room"
 import { useYtPlayer } from "../../features/room/hooks/useYtPlayer"
 import PlayerList from "../../features/room/components/PlayerList"
 import JoinRoomModal from "../../features/room/components/JoinRoomModal"
+import "./RoomPage.scss"
+import { useRef, useState } from "react"
+import type { WsConn } from "../../features/room/types/ws"
+import { createWsHandlers } from "../../features/room/api/ws"
 import { useJoinRoom } from "../../features/room/hooks/useJoinRoom"
-import type { User } from "../../features/room/types/types"
+import { usePlayerSync } from "../../features/room/hooks/usePlayerSync"
 
 function RoomPage() {
   const { roomId } = useParams()
@@ -14,37 +17,41 @@ function RoomPage() {
     return
   }
 
-  const location = useLocation()
-  const { userRole } = location.state as RoomRouteState || {}
+  const { state } = useLocation()
+  const userRole = state as string
+
+  const [roomState, dispatch] = useRoomState()
 
   const player = useYtPlayer()
+  usePlayerSync(player, roomState, userRole)
 
-  const user: User = {
-    role: userRole
+  const wsConnRef = useRef<WsConn | null>(null)
+  const wsMsgHandlers = createWsHandlers(dispatch, player, wsConnRef)
+
+  const joinRoom = useJoinRoom(roomId, wsMsgHandlers)
+
+  const [playerShown, setPlayerShown] = useState(false)
+  const onJoin = () => {
+    setPlayerShown(true)
   }
-  const room = useRoom(roomId, user, player)
 
-  const joinRoomHandler = useJoinRoom()
-
-  return <div className="room-page">
-    <div>{userRole}</div>
-    <RoomYtPlayer
-      ref={player.playerRef}
-      videoId={room.videoId}
-      onPlay={room.onPlayerPlay}
-      onPause={room.onPlayerPause}
-      onSeek={room.onPlayerSeek}
-    />
-    <PlayerList
-      userName={"1"}
-      ownerName={room.ownerName}
-      viewerNames={room.viewerNames}
-    />
-    <JoinRoomModal
-      onSubmit={joinRoomHandler}
-      defaultInputValue="userName"
-    />
-  </div>
+  return (
+    <div className="room-page">
+      <RoomYtPlayer
+        ref={player.playerRef}
+        wsConnRef={wsConnRef}
+        videoId={roomState.playerState.videoId}
+        shown={playerShown}
+      />
+      <PlayerList
+        users={roomState.users}
+      />
+      <JoinRoomModal
+        wsConnRef={wsConnRef}
+        joinRoom={joinRoom}
+        onJoin={onJoin}
+      />
+    </div>)
 }
 
 export default RoomPage

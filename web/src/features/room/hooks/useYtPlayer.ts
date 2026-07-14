@@ -1,11 +1,11 @@
 import { useRef } from "react";
-import type { Player, PlayState } from "../types/types";
 import type YouTube from "react-youtube";
+import type { PlayState, YtPlayer } from "../types/player";
 
 export function useYtPlayer() {
   const ytPlayerRef = useRef<YouTube | null>(null)
 
-  const player: Player = {
+  const player: YtPlayer = {
     playerRef: ytPlayerRef,
     async playVideo() {
       return this.playerRef.current?.getInternalPlayer().playVideo()

@@ -15,9 +15,6 @@ const (
 	RoomEventYtVideoSeeked          Contract = "room.event.yt_video_seeked"
 	RoomEventUserDisconnected       Contract = "room.event.user_disconnected"
 	RoomEventYtVideoProgressUpdated Contract = "room.event.yt_video_progress_updated"
-
-	RoomQueryYtVideoProgress Contract = "room.query.yt_video_progress"
-	RoomStateYtVideoProgress Contract = "room.state.yt_video_progress"
 )
 
 type RoomCmdSetYtVideoData struct {
@@ -67,9 +64,5 @@ type RoomEventUserDisconnectedData struct {
 }
 
 type RoomEventYtVideoProgressUpdatedData struct {
-	SecondsElapsed float64 `json:"seconds_elapsed"`
-}
-
-type RoomStateYtVideoProgressData struct {
 	SecondsElapsed float64 `json:"seconds_elapsed"`
 }

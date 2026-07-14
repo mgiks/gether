@@ -1,21 +1,23 @@
-import { useNavigate } from "react-router"
-import { roomPath, type RoomRouteState } from "../../../app/routes/room"
+import { getAuthToken } from "../../auth/api/api"
+import { useAuthToken } from "../../auth/hooks/useAuth"
+import { createRoomAccessToken } from "../api/api"
+import { connectToRoomWs } from "../api/ws"
+import type { WsMsgHandlers } from "../types/ws"
 
-export function useJoinRoom() {
-  const navigate = useNavigate()
+export function useJoinRoom(roomId: string, wsMsgHandlers: WsMsgHandlers) {
+  const { authToken, setAuthToken } = useAuthToken()
 
-  return (ev: React.SubmitEvent<HTMLFormElement>) => {
-    ev.preventDefault()
+  return async (userName: string) => {
+    let resp = await createRoomAccessToken(roomId, authToken)
 
-    const formData = new FormData(ev.currentTarget)
-    const roomId = formData.get("roomId")?.toString()
+    if (resp.responseStatus === 401) {
+      const token = await getAuthToken()
+      setAuthToken(token)
 
-    if (!roomId) return
-
-    const state: RoomRouteState = {
-      userRole: "viewer",
+      resp = await createRoomAccessToken(roomId, token)
     }
 
-    navigate(roomPath(roomId), { state: state })
+    let { wsConn } = connectToRoomWs(roomId, userName, resp.roomAccessToken, wsMsgHandlers)
+    return wsConn
   }
 }

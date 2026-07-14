@@ -3,7 +3,6 @@ package roommanager
 import (
 	"context"
 	"sync"
-	"time"
 
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/messaging"
@@ -19,8 +18,6 @@ type roomManager struct {
 	mu        sync.RWMutex
 }
 
-const ownerProgressCheckFreq = time.Second * 2
-
 type DebugLogger interface {
 	Errorw(msg string, keysAndVals ...any)
 	Debugw(msg string, keysAndVals ...any)
@@ -34,12 +31,9 @@ func (m *roomManager) NewLiveRoom(roomId, ownerId string, maxViewers int, logger
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	vpsCh := make(chan VideoPlayState)
-
 	room := &liveRoom{
 		videoState: &videoState{
-			videoPlayState:   VideoUnstarted,
-			videoPlayStateCh: vpsCh,
+			videoPlayState: VideoUnstarted,
 		},
 		usersState: &usersState{
 			ownerUserId: ownerId,
@@ -50,40 +44,6 @@ func (m *roomManager) NewLiveRoom(roomId, ownerId string, maxViewers int, logger
 	}
 
 	m.liveRooms[roomId] = room
-
-	go func() {
-		ticker := time.NewTicker(ownerProgressCheckFreq)
-		ticker.Stop()
-
-		for {
-			select {
-			case playState := <-vpsCh:
-				if playState == VideoPlaying {
-					ticker.Reset(ownerProgressCheckFreq)
-				} else {
-					ticker.Stop()
-				}
-
-			case <-ticker.C:
-				err := msgPublisher.PublishWithContext(
-					context.Background(),
-					messaging.RoomExchange,
-					contracts.RoomQueryYtVideoProgress,
-					messaging.Message{
-						Type: contracts.RoomQueryYtVideoProgress,
-						Target: messaging.MessageTarget{
-							Type: "user",
-							Ids:  []string{ownerId},
-						},
-					},
-				)
-
-				if err != nil {
-					logger.Errorw("failed to publish message", "err", err)
-				}
-			}
-		}
-	}()
 
 	return room
 }

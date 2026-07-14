@@ -25,7 +25,6 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 	queues := []string{
 		messaging.NotifyUserStateChangedQueue,
 		messaging.NotifyYtVideoStateChangedQueue,
-		messaging.SendQueryQueue,
 	}
 
 	if err := h.consumeMessages(queues); err != nil {
@@ -99,6 +98,8 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 				},
 			)
 
+			h.logger.Infow("user disconnected from room", "userId", userId, "userName", userName, "roomId", roomId)
+
 			if err != nil {
 				h.logger.Errorw("failed to publish user disconnected message", "err", err)
 			}
@@ -133,8 +134,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			case contracts.RoomCmdSetYtVideo,
 				contracts.RoomCmdPlayYtVideo,
 				contracts.RoomCmdPauseYtVideo,
-				contracts.RoomCmdSeekYtVideo,
-				contracts.RoomStateYtVideoProgress:
+				contracts.RoomCmdSeekYtVideo:
 
 				h.logger.Debugw("ws message received", "msg", msg.Type, "data", string(msg.Data))
 

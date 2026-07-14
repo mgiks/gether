@@ -120,8 +120,6 @@ const (
 
 	NotifyYtVideoStateChangedQueue = "notify_yt_video_state_changed_queue"
 	NotifyUserStateChangedQueue    = "notify_user_state_changed_queue"
-
-	SendQueryQueue = "send_query_queue"
 )
 
 func (rmq rabbitMq) declareExchangesAndQueues() error {
@@ -157,7 +155,6 @@ func (rmq rabbitMq) declareExchangesAndQueues() error {
 			contracts.RoomCmdPlayYtVideo,
 			contracts.RoomCmdPauseYtVideo,
 			contracts.RoomCmdSeekYtVideo,
-			contracts.RoomStateYtVideoProgress,
 		},
 	))
 
@@ -170,14 +167,6 @@ func (rmq rabbitMq) declareExchangesAndQueues() error {
 			contracts.RoomEventYtVideoPaused,
 			contracts.RoomEventYtVideoSeeked,
 			contracts.RoomEventYtVideoProgressUpdated,
-		},
-	))
-
-	errs = append(errs, rmq.declareAndBindQueue(
-		SendQueryQueue,
-		RoomExchange,
-		[]contracts.Contract{
-			contracts.RoomQueryYtVideoProgress,
 		},
 	))
 
