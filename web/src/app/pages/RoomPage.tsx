@@ -26,7 +26,7 @@ function RoomPage() {
   usePlayerSync(player, roomState, userRole)
 
   const wsConnRef = useRef<WsConn | null>(null)
-  const wsMsgHandlers = createWsHandlers(dispatch, player, wsConnRef)
+  const wsMsgHandlers = createWsHandlers(dispatch, player, roomState.playerState.videoId, wsConnRef)
 
   const joinRoom = useJoinRoom(roomId, wsMsgHandlers)
 

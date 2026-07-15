@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import type YouTube from "react-youtube";
-import type { PlayState, YtPlayer } from "../types/player";
+import { PlayState, type YtPlayer } from "../types/player";
 
 export function useYtPlayer() {
   const ytPlayerRef = useRef<YouTube | null>(null)
@@ -22,6 +22,17 @@ export function useYtPlayer() {
     async getPlayState() {
       return this.playerRef.current?.getInternalPlayer().getPlayerState() as PlayState
     },
+    async getPlayStateString() {
+      const playState = await this.getPlayState()
+      switch (playState) {
+        case PlayState.PLAYING:
+          return "playing"
+        case PlayState.PAUSED:
+          return "paused"
+        default:
+          return "unstarted"
+      }
+    }
   }
 
   return player

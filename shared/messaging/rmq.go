@@ -12,8 +12,9 @@ import (
 )
 
 type rabbitMq struct {
-	conn *amqp.Connection
-	ch   *amqp.Channel
+	conn   *amqp.Connection
+	ch     *amqp.Channel
+	logger DebugLogger
 }
 
 func (q rabbitMq) CloseConn() error {
@@ -33,6 +34,8 @@ type MessageTarget struct {
 }
 
 func (q rabbitMq) PublishWithContext(ctx context.Context, exchange string, routingKey contracts.Contract, msg Message) error {
+	q.logger.Debugw("published message", "exchange", exchange, "routingKey", routingKey, "msgType", msg.Type, "target", msg.Target, "senderId", msg.SenderId)
+
 	body, err := json.Marshal(msg)
 	if err != nil {
 		return fmt.Errorf("failed to marshal message: %w", err)
@@ -84,7 +87,11 @@ func (q rabbitMq) ConsumeMessages(ctx context.Context, queue string) (chan Messa
 	return msgChan, nil
 }
 
-func NewRabbitMq() (rabbitMq, error) {
+type DebugLogger interface {
+	Debugw(msg string, keysAndValues ...any)
+}
+
+func NewRabbitMq(logger DebugLogger) (rabbitMq, error) {
 	url := env.GetString("RABBITMQ_URL", "amqp://guest:guest@rabbitmq:5672/")
 
 	conn, err := amqp.Dial(url)
@@ -98,8 +105,9 @@ func NewRabbitMq() (rabbitMq, error) {
 	}
 
 	rmq := rabbitMq{
-		conn: conn,
-		ch:   ch,
+		conn:   conn,
+		ch:     ch,
+		logger: logger,
 	}
 
 	if err := rmq.declareExchangesAndQueues(); err != nil {
@@ -120,6 +128,8 @@ const (
 
 	NotifyYtVideoStateChangedQueue = "notify_yt_video_state_changed_queue"
 	NotifyUserStateChangedQueue    = "notify_user_state_changed_queue"
+
+	QueryQueue = "query_queue"
 )
 
 func (rmq rabbitMq) declareExchangesAndQueues() error {
@@ -155,6 +165,7 @@ func (rmq rabbitMq) declareExchangesAndQueues() error {
 			contracts.RoomCmdPlayYtVideo,
 			contracts.RoomCmdPauseYtVideo,
 			contracts.RoomCmdSeekYtVideo,
+			contracts.RoomInfoPlayerState,
 		},
 	))
 
@@ -167,6 +178,15 @@ func (rmq rabbitMq) declareExchangesAndQueues() error {
 			contracts.RoomEventYtVideoPaused,
 			contracts.RoomEventYtVideoSeeked,
 			contracts.RoomEventYtVideoProgressUpdated,
+			contracts.RoomInfoPlayerState,
+		},
+	))
+
+	errs = append(errs, rmq.declareAndBindQueue(
+		QueryQueue,
+		RoomExchange,
+		[]contracts.Contract{
+			contracts.RoomQueryPlayerState,
 		},
 	))
 

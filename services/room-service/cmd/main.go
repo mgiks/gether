@@ -27,7 +27,7 @@ func main() {
 	logger.Info("starting...")
 
 	logger.Info("connecting to rabbitMq...")
-	rmq, err := messaging.NewRabbitMq()
+	rmq, err := messaging.NewRabbitMq(logger)
 	if err != nil {
 		logger.Fatalw("failed to connect to rabbitMq", "err", err)
 	}

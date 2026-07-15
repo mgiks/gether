@@ -37,6 +37,12 @@ export type RoomStateAction =
     type: "INCREMENT_SECONDS_ELAPSED"
     incrementBy: number
   }
+  | {
+    type: "UPDATE_PLAYER_STATE"
+    videoId: string
+    playState: PlayState
+    secondsElapsed: number
+  }
 
 
 export function roomStateReducer(state: RoomState, action: RoomStateAction): RoomState {
@@ -91,6 +97,17 @@ export function roomStateReducer(state: RoomState, action: RoomStateAction): Roo
         playerState: {
           ...state.playerState,
           secondsElapsed: state.playerState.secondsElapsed + action.incrementBy,
+        }
+      }
+
+    case "UPDATE_PLAYER_STATE":
+      return {
+        ...state,
+        playerState: {
+          ...state.playerState,
+          secondsElapsed: action.secondsElapsed,
+          videoId: action.videoId,
+          playState: action.playState
         }
       }
 

@@ -25,6 +25,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 	queues := []string{
 		messaging.NotifyUserStateChangedQueue,
 		messaging.NotifyYtVideoStateChangedQueue,
+		messaging.QueryQueue,
 	}
 
 	if err := h.consumeMessages(queues); err != nil {
@@ -134,7 +135,8 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			case contracts.RoomCmdSetYtVideo,
 				contracts.RoomCmdPlayYtVideo,
 				contracts.RoomCmdPauseYtVideo,
-				contracts.RoomCmdSeekYtVideo:
+				contracts.RoomCmdSeekYtVideo,
+				contracts.RoomInfoPlayerState:
 
 				h.logger.Debugw("ws message received", "msg", msg.Type, "data", string(msg.Data))
 

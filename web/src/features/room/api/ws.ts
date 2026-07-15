@@ -2,11 +2,13 @@ import type React from "react"
 import { BACKEND_WS_URL } from "../../../consts"
 import {
   RoomEventYtVideoSet, RoomEventYtVideoPaused, RoomEventYtVideoSeeked, RoomCmdSetYtVideo,
-  type RoomIncoming, RoomEventYtVideoPlayed, RoomEventUsersUpdated, RoomQueryYtVideoProgress
+  type RoomIncoming, RoomEventYtVideoPlayed, RoomEventUsersUpdated,
+  RoomQueryPlayerState,
+  RoomInfoPlayerState
 } from "../types/contracts"
 import type { WsConn, WsMsgHandlers, WsMsgIncoming, WsMsgOutgoing } from "../types/ws"
 import { exampleVideoId, type RoomStateAction } from "../reducers/roomStateReducer"
-import type { Player } from "../types/player"
+import { PlayState, type Player } from "../types/player"
 
 const ROOMS_WS_ENDPOINT = "/rooms/"
 
@@ -58,7 +60,8 @@ export function connectToRoomWs(
 
 export function createWsHandlers(
   dispatch: React.Dispatch<RoomStateAction>,
-  player: Pick<Player, "getCurrentSecondsElapsed">,
+  player: Player,
+  currentYtVideoId: string,
   wsConnRef: React.RefObject<WsConn | null>,
 ) {
   const handlers: WsMsgHandlers = {
@@ -86,71 +89,44 @@ export function createWsHandlers(
         secondToSeekTo: data.second_to_seek_to
       })
     },
-    // [RoomEventYtVideoProgressUpdated](data) {
-    //   dispatch({
-    //     type: "VIDEO_SEEKED",
-    //     secondToSeekTo: data.seconds_elapsed,
-    //   })
-    // },
     [RoomEventUsersUpdated](data) {
       dispatch({
         type: "USERS_UPDATED",
         users: data.users,
       })
     },
-    async [RoomQueryYtVideoProgress]() {
-      const secondsElapsed = await player.getCurrentSecondsElapsed()
-
+    async [RoomQueryPlayerState](_) {
       wsConnRef.current?.sendJson({
-        type: "room.state.yt_video_progress",
+        type: "room.info.player_state",
         data: {
-          seconds_elapsed: secondsElapsed,
+          play_state: await player.getPlayStateString(),
+          seconds_elapsed: await player.getCurrentSecondsElapsed(),
+          yt_video_id: currentYtVideoId,
         }
       })
     },
+    [RoomInfoPlayerState](data) {
+      let playState: PlayState = -1
 
-    //     playerState.current.playState = PlayState.PLAYING
-    //     playerState.current.secondsElapsed = data.seconds_elapsed
-    //
-    //     await player.seekTo(data.seconds_elapsed)
-    //     await player.playVideo()
-    //
-    //     incrementSecondsElapsedIntervalIds.current.push(setInterval(incrementSecondsElapsed, 1000))
-    //   },
-    //   async [RoomEventYtVideoPaused](data) {
-    //     playerState.current.playState = PlayState.PAUSED
-    //     playerState.current.secondsElapsed = data.seconds_elapsed
-    //
-    //     clearIntervals(incrementSecondsElapsedIntervalIds.current)
-    //
-    //     await player.seekTo(data.seconds_elapsed)
-    //     player.pauseVideo()
-    //   },
-    //   async [RoomEventYtVideoSeeked](data) {
-    //     playerState.current.secondsElapsed = data.second_to_seek_to
-    //
-    //     player.seekTo(data.second_to_seek_to)
-    //   },
-    //   async [RoomEventYtVideoProgressUpdated](data) {
-    //     clearIntervals(incrementSecondsElapsedIntervalIds.current)
-    //     incrementSecondsElapsedIntervalIds.current.push(setInterval(incrementSecondsElapsed, 1000))
-    //
-    //     playerState.current.secondsElapsed = data.seconds_elapsed
-    //   },
-    //   async [RoomEventUsersUpdated](data) {
-    //     setOwnerName(data.owner_id)
-    //     setViewerNames(data.viewer_ids)
-    //   },
-    //   async[RoomQueryYtVideoProgress]() {
-    //     player.getCurrentSecondsElapsed().then((secondsElapsed) => {
-    //       wsConnRef.current?.sendJson({
-    //         type: RoomStateYtVideoProgress,
-    //         data: { seconds_elapsed: secondsElapsed }
-    //       })
-    //     })
-    //   }
-    // }
+      switch (data.play_state) {
+        case "playing":
+          playState = PlayState.PLAYING
+          break;
+        case "paused":
+          playState =PlayState.PAUSED
+          break;
+        default:
+          playState = PlayState.UNSTARTED
+          break;
+      }
 
+      dispatch({
+        type: "UPDATE_PLAYER_STATE",
+        secondsElapsed: data.seconds_elapsed,
+        videoId: data.yt_video_id,
+        playState: playState,
+      })
+    }
   }
   return handlers
 }

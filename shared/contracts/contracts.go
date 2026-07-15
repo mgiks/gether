@@ -1,5 +1,7 @@
 package contracts
 
+import "github.com/mgiks/gether/shared/types"
+
 type Contract string
 
 const (
@@ -15,6 +17,10 @@ const (
 	RoomEventYtVideoSeeked          Contract = "room.event.yt_video_seeked"
 	RoomEventUserDisconnected       Contract = "room.event.user_disconnected"
 	RoomEventYtVideoProgressUpdated Contract = "room.event.yt_video_progress_updated"
+
+	RoomQueryPlayerState Contract = "room.query.player_state"
+
+	RoomInfoPlayerState Contract = "room.info.player_state"
 )
 
 type RoomCmdSetYtVideoData struct {
@@ -51,6 +57,12 @@ type RoomEventYtVideoSeekedData struct {
 
 type RoomEventUsersUpdatedData struct {
 	Users []User `json:"users"`
+}
+
+type RoomInfoPlayerStateData struct {
+	YtVideoId      string               `json:"yt_video_id"`
+	PlayState      types.VideoPlayState `json:"play_state"`
+	SecondsElapsed float64              `json:"seconds_elapsed"`
 }
 
 type User struct {

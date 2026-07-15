@@ -48,26 +48,22 @@ export type RoomEventYtVideoSeekedData = {
   second_to_seek_to: number
 }
 
-export const RoomEventYtVideoProgressUpdated = "room.event.yt_video_progress_updated"
-export type RoomEventYtVideoProgressUpdatedType = typeof RoomEventYtVideoProgressUpdated
-export type RoomEventYtVideoProgressUpdatedData = {
-  seconds_elapsed: number
-}
-
-export const RoomQueryYtVideoProgress = "room.query.yt_video_progress"
-export type RoomQueryYtVideoProgressType = typeof RoomQueryYtVideoProgress
-export type RoomQueryYtVideoProgressData = null
-
-export const RoomStateYtVideoProgress = "room.state.yt_video_progress"
-export type RoomStateYtVideoProgressType = typeof RoomStateYtVideoProgress
-export type RoomStateYtVideoProgressData = {
-  seconds_elapsed: number
-}
-
 export const RoomEventUsersUpdated = "room.event.users_updated"
 export type RoomEventUsersUpdatedType = typeof RoomEventUsersUpdated
 export type RoomEventUsersUpdatedData = {
   users: User[]
+}
+
+export const RoomQueryPlayerState = "room.query.player_state"
+export type RoomQueryPlayerStateType = typeof RoomQueryPlayerState
+export type RoomQueryPlayerStateData = null
+
+export const RoomInfoPlayerState = "room.info.player_state"
+export type RoomInfoPlayerStateType = typeof RoomInfoPlayerState
+export type RoomInfoPlayerStateData = {
+  yt_video_id: string
+  play_state: "unstarted" | "playing" | "paused"
+  seconds_elapsed: number
 }
 
 export type RoomOutgoing = {
@@ -75,7 +71,7 @@ export type RoomOutgoing = {
   [RoomCmdPlayYtVideo]: RoomCmdPlayYtVideoData,
   [RoomCmdPauseYtVideo]: RoomCmdPauseYtVideoData,
   [RoomCmdSeekYtVideo]: RoomCmdSeekYtVideoData,
-  [RoomStateYtVideoProgress]: RoomStateYtVideoProgressData,
+  [RoomInfoPlayerState]: RoomInfoPlayerStateData,
 }
 
 export type RoomIncoming = {
@@ -83,7 +79,7 @@ export type RoomIncoming = {
   [RoomEventYtVideoPlayed]: RoomEventYtVideoPlayedData,
   [RoomEventYtVideoPaused]: RoomEvenYtVideoPausedData,
   [RoomEventYtVideoSeeked]: RoomEventYtVideoSeekedData,
-  // [RoomEventYtVideoProgressUpdated]: RoomEventYtVideoProgressUpdatedData,
   [RoomEventUsersUpdated]: RoomEventUsersUpdatedData,
-  [RoomQueryYtVideoProgress]: RoomQueryYtVideoProgressData,
+  [RoomInfoPlayerState]: RoomInfoPlayerStateData,
+  [RoomQueryPlayerState]: RoomQueryPlayerStateData,
 }

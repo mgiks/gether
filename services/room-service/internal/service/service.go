@@ -10,6 +10,7 @@ import (
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/logging"
 	"github.com/mgiks/gether/shared/messaging"
+	"github.com/mgiks/gether/shared/types"
 )
 
 type Service interface {
@@ -109,7 +110,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
 		}
 
-		room.SetVideoPlayState(roommanager.VideoPlaying, msg.Type)
+		room.SetVideoPlayState(types.VideoPlaying, msg.Type)
 		room.SetVideoSecondsElapsed(payload.SecondsElapsed, msg.Type)
 
 		data, err := json.Marshal(contracts.RoomEventPlayYtVideoData(payload))
@@ -128,7 +129,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
 		}
 
-		room.SetVideoPlayState(roommanager.VideoPaused, msg.Type)
+		room.SetVideoPlayState(types.VideoPaused, msg.Type)
 		room.SetVideoSecondsElapsed(payload.SecondsElapsed, msg.Type)
 
 		data, err := json.Marshal(contracts.RoomEvenYtVideoPausedData(payload))
@@ -165,10 +166,23 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
 		}
 
-		ctx := context.Background()
-
 		if err := room.RemoveUser(ctx, payload.UserId); err != nil {
 			return fmt.Errorf("failed to remove user: '%v'", err)
+		}
+
+	case contracts.RoomInfoPlayerState:
+		var payload contracts.RoomInfoPlayerStateData
+		if err := json.Unmarshal(msg.Data, &payload); err != nil {
+			return fmt.Errorf("failed to unmarshal message: %w", err)
+		}
+
+		room.SetVideoId(payload.YtVideoId, msg.Type)
+		room.SetVideoPlayState(payload.PlayState, msg.Type)
+		room.SetVideoSecondsElapsed(payload.SecondsElapsed, msg.Type)
+
+		msgType := contracts.RoomInfoPlayerState
+		if err := room.PublishToViewers(ctx, msgType, msg.Data); err != nil {
+			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 		}
 	}
 
@@ -184,7 +198,8 @@ func isMessageAllowed(msgType contracts.Contract, senderId string, room isOwnere
 	case contracts.RoomCmdSetYtVideo,
 		contracts.RoomCmdPlayYtVideo,
 		contracts.RoomCmdPauseYtVideo,
-		contracts.RoomCmdSeekYtVideo:
+		contracts.RoomCmdSeekYtVideo,
+		contracts.RoomInfoPlayerState:
 		return room.IsOwner(senderId)
 	case contracts.RoomEventUserDisconnected:
 		return true

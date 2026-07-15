@@ -8,6 +8,7 @@ import (
 
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/messaging"
+	"github.com/mgiks/gether/shared/types"
 )
 
 type liveRoom struct {
@@ -18,7 +19,7 @@ type liveRoom struct {
 }
 
 type videoState struct {
-	videoPlayState      VideoPlayState
+	videoPlayState      types.VideoPlayState
 	videoSecondsElapsed float64
 	videoId             string
 	mu                  sync.RWMutex
@@ -35,14 +36,6 @@ type user struct {
 	name    string
 	isOwner bool
 }
-
-type VideoPlayState string
-
-const (
-	VideoUnstarted VideoPlayState = "unstarted"
-	VideoPlaying   VideoPlayState = "playing"
-	VideoPaused    VideoPlayState = "paused"
-)
 
 func (r *liveRoom) AddUser(ctx context.Context, userId, userName string) error {
 	r.usersState.mu.Lock()
@@ -66,32 +59,21 @@ func (r *liveRoom) AddUser(ctx context.Context, userId, userName string) error {
 		return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventUsersUpdated, err)
 	}
 
-	r.videoState.mu.RLock()
-	defer r.videoState.mu.RUnlock()
-
-	if r.videoState.videoId != "" {
-		data, err := json.Marshal(contracts.RoomEventYtVideoUpdatedData{VideoId: r.videoState.videoId})
-		if err != nil {
-			return fmt.Errorf("failed to marshal message: %w", err)
-		}
-
-		err = r.msgPublisher.PublishWithContext(
-			ctx,
-			messaging.RoomExchange,
-			contracts.RoomEventYtVideoSet,
-			messaging.Message{
-				Target: messaging.MessageTarget{
-					Type: "user",
-					Ids:  []string{userId},
-				},
-				Type: contracts.RoomEventYtVideoSet,
-				Data: data,
+	err := r.msgPublisher.PublishWithContext(
+		ctx,
+		messaging.RoomExchange,
+		contracts.RoomQueryPlayerState,
+		messaging.Message{
+			Type: contracts.RoomQueryPlayerState,
+			Target: messaging.MessageTarget{
+				Type: "user",
+				Ids:  []string{r.usersState.ownerUserId},
 			},
-		)
+		},
+	)
 
-		if err != nil {
-			return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventYtVideoSet, err)
-		}
+	if err != nil {
+		return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomQueryPlayerState, err)
 	}
 
 	return nil
@@ -119,7 +101,7 @@ func (r *liveRoom) RemoveUser(ctx context.Context, userId string) error {
 	return nil
 }
 
-func (r *liveRoom) SetVideoPlayState(val VideoPlayState, msgType contracts.Contract) {
+func (r *liveRoom) SetVideoPlayState(val types.VideoPlayState, msgType contracts.Contract) {
 	r.videoState.mu.Lock()
 	defer r.videoState.mu.Unlock()
 

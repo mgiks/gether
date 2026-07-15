@@ -6,6 +6,7 @@ export interface Player {
   seekTo: (toSecond: number) => Promise<void>
   getCurrentSecondsElapsed: () => Promise<number>
   getPlayState: () => Promise<PlayState>
+  getPlayStateString: () => Promise<"unstarted" | "playing" | "paused">
 }
 
 export interface YtPlayer extends Player {
