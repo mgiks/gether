@@ -40,7 +40,29 @@ func (s authServiceServer) ForgeGuestToken(ctx context.Context, r *authPb.ForgeG
 
 	s.logger.Infow("guest token forged")
 
-	return &authPb.ForgeGuestTokenResponse{Token: token}, nil
+	return &authPb.ForgeGuestTokenResponse{AccessToken: token}, nil
+}
+
+func (s authServiceServer) ForgeUserToken(ctx context.Context, r *authPb.ForgeUserTokenRequest) (*authPb.ForgeUserTokenResponse, error) {
+	accessToken, refreshToken, refreshTokenExpiration, err := s.svc.ForgeUserToken(ctx, r.Email, r.Password)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	s.logger.Infow("user token forged")
+
+	return &authPb.ForgeUserTokenResponse{AccessToken: accessToken, RefreshToken: refreshToken, RefreshTokenExpiration: refreshTokenExpiration}, nil
+}
+
+func (s authServiceServer) RefreshAccessToken(ctx context.Context, r *authPb.RefreshAccessTokenRequest) (*authPb.RefreshAccessTokenResponse, error) {
+	accessToken, isValidToken, err := s.svc.RefreshAccessToken(ctx, r.RefreshToken)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	s.logger.Infow("access token refreshed")
+
+	return &authPb.RefreshAccessTokenResponse{AccessToken: accessToken, IsValidToken: isValidToken}, nil
 }
 
 func (s authServiceServer) ValidateAuthToken(ctx context.Context, r *authPb.ValidateAuthTokenRequest) (*authPb.ValidateAuthTokenResponse, error) {

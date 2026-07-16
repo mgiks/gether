@@ -14,6 +14,10 @@ type Service interface {
 	CreateUser(ctx context.Context, username, email, password string) (*store.User, error)
 
 	ForgeGuestToken() (string, error)
+	ForgeUserToken(ctx context.Context, email, password string) (accessToken, refreshToken, refreshTokenExpiration string, err error)
+
+	RefreshAccessToken(ctx context.Context, refreshToken string) (accessToken string, isValidToken bool, err error)
+
 	ParseAuthToken(token string) (*jwt.Token, error)
 	IsValidAuthToken(token *jwt.Token) (valid bool, reason string, err error)
 
@@ -23,7 +27,7 @@ type Service interface {
 }
 
 type service struct {
-	repo      store.UserRepository
+	store     store.Store
 	jwtConfig jwtConfig
 }
 
@@ -43,7 +47,7 @@ func (s service) CreateUser(ctx context.Context, username, email, password strin
 		return nil, fmt.Errorf("failed to set password: %w", err)
 	}
 
-	if err := s.repo.CreateUser(ctx, user); err != nil {
+	if err := s.store.Users().Create(ctx, user); err != nil {
 		return nil, err
 	}
 
@@ -136,6 +140,57 @@ func (s service) ForgeGuestToken() (string, error) {
 	return t.SignedString(s.jwtConfig.secret)
 }
 
+func (s service) ForgeUserToken(ctx context.Context, email, password string) (accessToken, refreshToken, refreshTokenExpiration string, err error) {
+	user, err := s.store.Users().GetByEmail(ctx, email)
+	if err != nil {
+		return "", "", "", fmt.Errorf("failed to get user by email")
+	}
+
+	if err := user.Password.CheckPassword(password); err != nil {
+		return "", "", "", fmt.Errorf("invalid password: %w", err)
+	}
+
+	accessToken, err = s.forgeAccessToken(user.Id)
+	if err != nil {
+		return "", "", "", err
+	}
+
+	rToken := store.RefreshToken{
+		UserId:    user.Id,
+		ExpiresAt: time.Now().Add((time.Hour * 24) * 30).Format(time.RFC3339),
+	}
+
+	if err := s.store.RefreshTokens().Create(ctx, &rToken); err != nil {
+		return "", "", "", fmt.Errorf("failed to create refresh token")
+	}
+
+	return accessToken, rToken.Value, rToken.ExpiresAt, nil
+}
+
+func (s service) RefreshAccessToken(ctx context.Context, refreshToken string) (accessToken string, isValidToken bool, err error) {
+	rToken, err := s.store.RefreshTokens().GetByValue(ctx, refreshToken)
+	if err != nil {
+		return "", false, fmt.Errorf("failed to get refresh token: %w", err)
+	}
+
+	t, err := time.Parse(time.RFC3339, rToken.ExpiresAt)
+	if err != nil {
+		return "", false, fmt.Errorf("failed to parse token expiration time: %w", err)
+	}
+
+	if t.Before(time.Now()) {
+		s.store.RefreshTokens().DeleteByValue(ctx, rToken.Value)
+		return "", false, nil
+	}
+
+	accessToken, err = s.forgeAccessToken(rToken.UserId)
+	if err != nil {
+		return "", false, err
+	}
+
+	return accessToken, true, nil
+}
+
 func (s service) ParseAuthToken(token string) (*jwt.Token, error) {
 	options := []jwt.ParserOption{
 		jwt.WithExpirationRequired(),
@@ -170,13 +225,33 @@ func (s service) IsValidAuthToken(token *jwt.Token) (valid bool, reason string, 
 	return true, "", nil
 }
 
-func NewService(repo store.UserRepository, secret []byte) service {
+func NewService(store store.Store, secret []byte) service {
 	return service{
-		repo: repo,
+		store: store,
 		jwtConfig: jwtConfig{
 			aud:    "gether",
 			iss:    "gether",
 			secret: secret,
 		},
 	}
+}
+
+func (s service) forgeAccessToken(userId string) (string, error) {
+	claims := jwt.MapClaims{
+		"sub": userId,
+		"exp": time.Now().Add(time.Minute * 4).Unix(),
+		"iat": time.Now().Unix(),
+		"nbf": time.Now().Unix(),
+		"iss": s.jwtConfig.iss,
+		"aud": s.jwtConfig.aud,
+	}
+
+	t := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+
+	accessToken, err := t.SignedString(s.jwtConfig.secret)
+	if err != nil {
+		return "", fmt.Errorf("failed to create access token: %w", err)
+	}
+
+	return accessToken, nil
 }

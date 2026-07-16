@@ -66,7 +66,9 @@ func main() {
 	mux.HandleFunc("POST /api/rooms", transportHandler.authMiddleware(transportHandler.handleCreateRoom))
 	mux.HandleFunc("POST /api/rooms/{roomId}/access-token", transportHandler.authMiddleware(transportHandler.handleCreateRoomAccessToken))
 	mux.HandleFunc("POST /api/auth/register", transportHandler.handleRegisterUser)
-	mux.HandleFunc("POST /api/auth/guest-token", transportHandler.handleCreateGuestToken)
+	mux.HandleFunc("POST /api/auth/login", transportHandler.handleLoginUser)
+	mux.HandleFunc("POST /api/tokens/guest-token", transportHandler.handleCreateGuestToken)
+	mux.HandleFunc("POST /api/tokens/refresh", transportHandler.handleRefreshAcessToken)
 	mux.HandleFunc("GET /ws/rooms/{roomId}", handleRoomWebsocket)
 
 	cors := c.New(c.Options{

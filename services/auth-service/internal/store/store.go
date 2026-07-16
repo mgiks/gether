@@ -8,8 +8,27 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+type Store interface {
+	Users() UserRepository
+	RefreshTokens() RefreshTokenRepository
+}
+
 type UserRepository interface {
-	CreateUser(context.Context, *User) error
+	Create(context.Context, *User) error
+	GetByEmail(ctx context.Context, email string) (User, error)
+}
+
+type RefreshTokenRepository interface {
+	Create(context.Context, *RefreshToken) error
+	GetByValue(ctx context.Context, value string) (RefreshToken, error)
+	DeleteByValue(ctx context.Context, value string)
+}
+
+type RefreshToken struct {
+	UserId    string `json:"user_id"`
+	Value     string `json:"value"`
+	CreatedAt string `json:"created_at"`
+	ExpiresAt string `json:"expires_at"`
 }
 
 type User struct {

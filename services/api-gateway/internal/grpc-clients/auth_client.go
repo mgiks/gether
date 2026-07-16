@@ -29,6 +29,14 @@ func (c authServiceClient) ForgeGuestToken(ctx context.Context, in *pb.ForgeGues
 	return c.asc.ForgeGuestToken(ctx, in, opts...)
 }
 
+func (c authServiceClient) ForgeUserToken(ctx context.Context, in *pb.ForgeUserTokenRequest, opts ...grpc.CallOption) (*pb.ForgeUserTokenResponse, error) {
+	return c.asc.ForgeUserToken(ctx, in, opts...)
+}
+
+func (c authServiceClient) RefreshAccessToken(ctx context.Context, in *pb.RefreshAccessTokenRequest, opts ...grpc.CallOption) (*pb.RefreshAccessTokenResponse, error) {
+	return c.asc.RefreshAccessToken(ctx, in, opts...)
+}
+
 func (c authServiceClient) ValidateAuthToken(ctx context.Context, in *pb.ValidateAuthTokenRequest, opts ...grpc.CallOption) (*pb.ValidateAuthTokenResponse, error) {
 	return c.asc.ValidateAuthToken(ctx, in, opts...)
 }
