@@ -42,10 +42,8 @@ export function usePlayerSync(player: Player, roomState: RoomState, userRole: st
             case PlayState.PLAYING:
               player.playVideo()
               break
-            case PlayState.PAUSED:
-              player.pauseVideo()
-              break
             default:
+              player.pauseVideo()
               break
           }
         }
