@@ -26,6 +26,10 @@ export type RoomStateAction =
     secondsElapsed: number
   }
   | {
+    type: "VIDEO_ENDED"
+    secondsElapsed: number
+  }
+  | {
     type: "VIDEO_SEEKED"
     secondToSeekTo: number
   }
@@ -72,6 +76,16 @@ export function roomStateReducer(state: RoomState, action: RoomStateAction): Roo
         playerState: {
           ...state.playerState,
           playState: PlayState.PAUSED,
+          secondsElapsed: action.secondsElapsed,
+        }
+      }
+
+    case "VIDEO_ENDED":
+      return {
+        ...state,
+        playerState: {
+          ...state.playerState,
+          playState: PlayState.ENDED,
           secondsElapsed: action.secondsElapsed,
         }
       }

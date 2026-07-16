@@ -4,7 +4,8 @@ import {
   RoomEventYtVideoSet, RoomEventYtVideoPaused, RoomEventYtVideoSeeked, RoomCmdSetYtVideo,
   type RoomIncoming, RoomEventYtVideoPlayed, RoomEventUsersUpdated,
   RoomQueryPlayerState,
-  RoomInfoPlayerState
+  RoomInfoPlayerState,
+  RoomEventYtVideoEnded
 } from "../types/contracts"
 import type { WsConn, WsMsgHandlers, WsMsgIncoming, WsMsgOutgoing } from "../types/ws"
 import { exampleVideoId, type RoomStateAction } from "../reducers/roomStateReducer"
@@ -83,6 +84,12 @@ export function createWsHandlers(
         secondsElapsed: data.seconds_elapsed,
       })
     },
+    [RoomEventYtVideoEnded](data) {
+      dispatch({
+        type: "VIDEO_ENDED",
+        secondsElapsed: data.seconds_elapsed,
+      })
+    },
     [RoomEventYtVideoSeeked](data) {
       dispatch({
         type: "VIDEO_SEEKED",
@@ -113,7 +120,7 @@ export function createWsHandlers(
           playState = PlayState.PLAYING
           break;
         case "paused":
-          playState =PlayState.PAUSED
+          playState = PlayState.PAUSED
           break;
         default:
           playState = PlayState.UNSTARTED

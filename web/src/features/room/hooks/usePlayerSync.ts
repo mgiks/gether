@@ -28,6 +28,11 @@ export function usePlayerSync(player: Player, roomState: RoomState, userRole: st
           player.seekTo(state.secondsElapsed)
           break
 
+        case PlayState.ENDED:
+          startedPlayingAtInMillisecondsRef.current = -1
+          player.stopVideo()
+          break;
+
         default:
           break
       }
@@ -42,9 +47,16 @@ export function usePlayerSync(player: Player, roomState: RoomState, userRole: st
             case PlayState.PLAYING:
               player.playVideo()
               break
-            default:
+            case PlayState.UNSTARTED:
+            case PlayState.PAUSED:
               player.pauseVideo()
               break
+            case PlayState.ENDED:
+              player.stopVideo()
+              break;
+            default:
+              player.pauseVideo()
+              break;
           }
         }
 
@@ -61,11 +73,14 @@ export function usePlayerSync(player: Player, roomState: RoomState, userRole: st
           return
         }
 
-        const timeDiffInSeconds = Math.abs(secondsElapsed - (await player.getCurrentSecondsElapsed()))
-        if (timeDiffInSeconds > 0.3) {
-          player.seekTo(secondsElapsed)
+        if (state.playState !== PlayState.ENDED) {
+          const timeDiffInSeconds = Math.abs(secondsElapsed - (await player.getCurrentSecondsElapsed()))
+          if (timeDiffInSeconds > 0.3) {
+            player.seekTo(secondsElapsed)
+          }
+        } else {
+          player.stopVideo()
         }
-
       }, 1000)
     }
 

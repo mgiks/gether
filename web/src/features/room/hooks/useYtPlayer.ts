@@ -13,6 +13,9 @@ export function useYtPlayer() {
     async pauseVideo() {
       return this.playerRef.current?.getInternalPlayer().pauseVideo()
     },
+    async stopVideo() {
+      return this.playerRef.current?.getInternalPlayer().stopVideo()
+    },
     async seekTo(toSecond) {
       return this.playerRef.current?.getInternalPlayer().seekTo(toSecond, true)
     },
@@ -29,6 +32,10 @@ export function useYtPlayer() {
           return "playing"
         case PlayState.PAUSED:
           return "paused"
+        case PlayState.ENDED:
+          return "ended"
+        case PlayState.UNSTARTED:
+          return "unstarted"
         default:
           return "unstarted"
       }

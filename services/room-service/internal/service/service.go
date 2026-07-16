@@ -94,7 +94,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 
 		room.SetVideoId(payload.VideoId, msg.Type)
 
-		data, err := json.Marshal(contracts.RoomEventYtVideoUpdatedData(payload))
+		data, err := json.Marshal(contracts.RoomEventYtVideoSetData(payload))
 		if err != nil {
 			return fmt.Errorf("failed to marshal message: %w", err)
 		}
@@ -113,7 +113,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		room.SetVideoPlayState(types.VideoPlaying, msg.Type)
 		room.SetVideoSecondsElapsed(payload.SecondsElapsed, msg.Type)
 
-		data, err := json.Marshal(contracts.RoomEventPlayYtVideoData(payload))
+		data, err := json.Marshal(contracts.RoomEventYtVideoPlayedData(payload))
 		if err != nil {
 			return fmt.Errorf("failed to marshal message: %w", err)
 		}
@@ -138,6 +138,25 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		}
 
 		msgType := contracts.RoomEventYtVideoPaused
+		if err := room.PublishToViewers(ctx, msgType, data); err != nil {
+			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
+		}
+
+	case contracts.RoomCmdEndYtVideo:
+		var payload contracts.RoomCmdEndYtVideoData
+		if err := json.Unmarshal(msg.Data, &payload); err != nil {
+			return fmt.Errorf("failed to unmarshal message: %w", err)
+		}
+
+		room.SetVideoPlayState(types.VideoEnded, msg.Type)
+		room.SetVideoSecondsElapsed(payload.SecondsElapsed, msg.Type)
+
+		data, err := json.Marshal(contracts.RoomEventYtVideoEndedData(payload))
+		if err != nil {
+			return fmt.Errorf("failed to marshal message: %w", err)
+		}
+
+		msgType := contracts.RoomEventYtVideoEnded
 		if err := room.PublishToViewers(ctx, msgType, data); err != nil {
 			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 		}
@@ -198,6 +217,7 @@ func isMessageAllowed(msgType contracts.Contract, senderId string, room isOwnere
 	case contracts.RoomCmdSetYtVideo,
 		contracts.RoomCmdPlayYtVideo,
 		contracts.RoomCmdPauseYtVideo,
+		contracts.RoomCmdEndYtVideo,
 		contracts.RoomCmdSeekYtVideo,
 		contracts.RoomInfoPlayerState:
 		return room.IsOwner(senderId)

@@ -1,7 +1,7 @@
 import YouTube from "react-youtube"
 import React, { useRef } from "react"
 import { useDebounce } from "../hooks/useDebouncer"
-import { RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomCmdSeekYtVideo } from "../types/contracts.ts"
+import { RoomCmdEndYtVideo, RoomCmdPauseYtVideo, RoomCmdPlayYtVideo, RoomCmdSeekYtVideo } from "../types/contracts.ts"
 import type { WsConn } from "../types/ws.ts"
 
 export type RoomYtPlayerProps = {
@@ -30,12 +30,20 @@ function RoomYtPlayer({ ref, shown, videoId, wsConnRef }: RoomYtPlayerProps) {
     })
   }
 
+  const onEnd = (secondsElapsed: number) => {
+    wsConnRef.current?.sendJson({
+      type: RoomCmdEndYtVideo,
+      data: { seconds_elapsed: secondsElapsed }
+    })
+  }
+
   const onSeek = (toSecond: number) => {
     wsConnRef.current?.sendJson({
       type: RoomCmdSeekYtVideo,
       data: { second_to_seek_to: toSecond }
     })
   }
+
 
   const checkSeeked = async () => {
     if (!ref.current) {
@@ -68,10 +76,13 @@ function RoomYtPlayer({ ref, shown, videoId, wsConnRef }: RoomYtPlayerProps) {
         }
       }}
       onPlay={async (ev) => {
-        onPlay?.((await ev.target.getCurrentTime()) as number)
+        onPlay((await ev.target.getCurrentTime()) as number)
       }}
       onPause={async (ev) => {
-        onPause?.((await ev.target.getCurrentTime()) as number)
+        onPause((await ev.target.getCurrentTime()) as number)
+      }}
+      onEnd={async (ev) => {
+        onEnd((await ev.target.getCurrentTime()) as number)
       }}
     />
   )

@@ -3,10 +3,11 @@ import type YouTube from "react-youtube"
 export interface Player {
   playVideo: () => Promise<void>
   pauseVideo: () => Promise<void>
+  stopVideo: () => Promise<void>
   seekTo: (toSecond: number) => Promise<void>
   getCurrentSecondsElapsed: () => Promise<number>
   getPlayState: () => Promise<PlayState>
-  getPlayStateString: () => Promise<"unstarted" | "playing" | "paused">
+  getPlayStateString: () => Promise<"unstarted" | "playing" | "paused" | "ended">
 }
 
 export interface YtPlayer extends Player {

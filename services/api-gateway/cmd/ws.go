@@ -135,6 +135,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			case contracts.RoomCmdSetYtVideo,
 				contracts.RoomCmdPlayYtVideo,
 				contracts.RoomCmdPauseYtVideo,
+				contracts.RoomCmdEndYtVideo,
 				contracts.RoomCmdSeekYtVideo,
 				contracts.RoomInfoPlayerState:
 

@@ -9,14 +9,15 @@ const (
 	RoomCmdPlayYtVideo  Contract = "room.cmd.play_yt_video"
 	RoomCmdPauseYtVideo Contract = "room.cmd.pause_yt_video"
 	RoomCmdSeekYtVideo  Contract = "room.cmd.seek_yt_video"
+	RoomCmdEndYtVideo   Contract = "room.cmd.end_yt_video"
 
-	RoomEventUsersUpdated           Contract = "room.event.users_updated"
-	RoomEventYtVideoSet             Contract = "room.event.yt_video_set"
-	RoomEventYtVideoPlayed          Contract = "room.event.yt_video_played"
-	RoomEventYtVideoPaused          Contract = "room.event.yt_video_paused"
-	RoomEventYtVideoSeeked          Contract = "room.event.yt_video_seeked"
-	RoomEventUserDisconnected       Contract = "room.event.user_disconnected"
-	RoomEventYtVideoProgressUpdated Contract = "room.event.yt_video_progress_updated"
+	RoomEventYtVideoSet       Contract = "room.event.yt_video_set"
+	RoomEventYtVideoPlayed    Contract = "room.event.yt_video_played"
+	RoomEventYtVideoPaused    Contract = "room.event.yt_video_paused"
+	RoomEventYtVideoSeeked    Contract = "room.event.yt_video_seeked"
+	RoomEventYtVideoEnded     Contract = "room.event.yt_video_ended"
+	RoomEventUsersUpdated     Contract = "room.event.users_updated"
+	RoomEventUserDisconnected Contract = "room.event.user_disconnected"
 
 	RoomQueryPlayerState Contract = "room.query.player_state"
 
@@ -35,19 +36,27 @@ type RoomCmdPauseYtVideoData struct {
 	SecondsElapsed float64 `json:"seconds_elapsed"`
 }
 
+type RoomCmdEndYtVideoData struct {
+	SecondsElapsed float64 `json:"seconds_elapsed"`
+}
+
 type RoomCmdSeekYtVideoData struct {
 	SecondToSeekTo float64 `json:"second_to_seek_to"`
 }
 
-type RoomEventYtVideoUpdatedData struct {
+type RoomEventYtVideoSetData struct {
 	VideoId string `json:"video_id"`
 }
 
-type RoomEventPlayYtVideoData struct {
+type RoomEventYtVideoPlayedData struct {
 	SecondsElapsed float64 `json:"seconds_elapsed"`
 }
 
 type RoomEvenYtVideoPausedData struct {
+	SecondsElapsed float64 `json:"seconds_elapsed"`
+}
+
+type RoomEventYtVideoEndedData struct {
 	SecondsElapsed float64 `json:"seconds_elapsed"`
 }
 
@@ -57,6 +66,10 @@ type RoomEventYtVideoSeekedData struct {
 
 type RoomEventUsersUpdatedData struct {
 	Users []User `json:"users"`
+}
+
+type RoomEventUserDisconnectedData struct {
+	UserId string `json:"user_id"`
 }
 
 type RoomInfoPlayerStateData struct {
@@ -69,12 +82,4 @@ type User struct {
 	Id      string `json:"id"`
 	Name    string `json:"name"`
 	IsOwner bool   `json:"is_owner"`
-}
-
-type RoomEventUserDisconnectedData struct {
-	UserId string `json:"user_id"`
-}
-
-type RoomEventYtVideoProgressUpdatedData struct {
-	SecondsElapsed float64 `json:"seconds_elapsed"`
 }
