@@ -1,10 +1,10 @@
 import { BACKEND_API_URL } from "../../../consts"
-import type { ApiResponse } from "../../../types/types"
+import type { CreateGuestAccessTokenResponse } from "../types/api"
 
-const AUTH_API_ENDPOINT = "auth"
+const TOKEN_ENDPOINT = "tokens"
 
 export async function getAuthToken() {
-  return fetch(`${BACKEND_API_URL}/${AUTH_API_ENDPOINT}/guest-token`, { method: "POST" })
+  return fetch(`${BACKEND_API_URL}/${TOKEN_ENDPOINT}/guest-token`, { method: "POST" })
     .then((resp) => resp.json())
-    .then((jsonResp) => (jsonResp as ApiResponse).data.token as string)
+    .then((jsonResp) => (jsonResp as CreateGuestAccessTokenResponse).data.access_token)
 }

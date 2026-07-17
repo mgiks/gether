@@ -22,7 +22,7 @@ const (
 	AuthService_CreateUser_FullMethodName              = "/auth.AuthService/CreateUser"
 	AuthService_ForgeGuestToken_FullMethodName         = "/auth.AuthService/ForgeGuestToken"
 	AuthService_ForgeUserToken_FullMethodName          = "/auth.AuthService/ForgeUserToken"
-	AuthService_ValidateAuthToken_FullMethodName       = "/auth.AuthService/ValidateAuthToken"
+	AuthService_ValidateAccessToken_FullMethodName     = "/auth.AuthService/ValidateAccessToken"
 	AuthService_RefreshAccessToken_FullMethodName      = "/auth.AuthService/RefreshAccessToken"
 	AuthService_ForgeRoomAccessToken_FullMethodName    = "/auth.AuthService/ForgeRoomAccessToken"
 	AuthService_ValidateRoomAccessToken_FullMethodName = "/auth.AuthService/ValidateRoomAccessToken"
@@ -35,7 +35,7 @@ type AuthServiceClient interface {
 	CreateUser(ctx context.Context, in *CreateUserRequest, opts ...grpc.CallOption) (*CreateUserResponse, error)
 	ForgeGuestToken(ctx context.Context, in *ForgeGuestTokenRequest, opts ...grpc.CallOption) (*ForgeGuestTokenResponse, error)
 	ForgeUserToken(ctx context.Context, in *ForgeUserTokenRequest, opts ...grpc.CallOption) (*ForgeUserTokenResponse, error)
-	ValidateAuthToken(ctx context.Context, in *ValidateAuthTokenRequest, opts ...grpc.CallOption) (*ValidateAuthTokenResponse, error)
+	ValidateAccessToken(ctx context.Context, in *ValidateAccessTokenRequest, opts ...grpc.CallOption) (*ValidateAccessTokenResponse, error)
 	RefreshAccessToken(ctx context.Context, in *RefreshAccessTokenRequest, opts ...grpc.CallOption) (*RefreshAccessTokenResponse, error)
 	ForgeRoomAccessToken(ctx context.Context, in *ForgeRoomAccessTokenRequest, opts ...grpc.CallOption) (*ForgeRoomAccessTokenResponse, error)
 	ValidateRoomAccessToken(ctx context.Context, in *ValidateRoomAccessTokenRequest, opts ...grpc.CallOption) (*ValidateRoomAccessTokenResponse, error)
@@ -79,10 +79,10 @@ func (c *authServiceClient) ForgeUserToken(ctx context.Context, in *ForgeUserTok
 	return out, nil
 }
 
-func (c *authServiceClient) ValidateAuthToken(ctx context.Context, in *ValidateAuthTokenRequest, opts ...grpc.CallOption) (*ValidateAuthTokenResponse, error) {
+func (c *authServiceClient) ValidateAccessToken(ctx context.Context, in *ValidateAccessTokenRequest, opts ...grpc.CallOption) (*ValidateAccessTokenResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ValidateAuthTokenResponse)
-	err := c.cc.Invoke(ctx, AuthService_ValidateAuthToken_FullMethodName, in, out, cOpts...)
+	out := new(ValidateAccessTokenResponse)
+	err := c.cc.Invoke(ctx, AuthService_ValidateAccessToken_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -126,7 +126,7 @@ type AuthServiceServer interface {
 	CreateUser(context.Context, *CreateUserRequest) (*CreateUserResponse, error)
 	ForgeGuestToken(context.Context, *ForgeGuestTokenRequest) (*ForgeGuestTokenResponse, error)
 	ForgeUserToken(context.Context, *ForgeUserTokenRequest) (*ForgeUserTokenResponse, error)
-	ValidateAuthToken(context.Context, *ValidateAuthTokenRequest) (*ValidateAuthTokenResponse, error)
+	ValidateAccessToken(context.Context, *ValidateAccessTokenRequest) (*ValidateAccessTokenResponse, error)
 	RefreshAccessToken(context.Context, *RefreshAccessTokenRequest) (*RefreshAccessTokenResponse, error)
 	ForgeRoomAccessToken(context.Context, *ForgeRoomAccessTokenRequest) (*ForgeRoomAccessTokenResponse, error)
 	ValidateRoomAccessToken(context.Context, *ValidateRoomAccessTokenRequest) (*ValidateRoomAccessTokenResponse, error)
@@ -149,8 +149,8 @@ func (UnimplementedAuthServiceServer) ForgeGuestToken(context.Context, *ForgeGue
 func (UnimplementedAuthServiceServer) ForgeUserToken(context.Context, *ForgeUserTokenRequest) (*ForgeUserTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ForgeUserToken not implemented")
 }
-func (UnimplementedAuthServiceServer) ValidateAuthToken(context.Context, *ValidateAuthTokenRequest) (*ValidateAuthTokenResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ValidateAuthToken not implemented")
+func (UnimplementedAuthServiceServer) ValidateAccessToken(context.Context, *ValidateAccessTokenRequest) (*ValidateAccessTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ValidateAccessToken not implemented")
 }
 func (UnimplementedAuthServiceServer) RefreshAccessToken(context.Context, *RefreshAccessTokenRequest) (*RefreshAccessTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RefreshAccessToken not implemented")
@@ -236,20 +236,20 @@ func _AuthService_ForgeUserToken_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AuthService_ValidateAuthToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ValidateAuthTokenRequest)
+func _AuthService_ValidateAccessToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ValidateAccessTokenRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AuthServiceServer).ValidateAuthToken(ctx, in)
+		return srv.(AuthServiceServer).ValidateAccessToken(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AuthService_ValidateAuthToken_FullMethodName,
+		FullMethod: AuthService_ValidateAccessToken_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthServiceServer).ValidateAuthToken(ctx, req.(*ValidateAuthTokenRequest))
+		return srv.(AuthServiceServer).ValidateAccessToken(ctx, req.(*ValidateAccessTokenRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -328,8 +328,8 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AuthService_ForgeUserToken_Handler,
 		},
 		{
-			MethodName: "ValidateAuthToken",
-			Handler:    _AuthService_ValidateAuthToken_Handler,
+			MethodName: "ValidateAccessToken",
+			Handler:    _AuthService_ValidateAccessToken_Handler,
 		},
 		{
 			MethodName: "RefreshAccessToken",

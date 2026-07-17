@@ -1,7 +1,6 @@
 import { BACKEND_API_URL } from "../../../consts"
-import type { ApiResponse } from "../../../types/types"
+import type { CreateRoomAccessTokenResponse, CreateRoomResponse } from "../types/api"
 import type { RoomModel } from "../types/room"
-import type { TokenModel } from "../types/token"
 
 const ROOMS_API_ENDPOINT = "rooms"
 
@@ -15,7 +14,7 @@ export async function createRoom(maxViewers: number, authToken: string): Promise
     }
   }
 
-  const room = await response.json().then((resp) => (resp as ApiResponse).data as RoomModel)
+  const room = await response.json().then((resp) => (resp as CreateRoomResponse).data)
 
   return { room, responseStatus: response.status }
 }
@@ -40,7 +39,7 @@ export async function createRoomAccessToken(roomId: string, authToken: string): 
     return { roomAccessToken: "", responseStatus: response.status }
   }
 
-  const roomAccessToken = await response.json().then((resp) => ((resp as ApiResponse).data as TokenModel).token)
+  const roomAccessToken = await response.json().then((resp) => ((resp as CreateRoomAccessTokenResponse).data.token))
 
   return { roomAccessToken, responseStatus: response.status }
 }

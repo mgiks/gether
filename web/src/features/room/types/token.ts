@@ -1,3 +1,3 @@
-export type TokenModel = {
+export type Token = {
   token: string
 }

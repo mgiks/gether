@@ -9,7 +9,8 @@ service AuthService {
 
   rpc ForgeGuestToken(ForgeGuestTokenRequest) returns (ForgeGuestTokenResponse);
   rpc ForgeUserToken(ForgeUserTokenRequest) returns (ForgeUserTokenResponse);
-  rpc ValidateAuthToken(ValidateAuthTokenRequest) returns (ValidateAuthTokenResponse);
+
+  rpc ValidateAccessToken(ValidateAccessTokenRequest) returns (ValidateAccessTokenResponse);
 
   rpc RefreshAccessToken(RefreshAccessTokenRequest) returns (RefreshAccessTokenResponse);
 
@@ -44,11 +45,11 @@ message ForgeUserTokenResponse {
   string refresh_token_expiration = 3;
 }
 
-message ValidateAuthTokenRequest {
+message ValidateAccessTokenRequest {
   string token = 1;
 }
 
-message ValidateAuthTokenResponse {
+message ValidateAccessTokenResponse {
   bool valid = 1;
   string reason = 2;
   string sub = 3;

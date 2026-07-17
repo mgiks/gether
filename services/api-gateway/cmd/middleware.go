@@ -31,7 +31,7 @@ func (h transportHandler) authMiddleware(handler http.HandlerFunc) http.HandlerF
 
 		token := parts[1]
 
-		resp, err := h.authService.ValidateAuthToken(ctx, &auth.ValidateAuthTokenRequest{Token: token})
+		resp, err := h.authService.ValidateAccessToken(ctx, &auth.ValidateAccessTokenRequest{Token: token})
 		if err != nil {
 			h.internalServerError(w, r, fmt.Errorf("failed to parse token: %w", err))
 			return

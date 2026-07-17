@@ -17,9 +17,8 @@ type Service interface {
 	ForgeUserToken(ctx context.Context, email, password string) (accessToken, refreshToken, refreshTokenExpiration string, err error)
 
 	RefreshAccessToken(ctx context.Context, refreshToken string) (accessToken string, isValidToken bool, err error)
-
-	ParseAuthToken(token string) (*jwt.Token, error)
-	IsValidAuthToken(token *jwt.Token) (valid bool, reason string, err error)
+	ParseAccessToken(token string) (*jwt.Token, error)
+	IsValidAccessToken(token *jwt.Token) (valid bool, reason string, err error)
 
 	ForgeRoomAccessToken(roomId, userId string) (string, error)
 	ParseRoomAccessToken(token string) (*jwt.Token, error)
@@ -191,7 +190,7 @@ func (s service) RefreshAccessToken(ctx context.Context, refreshToken string) (a
 	return accessToken, true, nil
 }
 
-func (s service) ParseAuthToken(token string) (*jwt.Token, error) {
+func (s service) ParseAccessToken(token string) (*jwt.Token, error) {
 	options := []jwt.ParserOption{
 		jwt.WithExpirationRequired(),
 		jwt.WithIssuedAt(),
@@ -212,7 +211,7 @@ func (s service) ParseAuthToken(token string) (*jwt.Token, error) {
 	return t, nil
 }
 
-func (s service) IsValidAuthToken(token *jwt.Token) (valid bool, reason string, err error) {
+func (s service) IsValidAccessToken(token *jwt.Token) (valid bool, reason string, err error) {
 	exp, err := token.Claims.GetExpirationTime()
 	if err != nil {
 		return false, "", fmt.Errorf("failed to get token's expiration time: %w", err)

@@ -317,27 +317,27 @@ func (x *ForgeUserTokenResponse) GetRefreshTokenExpiration() string {
 	return ""
 }
 
-type ValidateAuthTokenRequest struct {
+type ValidateAccessTokenRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ValidateAuthTokenRequest) Reset() {
-	*x = ValidateAuthTokenRequest{}
+func (x *ValidateAccessTokenRequest) Reset() {
+	*x = ValidateAccessTokenRequest{}
 	mi := &file_auth_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ValidateAuthTokenRequest) String() string {
+func (x *ValidateAccessTokenRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ValidateAuthTokenRequest) ProtoMessage() {}
+func (*ValidateAccessTokenRequest) ProtoMessage() {}
 
-func (x *ValidateAuthTokenRequest) ProtoReflect() protoreflect.Message {
+func (x *ValidateAccessTokenRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_auth_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -349,19 +349,19 @@ func (x *ValidateAuthTokenRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ValidateAuthTokenRequest.ProtoReflect.Descriptor instead.
-func (*ValidateAuthTokenRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ValidateAccessTokenRequest.ProtoReflect.Descriptor instead.
+func (*ValidateAccessTokenRequest) Descriptor() ([]byte, []int) {
 	return file_auth_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *ValidateAuthTokenRequest) GetToken() string {
+func (x *ValidateAccessTokenRequest) GetToken() string {
 	if x != nil {
 		return x.Token
 	}
 	return ""
 }
 
-type ValidateAuthTokenResponse struct {
+type ValidateAccessTokenResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Valid         bool                   `protobuf:"varint,1,opt,name=valid,proto3" json:"valid,omitempty"`
 	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
@@ -370,20 +370,20 @@ type ValidateAuthTokenResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ValidateAuthTokenResponse) Reset() {
-	*x = ValidateAuthTokenResponse{}
+func (x *ValidateAccessTokenResponse) Reset() {
+	*x = ValidateAccessTokenResponse{}
 	mi := &file_auth_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ValidateAuthTokenResponse) String() string {
+func (x *ValidateAccessTokenResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ValidateAuthTokenResponse) ProtoMessage() {}
+func (*ValidateAccessTokenResponse) ProtoMessage() {}
 
-func (x *ValidateAuthTokenResponse) ProtoReflect() protoreflect.Message {
+func (x *ValidateAccessTokenResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_auth_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -395,26 +395,26 @@ func (x *ValidateAuthTokenResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ValidateAuthTokenResponse.ProtoReflect.Descriptor instead.
-func (*ValidateAuthTokenResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ValidateAccessTokenResponse.ProtoReflect.Descriptor instead.
+func (*ValidateAccessTokenResponse) Descriptor() ([]byte, []int) {
 	return file_auth_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *ValidateAuthTokenResponse) GetValid() bool {
+func (x *ValidateAccessTokenResponse) GetValid() bool {
 	if x != nil {
 		return x.Valid
 	}
 	return false
 }
 
-func (x *ValidateAuthTokenResponse) GetReason() string {
+func (x *ValidateAccessTokenResponse) GetReason() string {
 	if x != nil {
 		return x.Reason
 	}
 	return ""
 }
 
-func (x *ValidateAuthTokenResponse) GetSub() string {
+func (x *ValidateAccessTokenResponse) GetSub() string {
 	if x != nil {
 		return x.Sub
 	}
@@ -798,10 +798,10 @@ const file_auth_proto_rawDesc = "" +
 	"\x16ForgeUserTokenResponse\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
 	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x128\n" +
-	"\x18refresh_token_expiration\x18\x03 \x01(\tR\x16refreshTokenExpiration\"0\n" +
-	"\x18ValidateAuthTokenRequest\x12\x14\n" +
-	"\x05token\x18\x01 \x01(\tR\x05token\"[\n" +
-	"\x19ValidateAuthTokenResponse\x12\x14\n" +
+	"\x18refresh_token_expiration\x18\x03 \x01(\tR\x16refreshTokenExpiration\"2\n" +
+	"\x1aValidateAccessTokenRequest\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\"]\n" +
+	"\x1bValidateAccessTokenResponse\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x10\n" +
 	"\x03sub\x18\x03 \x01(\tR\x03sub\"@\n" +
@@ -825,13 +825,13 @@ const file_auth_proto_rawDesc = "" +
 	"\fReturnedUser\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x02 \x01(\tR\tcreatedAt2\xe1\x04\n" +
+	"created_at\x18\x02 \x01(\tR\tcreatedAt2\xe7\x04\n" +
 	"\vAuthService\x12?\n" +
 	"\n" +
 	"CreateUser\x12\x17.auth.CreateUserRequest\x1a\x18.auth.CreateUserResponse\x12N\n" +
 	"\x0fForgeGuestToken\x12\x1c.auth.ForgeGuestTokenRequest\x1a\x1d.auth.ForgeGuestTokenResponse\x12K\n" +
-	"\x0eForgeUserToken\x12\x1b.auth.ForgeUserTokenRequest\x1a\x1c.auth.ForgeUserTokenResponse\x12T\n" +
-	"\x11ValidateAuthToken\x12\x1e.auth.ValidateAuthTokenRequest\x1a\x1f.auth.ValidateAuthTokenResponse\x12W\n" +
+	"\x0eForgeUserToken\x12\x1b.auth.ForgeUserTokenRequest\x1a\x1c.auth.ForgeUserTokenResponse\x12Z\n" +
+	"\x13ValidateAccessToken\x12 .auth.ValidateAccessTokenRequest\x1a!.auth.ValidateAccessTokenResponse\x12W\n" +
 	"\x12RefreshAccessToken\x12\x1f.auth.RefreshAccessTokenRequest\x1a .auth.RefreshAccessTokenResponse\x12]\n" +
 	"\x14ForgeRoomAccessToken\x12!.auth.ForgeRoomAccessTokenRequest\x1a\".auth.ForgeRoomAccessTokenResponse\x12f\n" +
 	"\x17ValidateRoomAccessToken\x12$.auth.ValidateRoomAccessTokenRequest\x1a%.auth.ValidateRoomAccessTokenResponseB\x13Z\x11shared/proto/authb\x06proto3"
@@ -856,8 +856,8 @@ var file_auth_proto_goTypes = []any{
 	(*ForgeGuestTokenResponse)(nil),         // 3: auth.ForgeGuestTokenResponse
 	(*ForgeUserTokenRequest)(nil),           // 4: auth.ForgeUserTokenRequest
 	(*ForgeUserTokenResponse)(nil),          // 5: auth.ForgeUserTokenResponse
-	(*ValidateAuthTokenRequest)(nil),        // 6: auth.ValidateAuthTokenRequest
-	(*ValidateAuthTokenResponse)(nil),       // 7: auth.ValidateAuthTokenResponse
+	(*ValidateAccessTokenRequest)(nil),      // 6: auth.ValidateAccessTokenRequest
+	(*ValidateAccessTokenResponse)(nil),     // 7: auth.ValidateAccessTokenResponse
 	(*RefreshAccessTokenRequest)(nil),       // 8: auth.RefreshAccessTokenRequest
 	(*RefreshAccessTokenResponse)(nil),      // 9: auth.RefreshAccessTokenResponse
 	(*ForgeRoomAccessTokenRequest)(nil),     // 10: auth.ForgeRoomAccessTokenRequest
@@ -871,14 +871,14 @@ var file_auth_proto_depIdxs = []int32{
 	0,  // 1: auth.AuthService.CreateUser:input_type -> auth.CreateUserRequest
 	2,  // 2: auth.AuthService.ForgeGuestToken:input_type -> auth.ForgeGuestTokenRequest
 	4,  // 3: auth.AuthService.ForgeUserToken:input_type -> auth.ForgeUserTokenRequest
-	6,  // 4: auth.AuthService.ValidateAuthToken:input_type -> auth.ValidateAuthTokenRequest
+	6,  // 4: auth.AuthService.ValidateAccessToken:input_type -> auth.ValidateAccessTokenRequest
 	8,  // 5: auth.AuthService.RefreshAccessToken:input_type -> auth.RefreshAccessTokenRequest
 	10, // 6: auth.AuthService.ForgeRoomAccessToken:input_type -> auth.ForgeRoomAccessTokenRequest
 	12, // 7: auth.AuthService.ValidateRoomAccessToken:input_type -> auth.ValidateRoomAccessTokenRequest
 	1,  // 8: auth.AuthService.CreateUser:output_type -> auth.CreateUserResponse
 	3,  // 9: auth.AuthService.ForgeGuestToken:output_type -> auth.ForgeGuestTokenResponse
 	5,  // 10: auth.AuthService.ForgeUserToken:output_type -> auth.ForgeUserTokenResponse
-	7,  // 11: auth.AuthService.ValidateAuthToken:output_type -> auth.ValidateAuthTokenResponse
+	7,  // 11: auth.AuthService.ValidateAccessToken:output_type -> auth.ValidateAccessTokenResponse
 	9,  // 12: auth.AuthService.RefreshAccessToken:output_type -> auth.RefreshAccessTokenResponse
 	11, // 13: auth.AuthService.ForgeRoomAccessToken:output_type -> auth.ForgeRoomAccessTokenResponse
 	13, // 14: auth.AuthService.ValidateRoomAccessToken:output_type -> auth.ValidateRoomAccessTokenResponse

@@ -65,13 +65,13 @@ func (s authServiceServer) RefreshAccessToken(ctx context.Context, r *authPb.Ref
 	return &authPb.RefreshAccessTokenResponse{AccessToken: accessToken, IsValidToken: isValidToken}, nil
 }
 
-func (s authServiceServer) ValidateAuthToken(ctx context.Context, r *authPb.ValidateAuthTokenRequest) (*authPb.ValidateAuthTokenResponse, error) {
-	token, err := s.svc.ParseAuthToken(r.GetToken())
+func (s authServiceServer) ValidateAccessToken(ctx context.Context, r *authPb.ValidateAccessTokenRequest) (*authPb.ValidateAccessTokenResponse, error) {
+	token, err := s.svc.ParseAccessToken(r.GetToken())
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
-	valid, reason, err := s.svc.IsValidAuthToken(token)
+	valid, reason, err := s.svc.IsValidAccessToken(token)
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
@@ -81,7 +81,7 @@ func (s authServiceServer) ValidateAuthToken(ctx context.Context, r *authPb.Vali
 		return nil, status.Error(codes.Internal, fmt.Sprintf("failed to get subject from token: %v", err.Error()))
 	}
 
-	return &authPb.ValidateAuthTokenResponse{Valid: valid, Reason: reason, Sub: sub}, nil
+	return &authPb.ValidateAccessTokenResponse{Valid: valid, Reason: reason, Sub: sub}, nil
 }
 
 func (s authServiceServer) ForgeRoomAccessToken(ctx context.Context, r *authPb.ForgeRoomAccessTokenRequest) (*authPb.ForgeRoomAccessTokenResponse, error) {
