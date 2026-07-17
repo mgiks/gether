@@ -4,7 +4,7 @@ import RoomYtPlayer from "../../features/room/components/RoomYtPlayer"
 import { useYtPlayer } from "../../features/room/hooks/useYtPlayer"
 import PlayerList from "../../features/room/components/PlayerList"
 import JoinRoomModal from "../../features/room/components/JoinRoomModal"
-import "./RoomPage.scss"
+import styles from "./RoomPage.module.scss"
 import { useRef, useState } from "react"
 import type { WsConn } from "../../features/room/types/ws"
 import { createWsHandlers } from "../../features/room/api/ws"
@@ -36,21 +36,23 @@ function RoomPage() {
   }
 
   return (
-    <div className="room-page">
-      <RoomYtPlayer
-        ref={player.playerRef}
-        wsConnRef={wsConnRef}
-        videoId={roomState.playerState.videoId}
-        shown={playerShown}
-      />
-      <PlayerList
-        users={roomState.users}
-      />
-      <JoinRoomModal
-        wsConnRef={wsConnRef}
-        joinRoom={joinRoom}
-        onJoin={onJoin}
-      />
+    <div className={styles.page}>
+      <main className="main">
+        <RoomYtPlayer
+          ref={player.playerRef}
+          wsConnRef={wsConnRef}
+          videoId={roomState.playerState.videoId}
+          shown={playerShown}
+        />
+        <PlayerList
+          users={roomState.users}
+        />
+        <JoinRoomModal
+          wsConnRef={wsConnRef}
+          joinRoom={joinRoom}
+          onJoin={onJoin}
+        />
+      </main>
     </div>)
 }
 

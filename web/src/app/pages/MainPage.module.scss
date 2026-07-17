@@ -1,0 +1,38 @@
+.page {
+  border: 1px solid black;
+  min-width: 100dvw;
+  min-height: 100dvh;
+  display: grid;
+  grid-template:
+    "header"
+    "main"
+    "main";
+  grid-template-rows: 64px 1fr;
+}
+
+.header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &__section {
+    display: flex;
+    width: 100%;
+    max-width: 1400px;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+}
+
+.main {
+  grid-area: main;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.button {
+  height: 32px;
+  padding: 4px 10px;
+}
