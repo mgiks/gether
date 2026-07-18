@@ -49,7 +49,7 @@ type registerUserPayload struct {
 	Password string `json:"password"`
 }
 
-func (h transportHandler) handleRegisterUser(w http.ResponseWriter, r *http.Request) {
+func (h transportHandler) handleSignUpUser(w http.ResponseWriter, r *http.Request) {
 	var payload registerUserPayload
 	if err := readJson(w, r, &payload); err != nil {
 		h.badRequestResponse(w, "invalid json")
@@ -83,7 +83,7 @@ type accessTokenPayload struct {
 	AccessToken string `json:"access_token"`
 }
 
-func (h transportHandler) handleLoginUser(w http.ResponseWriter, r *http.Request) {
+func (h transportHandler) handleLogInUser(w http.ResponseWriter, r *http.Request) {
 	var payload loginUserPayload
 	if err := readJson(w, r, &payload); err != nil {
 		h.badRequestResponse(w, "invalid json")

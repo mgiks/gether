@@ -25,7 +25,7 @@ message CreateUserRequest {
 }
 
 message CreateUserResponse {
-  ReturnedUser user = 1;
+  User user = 1;
 }
 
 message ForgeGuestTokenRequest {}
@@ -84,7 +84,7 @@ message ValidateRoomAccessTokenResponse {
   string sub = 3;
 }
 
-message ReturnedUser {
+message User {
   string id = 1;
   string created_at = 2;
 }

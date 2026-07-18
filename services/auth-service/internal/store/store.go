@@ -40,8 +40,8 @@ type User struct {
 	IsActivated bool     `json:"is_activated"`
 }
 
-func (r User) ToProto() *auth.ReturnedUser {
-	return &auth.ReturnedUser{
+func (r User) ToProto() *auth.User {
+	return &auth.User{
 		Id:        r.Id,
 		CreatedAt: r.CreatedAt,
 	}

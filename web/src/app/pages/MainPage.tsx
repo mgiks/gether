@@ -1,16 +1,22 @@
-import styles from "./MainPage.module.scss"
-import { useCreateRoom } from "../../features/room/hooks/useCreateRoom"
+import styles from "./MainPage.module.scss";
+import { useCreateRoom } from "../../features/room/hooks/useCreateRoom";
+import { useNavigate } from "react-router";
 
 function MainPage() {
-  const createRoomHandler = useCreateRoom()
+  const navigate = useNavigate();
+  const createRoomHandler = useCreateRoom();
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <section className={styles.header__section}>
-          <button className={styles.button}>Log In</button>
-          <button className={styles.button}>Sign Up</button>
-        </section >
+          <button className={styles.button} onClick={() => navigate("/login")}>
+            Log In
+          </button>
+          <button className={styles.button} onClick={() => navigate("/signup")}>
+            Sign Up
+          </button>
+        </section>
       </header>
       <main className={styles.main}>
         <button className={styles.button} onClick={createRoomHandler}>
@@ -18,7 +24,7 @@ function MainPage() {
         </button>
       </main>
     </div>
-  )
+  );
 }
 
-export default MainPage
+export default MainPage;

@@ -1,0 +1,40 @@
+import { useNavigate } from "react-router";
+import styles from "./LogInPage.module.scss";
+import { useLogIn } from "../../features/auth/hooks/useLogIn";
+
+function LogInPage() {
+  const navigate = useNavigate();
+  const logInHandler = useLogIn();
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <button className={styles.button} onClick={() => navigate("/")}>
+          Home
+        </button>
+        <section className={styles.header__section}>
+          <button className={styles.button} onClick={() => navigate("/signup")}>
+            Sign Up
+          </button>
+        </section>
+      </header>
+      <main className={styles.main}>
+        <div className={styles["signup-card"]}>
+          <h1>Log In</h1>
+          <form className={styles.form} onSubmit={logInHandler}>
+            <input type="email" name="email" placeholder="Email" className={styles.form__field} />
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              className={styles.form__field}
+            />
+            <input type="submit" value={"Log In"} className={styles.form__field} />
+          </form>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default LogInPage;

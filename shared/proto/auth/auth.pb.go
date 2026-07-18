@@ -83,7 +83,7 @@ func (x *CreateUserRequest) GetPassword() string {
 
 type CreateUserResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	User          *ReturnedUser          `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -118,7 +118,7 @@ func (*CreateUserResponse) Descriptor() ([]byte, []int) {
 	return file_auth_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *CreateUserResponse) GetUser() *ReturnedUser {
+func (x *CreateUserResponse) GetUser() *User {
 	if x != nil {
 		return x.User
 	}
@@ -725,7 +725,7 @@ func (x *ValidateRoomAccessTokenResponse) GetSub() string {
 	return ""
 }
 
-type ReturnedUser struct {
+type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	CreatedAt     string                 `protobuf:"bytes,2,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
@@ -733,20 +733,20 @@ type ReturnedUser struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ReturnedUser) Reset() {
-	*x = ReturnedUser{}
+func (x *User) Reset() {
+	*x = User{}
 	mi := &file_auth_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ReturnedUser) String() string {
+func (x *User) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ReturnedUser) ProtoMessage() {}
+func (*User) ProtoMessage() {}
 
-func (x *ReturnedUser) ProtoReflect() protoreflect.Message {
+func (x *User) ProtoReflect() protoreflect.Message {
 	mi := &file_auth_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -758,19 +758,19 @@ func (x *ReturnedUser) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ReturnedUser.ProtoReflect.Descriptor instead.
-func (*ReturnedUser) Descriptor() ([]byte, []int) {
+// Deprecated: Use User.ProtoReflect.Descriptor instead.
+func (*User) Descriptor() ([]byte, []int) {
 	return file_auth_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *ReturnedUser) GetId() string {
+func (x *User) GetId() string {
 	if x != nil {
 		return x.Id
 	}
 	return ""
 }
 
-func (x *ReturnedUser) GetCreatedAt() string {
+func (x *User) GetCreatedAt() string {
 	if x != nil {
 		return x.CreatedAt
 	}
@@ -786,9 +786,10 @@ const file_auth_proto_rawDesc = "" +
 	"\x11CreateUserRequest\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1a\n" +
-	"\bpassword\x18\x03 \x01(\tR\bpassword\"<\n" +
-	"\x12CreateUserResponse\x12&\n" +
-	"\x04user\x18\x01 \x01(\v2\x12.auth.ReturnedUserR\x04user\"\x18\n" +
+	"\bpassword\x18\x03 \x01(\tR\bpassword\"4\n" +
+	"\x12CreateUserResponse\x12\x1e\n" +
+	"\x04user\x18\x01 \x01(\v2\n" +
+	".auth.UserR\x04user\"\x18\n" +
 	"\x16ForgeGuestTokenRequest\"<\n" +
 	"\x17ForgeGuestTokenResponse\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\"I\n" +
@@ -821,8 +822,8 @@ const file_auth_proto_rawDesc = "" +
 	"\x1fValidateRoomAccessTokenResponse\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x10\n" +
-	"\x03sub\x18\x03 \x01(\tR\x03sub\"=\n" +
-	"\fReturnedUser\x12\x0e\n" +
+	"\x03sub\x18\x03 \x01(\tR\x03sub\"5\n" +
+	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
 	"created_at\x18\x02 \x01(\tR\tcreatedAt2\xe7\x04\n" +
@@ -864,10 +865,10 @@ var file_auth_proto_goTypes = []any{
 	(*ForgeRoomAccessTokenResponse)(nil),    // 11: auth.ForgeRoomAccessTokenResponse
 	(*ValidateRoomAccessTokenRequest)(nil),  // 12: auth.ValidateRoomAccessTokenRequest
 	(*ValidateRoomAccessTokenResponse)(nil), // 13: auth.ValidateRoomAccessTokenResponse
-	(*ReturnedUser)(nil),                    // 14: auth.ReturnedUser
+	(*User)(nil),                            // 14: auth.User
 }
 var file_auth_proto_depIdxs = []int32{
-	14, // 0: auth.CreateUserResponse.user:type_name -> auth.ReturnedUser
+	14, // 0: auth.CreateUserResponse.user:type_name -> auth.User
 	0,  // 1: auth.AuthService.CreateUser:input_type -> auth.CreateUserRequest
 	2,  // 2: auth.AuthService.ForgeGuestToken:input_type -> auth.ForgeGuestTokenRequest
 	4,  // 3: auth.AuthService.ForgeUserToken:input_type -> auth.ForgeUserTokenRequest

@@ -66,8 +66,8 @@ func main() {
 	mux.HandleFunc("POST /api/rooms", transportHandler.authMiddleware(transportHandler.handleCreateRoom))
 	mux.HandleFunc("POST /api/rooms/{roomId}/access-token", transportHandler.authMiddleware(transportHandler.handleCreateRoomAccessToken))
 
-	mux.HandleFunc("POST /api/auth/register", transportHandler.handleRegisterUser)
-	mux.HandleFunc("POST /api/auth/login", transportHandler.handleLoginUser)
+	mux.HandleFunc("POST /api/auth/signup", transportHandler.handleSignUpUser)
+	mux.HandleFunc("POST /api/auth/login", transportHandler.handleLogInUser)
 
 	mux.HandleFunc("POST /api/tokens/guest-token", transportHandler.handleCreateGuestToken)
 	mux.HandleFunc("POST /api/tokens/refresh", transportHandler.handleRefreshAcessToken)
@@ -76,9 +76,12 @@ func main() {
 
 	cors := c.New(c.Options{
 		AllowedOrigins:   []string{frontEndOrigin},
-		AllowedHeaders:   []string{"Authorization"},
+		AllowedMethods:   []string{http.MethodGet, http.MethodPost},
+		AllowedHeaders:   []string{"Authorization", "Content-Type"},
 		AllowCredentials: true,
 	})
+
+	c.AllowAll()
 
 	handler := cors.Handler(mux)
 
