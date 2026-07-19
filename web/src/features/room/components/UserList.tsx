@@ -1,19 +1,15 @@
-import type { User } from "../types/user"
+import { useUsers } from "../stores/usersStore";
 
-export type PlayerListProps = {
-  users: User[]
-}
+function UserList() {
+  const users = useUsers();
 
-function PlayerList({ users }: PlayerListProps) {
   return (
     <div>
       {users.map((user) => {
-        return <div key={user.name}>
-          {user.name}
-        </div>
+        return <div key={user.name}>{user.name}</div>;
       })}
     </div>
-  )
+  );
 }
 
 // function sortNames(userName: string, ownerName: string, userNames: string[]) {
@@ -28,4 +24,4 @@ function PlayerList({ users }: PlayerListProps) {
 //   })
 // }
 
-export default PlayerList
+export default UserList;

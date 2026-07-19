@@ -1,6 +1,18 @@
-import type { ApiResponse } from "../../../types/types";
-import type { Room } from "./room";
-import type { Token } from "./token";
+export type CreateRoomRequest = {
+  maxViewers: number;
+};
 
-export type CreateRoomResponse = ApiResponse<Room>;
-export type CreateRoomAccessTokenResponse = ApiResponse<Token>;
+export type CreateRoomResponse = {
+  id: string;
+  owner_id: string;
+  max_viewers: number;
+  room_code: string;
+};
+
+export type CreateRoomAccessTokenRequest = {
+  roomId: string;
+};
+
+export type CreateRoomAccessTokenResponse = {
+  token: string;
+};

@@ -1,3 +1,4 @@
 export type AccessToken = {
-  access_token: string;
+  value: string;
+  expires_at_seconds: number;
 };

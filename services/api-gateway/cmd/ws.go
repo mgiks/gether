@@ -41,7 +41,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			return
 		}
 
-		token := r.URL.Query().Get("access_token")
+		token := r.URL.Query().Get("entry_token")
 		if token == "" {
 			h.badRequestResponse(w, "no 'access_token' query string provided")
 			return

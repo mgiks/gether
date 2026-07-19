@@ -3,44 +3,44 @@ import type YouTube from "react-youtube";
 import { PlayState, type YtPlayer } from "../types/player";
 
 export function useYtPlayer() {
-  const ytPlayerRef = useRef<YouTube | null>(null)
+  const ytPlayerRef = useRef<YouTube | null>(null);
 
   const player: YtPlayer = {
     playerRef: ytPlayerRef,
     async playVideo() {
-      return this.playerRef.current?.getInternalPlayer().playVideo()
+      return this.playerRef.current?.getInternalPlayer().playVideo();
     },
     async pauseVideo() {
-      return this.playerRef.current?.getInternalPlayer().pauseVideo()
+      return this.playerRef.current?.getInternalPlayer().pauseVideo();
     },
     async stopVideo() {
-      return this.playerRef.current?.getInternalPlayer().stopVideo()
+      return this.playerRef.current?.getInternalPlayer().stopVideo();
     },
     async seekTo(toSecond) {
-      return this.playerRef.current?.getInternalPlayer().seekTo(toSecond, true)
+      return this.playerRef.current?.getInternalPlayer().seekTo(toSecond, true);
     },
     async getCurrentSecondsElapsed() {
-      return this.playerRef.current?.getInternalPlayer().getCurrentTime() as number
+      return this.playerRef.current?.getInternalPlayer().getCurrentTime() as number;
     },
     async getPlayState() {
-      return this.playerRef.current?.getInternalPlayer().getPlayerState() as PlayState
+      return this.playerRef.current?.getInternalPlayer().getPlayerState() as PlayState;
     },
     async getPlayStateString() {
-      const playState = await this.getPlayState()
+      const playState = await this.getPlayState();
       switch (playState) {
         case PlayState.PLAYING:
-          return "playing"
+          return "playing";
         case PlayState.PAUSED:
-          return "paused"
+          return "paused";
         case PlayState.ENDED:
-          return "ended"
+          return "ended";
         case PlayState.UNSTARTED:
-          return "unstarted"
+          return "unstarted";
         default:
-          return "unstarted"
+          return "unstarted";
       }
-    }
-  }
+    },
+  };
 
-  return player
+  return { player };
 }

@@ -1,29 +1,20 @@
-import { useNavigate } from "react-router";
 import { createRoom } from "../api/api";
-import { roomPath } from "../../../app/routes/room";
 import { useAuthToken } from "../../auth/hooks/useAuth";
-import { getGuestToken } from "../../auth/api/api";
+import { usePageNavigate } from "../../../hooks/usePageNavigate";
 
-export function useCreateRoom(maxViewers?: number) {
-  const navigate = useNavigate();
-  const { authToken, setAuthToken } = useAuthToken();
+export function useCreateRoom(maxViewers: number = 3) {
+  const { navigateToRoom } = usePageNavigate();
+  const { getAuthToken } = useAuthToken();
 
-  return async () => {
-    if (!maxViewers) {
-      maxViewers = 3;
+  const createRoomHandler = async () => {
+    try {
+      const token = await getAuthToken();
+      const resp = await createRoom({ maxViewers }, token);
+      navigateToRoom(resp.data.id, "owner");
+    } catch (err) {
+      console.log(err);
     }
-
-    let resp = await createRoom(maxViewers, authToken);
-
-    if (resp.responseStatus === 401) {
-      const token = await getGuestToken();
-      setAuthToken(token);
-
-      resp = await createRoom(maxViewers, token);
-    }
-
-    navigate(roomPath(resp.room.id), {
-      state: "owner",
-    });
   };
+
+  return { createRoomHandler };
 }

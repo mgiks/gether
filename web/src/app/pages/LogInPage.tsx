@@ -1,19 +1,19 @@
-import { useNavigate } from "react-router";
 import styles from "./LogInPage.module.scss";
 import { useLogIn } from "../../features/auth/hooks/useLogIn";
+import { usePageNavigate } from "../../hooks/usePageNavigate";
 
 function LogInPage() {
-  const navigate = useNavigate();
-  const logInHandler = useLogIn();
+  const { navigateToMain, navigateToSignUp } = usePageNavigate();
+  const { logInHandler } = useLogIn();
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <button className={styles.button} onClick={() => navigate("/")}>
+        <button className={styles.button} onClick={navigateToMain}>
           Home
         </button>
         <section className={styles.header__section}>
-          <button className={styles.button} onClick={() => navigate("/signup")}>
+          <button className={styles.button} onClick={navigateToSignUp}>
             Sign Up
           </button>
         </section>

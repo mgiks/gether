@@ -1,23 +1,22 @@
-import { getGuestToken } from "../../auth/api/api";
 import { useAuthToken } from "../../auth/hooks/useAuth";
-import { createRoomAccessToken } from "../api/api";
+import { createRoomEntryToken } from "../api/api";
 import { connectToRoomWs } from "../api/ws";
-import type { WsMsgHandlers } from "../types/ws";
+import { useWs } from "./useWs";
 
-export function useJoinRoom(roomId: string, wsMsgHandlers: WsMsgHandlers) {
-  const { authToken, setAuthToken } = useAuthToken();
+export function useJoinRoom() {
+  const { getAuthToken } = useAuthToken();
+  const { setWsConn } = useWs();
 
-  return async (userName: string) => {
-    let resp = await createRoomAccessToken(roomId, authToken);
-
-    if (resp.responseStatus === 401) {
-      const token = await getGuestToken();
-      setAuthToken(token);
-
-      resp = await createRoomAccessToken(roomId, token);
+  const joinRoomHandler = async (roomId: string, userName: string) => {
+    try {
+      const token = await getAuthToken();
+      const resp = await createRoomEntryToken({ roomId }, token);
+      const wsConn = connectToRoomWs(roomId, userName, resp.data.token);
+      setWsConn(wsConn);
+    } catch (err) {
+      console.log(err);
     }
-
-    let { wsConn } = connectToRoomWs(roomId, userName, resp.roomAccessToken, wsMsgHandlers);
-    return wsConn;
   };
+
+  return { joinRoomHandler };
 }
