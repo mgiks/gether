@@ -2,9 +2,9 @@ package grpcserver
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/mgiks/gether/services/auth-service/internal/service"
+	"github.com/mgiks/gether/shared/errs"
 	"github.com/mgiks/gether/shared/logging"
 	authPb "github.com/mgiks/gether/shared/proto/auth"
 	"google.golang.org/grpc/codes"
@@ -32,84 +32,62 @@ func (s authServiceServer) CreateUser(ctx context.Context, r *authPb.CreateUserR
 	return &authPb.CreateUserResponse{User: user.ToProto()}, nil
 }
 
-func (s authServiceServer) ForgeGuestToken(ctx context.Context, r *authPb.ForgeGuestTokenRequest) (*authPb.ForgeGuestTokenResponse, error) {
-	token, err := s.svc.ForgeGuestToken()
+func (s authServiceServer) ForgeGuestAccessToken(ctx context.Context, r *authPb.ForgeGuestAccessTokenRequest) (*authPb.ForgeGuestAccessTokenResponse, error) {
+	token, err := s.svc.ForgeGuestAccessToken()
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
-	s.logger.Infow("guest token forged")
-
-	return &authPb.ForgeGuestTokenResponse{AccessToken: token}, nil
+	return &authPb.ForgeGuestAccessTokenResponse{AccessToken: token.ToProto()}, nil
 }
 
-func (s authServiceServer) ForgeUserToken(ctx context.Context, r *authPb.ForgeUserTokenRequest) (*authPb.ForgeUserTokenResponse, error) {
-	accessToken, refreshToken, refreshTokenExpiration, err := s.svc.ForgeUserToken(ctx, r.Email, r.Password)
+func (s authServiceServer) ForgeUserTokenPair(ctx context.Context, r *authPb.ForgeUserTokenPairRequest) (*authPb.ForgeUserTokenPairResponse, error) {
+	accessToken, refreshToken, err := s.svc.ForgeUserTokenPair(ctx, r.Email, r.Password)
 	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
+		switch err {
+		case errs.ErrInvalidCredentials:
+			return nil, errs.ErrGrpcInvalidCredentials
+		default:
+			return nil, status.Error(codes.Internal, err.Error())
+		}
 	}
 
-	s.logger.Infow("user token forged")
-
-	return &authPb.ForgeUserTokenResponse{AccessToken: accessToken, RefreshToken: refreshToken, RefreshTokenExpiration: refreshTokenExpiration}, nil
+	return &authPb.ForgeUserTokenPairResponse{
+		AccessToken:  accessToken.ToProto(),
+		RefreshToken: refreshToken.ToProto(),
+	}, nil
 }
 
-func (s authServiceServer) RefreshAccessToken(ctx context.Context, r *authPb.RefreshAccessTokenRequest) (*authPb.RefreshAccessTokenResponse, error) {
-	accessToken, isValidToken, err := s.svc.RefreshAccessToken(ctx, r.RefreshToken)
+func (s authServiceServer) RefreshUserAccessToken(ctx context.Context, r *authPb.RefreshUserAccessTokenRequest) (*authPb.RefreshUserAccessTokenResponse, error) {
+	token, err := s.svc.RefreshUserAccessToken(ctx, r.RefreshToken)
 	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
+		switch err {
+		case errs.ErrInvalidToken:
+			return nil, errs.ErrGrpcInvalidToken
+		case errs.ErrExpiredToken:
+			return nil, errs.ErrGrpcExpiredToken
+		default:
+			return nil, status.Error(codes.Internal, err.Error())
+		}
 	}
 
-	s.logger.Infow("access token refreshed")
-
-	return &authPb.RefreshAccessTokenResponse{AccessToken: accessToken, IsValidToken: isValidToken}, nil
+	return &authPb.RefreshUserAccessTokenResponse{AccessToken: token.ToProto()}, nil
 }
 
 func (s authServiceServer) ValidateAccessToken(ctx context.Context, r *authPb.ValidateAccessTokenRequest) (*authPb.ValidateAccessTokenResponse, error) {
-	token, err := s.svc.ParseAccessToken(r.GetToken())
+	subject, err := s.svc.ValidateAccessToken(r.Token)
 	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
+		switch err {
+		case errs.ErrInvalidToken:
+			return nil, errs.ErrGrpcInvalidToken
+		case errs.ErrExpiredToken:
+			return nil, errs.ErrGrpcExpiredToken
+		default:
+			return nil, status.Error(codes.Internal, err.Error())
+		}
 	}
 
-	valid, reason, err := s.svc.IsValidAccessToken(token)
-	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
-	}
-
-	sub, err := token.Claims.GetSubject()
-	if err != nil {
-		return nil, status.Error(codes.Internal, fmt.Sprintf("failed to get subject from token: %v", err.Error()))
-	}
-
-	return &authPb.ValidateAccessTokenResponse{Valid: valid, Reason: reason, Sub: sub}, nil
-}
-
-func (s authServiceServer) ForgeRoomAccessToken(ctx context.Context, r *authPb.ForgeRoomAccessTokenRequest) (*authPb.ForgeRoomAccessTokenResponse, error) {
-	token, err := s.svc.ForgeRoomAccessToken(r.GetRoomId(), r.GetUserId())
-	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
-	}
-
-	return &authPb.ForgeRoomAccessTokenResponse{Token: token}, nil
-}
-
-func (s authServiceServer) ValidateRoomAccessToken(ctx context.Context, r *authPb.ValidateRoomAccessTokenRequest) (*authPb.ValidateRoomAccessTokenResponse, error) {
-	token, err := s.svc.ParseRoomAccessToken(r.GetToken())
-	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
-	}
-
-	valid, reason, err := s.svc.IsValidRoomAccessToken(token, r.GetRoomId())
-	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
-	}
-
-	sub, err := token.Claims.GetSubject()
-	if err != nil {
-		return nil, status.Error(codes.Internal, fmt.Sprintf("failed to get subject from token: %v", err.Error()))
-	}
-
-	return &authPb.ValidateRoomAccessTokenResponse{Valid: valid, Reason: reason, Sub: sub}, nil
+	return &authPb.ValidateAccessTokenResponse{TokenSubject: subject}, nil
 }
 
 func NewServer(svc service.Service, logger logging.Logger) (authServiceServer, error) {

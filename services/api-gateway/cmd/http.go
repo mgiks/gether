@@ -1,10 +1,12 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"time"
 
+	"github.com/mgiks/gether/shared/errs"
 	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
 )
@@ -80,7 +82,8 @@ type loginUserPayload struct {
 }
 
 type accessTokenPayload struct {
-	AccessToken string `json:"access_token"`
+	AccessToken      string  `json:"access_token"`
+	ExpiresInSeconds float64 `json:"expires_in_seconds"`
 }
 
 func (h transportHandler) handleLogInUser(w http.ResponseWriter, r *http.Request) {
@@ -92,7 +95,7 @@ func (h transportHandler) handleLogInUser(w http.ResponseWriter, r *http.Request
 
 	ctx := r.Context()
 
-	resp, err := h.authService.ForgeUserToken(ctx, &auth.ForgeUserTokenRequest{
+	resp, err := h.authService.ForgeUserTokenPair(ctx, &auth.ForgeUserTokenPairRequest{
 		Email:    payload.Email,
 		Password: payload.Password,
 	})
@@ -102,7 +105,7 @@ func (h transportHandler) handleLogInUser(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	refreshTokenExpiration, err := time.Parse(time.RFC3339, resp.RefreshTokenExpiration)
+	refreshTokenExpiration, err := time.Parse(time.RFC3339, resp.RefreshToken.GetExpiresAt())
 	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to parse refresh token expiration: %w", err))
 		return
@@ -110,7 +113,7 @@ func (h transportHandler) handleLogInUser(w http.ResponseWriter, r *http.Request
 
 	refreshTokenCookie := http.Cookie{
 		Name:     "refresh_token",
-		Value:    resp.RefreshToken,
+		Value:    resp.RefreshToken.GetValue(),
 		Path:     "/",
 		Expires:  refreshTokenExpiration,
 		HttpOnly: true,
@@ -118,35 +121,42 @@ func (h transportHandler) handleLogInUser(w http.ResponseWriter, r *http.Request
 
 	http.SetCookie(w, &refreshTokenCookie)
 
-	if err := jsonResponse(w, http.StatusCreated, accessTokenPayload{AccessToken: resp.AccessToken}); err != nil {
+	if err := jsonResponse(w,
+		http.StatusCreated,
+		accessTokenPayload{
+			AccessToken:      resp.AccessToken.GetValue(),
+			ExpiresInSeconds: resp.AccessToken.ExpiresInSeconds,
+		}); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }
 
 func (h transportHandler) handleRefreshAcessToken(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-
 	cookie, err := r.Cookie("refresh_token")
 	if err != nil {
-		h.badRequestResponse(w, "'refresh_token' cookie is not set")
+		h.unauthorizedResponse(w, "'refresh_token' cookie is not set")
 		return
 	}
 
-	resp, err := h.authService.RefreshAccessToken(ctx, &auth.RefreshAccessTokenRequest{
+	ctx := r.Context()
+
+	resp, err := h.authService.RefreshUserAccessToken(ctx, &auth.RefreshUserAccessTokenRequest{
 		RefreshToken: cookie.Value,
 	})
 
 	if err != nil {
-		h.internalServerError(w, r, fmt.Errorf("failed to refresh access token: %w", err))
+		switch {
+		case errors.Is(err, errs.ErrGrpcInvalidToken):
+			h.unauthorizedResponse(w, errs.ErrInvalidToken.Error())
+		case errors.Is(err, errs.ErrGrpcExpiredToken):
+			h.unauthorizedResponse(w, errs.ErrExpiredToken.Error())
+		default:
+			h.internalServerError(w, r, fmt.Errorf("failed to refresh access token: %w", err))
+		}
 		return
 	}
 
-	if !resp.IsValidToken {
-		h.badRequestResponse(w, "invalid 'refresh_token'")
-		return
-	}
-
-	if err := jsonResponse(w, http.StatusCreated, accessTokenPayload{AccessToken: resp.AccessToken}); err != nil {
+	if err := jsonResponse(w, http.StatusCreated, accessTokenPayload{AccessToken: resp.AccessToken.GetValue()}); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }
@@ -154,18 +164,23 @@ func (h transportHandler) handleRefreshAcessToken(w http.ResponseWriter, r *http
 func (h transportHandler) handleCreateGuestToken(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
-	resp, err := h.authService.ForgeGuestToken(ctx, nil)
+	resp, err := h.authService.ForgeGuestAccessToken(ctx, nil)
 	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to forge guest token: %w", err))
 		return
 	}
 
-	if err := jsonResponse(w, http.StatusCreated, resp); err != nil {
+	if err := jsonResponse(w,
+		http.StatusCreated,
+		accessTokenPayload{
+			AccessToken:      resp.AccessToken.Value,
+			ExpiresInSeconds: resp.AccessToken.ExpiresInSeconds,
+		}); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }
 
-func (h transportHandler) handleCreateRoomAccessToken(w http.ResponseWriter, r *http.Request) {
+func (h transportHandler) handleCreateRoomEntryToken(w http.ResponseWriter, r *http.Request) {
 	roomId := r.PathValue("roomId")
 	if roomId == "" {
 		h.badRequestResponse(w, "'roomId' path value missing")
@@ -187,7 +202,7 @@ func (h transportHandler) handleCreateRoomAccessToken(w http.ResponseWriter, r *
 		return
 	}
 
-	resp, err := h.authService.ForgeRoomAccessToken(ctx, &auth.ForgeRoomAccessTokenRequest{
+	resp, err := h.roomService.ForgeRoomEntryToken(ctx, &room.ForgeRoomEntryTokenRequest{
 		RoomId: roomId,
 		UserId: userId,
 	})

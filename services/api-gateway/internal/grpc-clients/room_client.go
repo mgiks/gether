@@ -33,6 +33,14 @@ func (c roomServiceClient) JoinRoom(ctx context.Context, in *pb.JoinRoomRequest,
 	return c.rsc.JoinRoom(ctx, in, opts...)
 }
 
+func (c roomServiceClient) ForgeRoomEntryToken(ctx context.Context, in *pb.ForgeRoomEntryTokenRequest, opts ...grpc.CallOption) (*pb.ForgeRoomEntryTokenResponse, error) {
+	return c.rsc.ForgeRoomEntryToken(ctx, in, opts...)
+}
+
+func (c roomServiceClient) ValidateRoomEntryToken(ctx context.Context, in *pb.ValidateRoomEntryTokenRequest, opts ...grpc.CallOption) (*pb.ValidateRoomEntryTokenResponse, error) {
+	return c.rsc.ValidateRoomEntryToken(ctx, in, opts...)
+}
+
 func (c roomServiceClient) CloseConn() error {
 	return c.conn.Close()
 }

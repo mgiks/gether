@@ -38,7 +38,7 @@ func (t *refreshTokens) Create(ctx context.Context, token *RefreshToken) error {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 
-	byteValue := make([]byte, 32)
+	byteValue := make([]byte, 64)
 
 	if _, err := rand.Read(byteValue); err != nil {
 		return fmt.Errorf("failed to generate token value: %w", err)

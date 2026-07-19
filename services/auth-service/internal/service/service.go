@@ -2,27 +2,51 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"github.com/mgiks/gether/services/auth-service/internal/store"
+	"github.com/mgiks/gether/shared/errs"
+	authPb "github.com/mgiks/gether/shared/proto/auth"
 )
+
+const userAccessTokenExpiresIn = time.Minute * 4
 
 type Service interface {
 	CreateUser(ctx context.Context, username, email, password string) (*store.User, error)
 
-	ForgeGuestToken() (string, error)
-	ForgeUserToken(ctx context.Context, email, password string) (accessToken, refreshToken, refreshTokenExpiration string, err error)
+	ForgeGuestAccessToken() (AccessToken, error)
+	ForgeUserTokenPair(ctx context.Context, email, password string) (AccessToken, RefreshToken, error)
 
-	RefreshAccessToken(ctx context.Context, refreshToken string) (accessToken string, isValidToken bool, err error)
-	ParseAccessToken(token string) (*jwt.Token, error)
-	IsValidAccessToken(token *jwt.Token) (valid bool, reason string, err error)
+	RefreshUserAccessToken(ctx context.Context, refreshToken string) (AccessToken, error)
+	ValidateAccessToken(token string) (tokenSubject string, err error)
+}
 
-	ForgeRoomAccessToken(roomId, userId string) (string, error)
-	ParseRoomAccessToken(token string) (*jwt.Token, error)
-	IsValidRoomAccessToken(token *jwt.Token, roomId string) (valid bool, reason string, err error)
+type AccessToken struct {
+	Value            string
+	ExpiresInSeconds float64
+}
+
+func (t AccessToken) ToProto() *authPb.AccessToken {
+	return &authPb.AccessToken{
+		Value:            t.Value,
+		ExpiresInSeconds: t.ExpiresInSeconds,
+	}
+}
+
+type RefreshToken struct {
+	Value     string
+	ExpiresAt string
+}
+
+func (t RefreshToken) ToProto() *authPb.RefreshToken {
+	return &authPb.RefreshToken{
+		Value:     t.Value,
+		ExpiresAt: t.ExpiresAt,
+	}
 }
 
 type service struct {
@@ -53,192 +77,111 @@ func (s service) CreateUser(ctx context.Context, username, email, password strin
 	return user, nil
 }
 
-type roomAccessTokenClaims struct {
-	RoomId string `json:"room_id"`
-	jwt.RegisteredClaims
-}
-
-func (s service) ForgeRoomAccessToken(roomId, userId string) (string, error) {
-	claims := roomAccessTokenClaims{
-		roomId,
-		jwt.RegisteredClaims{
-			Subject:   userId,
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Second * 30)),
-			IssuedAt:  jwt.NewNumericDate(time.Now()),
-			NotBefore: jwt.NewNumericDate(time.Now()),
-			Issuer:    s.jwtConfig.iss,
-			Audience:  jwt.ClaimStrings([]string{s.jwtConfig.aud}),
-		},
-	}
-
-	t := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-
-	return t.SignedString(s.jwtConfig.secret)
-}
-
-func (s service) ParseRoomAccessToken(token string) (*jwt.Token, error) {
-	options := []jwt.ParserOption{
-		jwt.WithExpirationRequired(),
-		jwt.WithIssuedAt(),
-		jwt.WithNotBeforeRequired(),
-		jwt.WithIssuer(s.jwtConfig.iss),
-		jwt.WithAudience(),
-		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Name}),
-	}
-
-	t, err := jwt.ParseWithClaims(token, &roomAccessTokenClaims{}, func(t *jwt.Token) (any, error) {
-		return s.jwtConfig.secret, nil
-	}, options...)
-
+func (s service) ForgeGuestAccessToken() (AccessToken, error) {
+	userId, err := uuid.NewRandom()
 	if err != nil {
-		return nil, err
+		return AccessToken{}, fmt.Errorf("failed to generate uuid: %w", err)
 	}
 
-	return t, nil
-}
+	expiresIn := time.Hour * 24
 
-func (s service) IsValidRoomAccessToken(token *jwt.Token, roomId string) (valid bool, reason string, err error) {
-	claims, ok := token.Claims.(*roomAccessTokenClaims)
-	if !ok {
-		return false, "", fmt.Errorf("failed to assert token's claims as room access token claims")
-	}
-
-	exp, err := claims.GetExpirationTime()
+	token, err := s.forgeAccessToken(userId.String(), expiresIn)
 	if err != nil {
-		return false, "", fmt.Errorf("failed to get token's expiration time: %w", err)
+		return AccessToken{}, err
 	}
 
-	if time.Now().Unix() > exp.Unix() {
-		return false, "expired token", nil
-	}
-
-	if claims.RoomId != roomId {
-		return false, "wrong room id", nil
-	}
-
-	return true, "", nil
+	return AccessToken{Value: token, ExpiresInSeconds: expiresIn.Seconds()}, nil
 }
 
-func (s service) ForgeGuestToken() (string, error) {
-	id, err := uuid.NewRandom()
-	if err != nil {
-		return "", fmt.Errorf("failed to generate uuid: %w", err)
-	}
-
-	claims := jwt.MapClaims{
-		"sub": id.String(),
-		"exp": time.Now().Add(time.Hour * 24).Unix(),
-		"iat": time.Now().Unix(),
-		"nbf": time.Now().Unix(),
-		"iss": s.jwtConfig.iss,
-		"aud": s.jwtConfig.aud,
-	}
-
-	t := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-
-	return t.SignedString(s.jwtConfig.secret)
-}
-
-func (s service) ForgeUserToken(ctx context.Context, email, password string) (accessToken, refreshToken, refreshTokenExpiration string, err error) {
+func (s service) ForgeUserTokenPair(ctx context.Context, email, password string) (AccessToken, RefreshToken, error) {
 	user, err := s.store.Users().GetByEmail(ctx, email)
 	if err != nil {
-		return "", "", "", fmt.Errorf("failed to get user by email")
+		return AccessToken{}, RefreshToken{}, fmt.Errorf("failed to get user by email: %w", err)
 	}
 
 	if err := user.Password.CheckPassword(password); err != nil {
-		return "", "", "", fmt.Errorf("invalid password: %w", err)
+		return AccessToken{}, RefreshToken{}, errs.ErrInvalidCredentials
 	}
 
-	accessToken, err = s.forgeAccessToken(user.Id)
+	expiresIn := userAccessTokenExpiresIn
+
+	accessToken, err := s.forgeAccessToken(user.Id, expiresIn)
 	if err != nil {
-		return "", "", "", err
+		return AccessToken{}, RefreshToken{}, fmt.Errorf("failed to create access token: %w", err)
 	}
 
-	rToken := store.RefreshToken{
-		UserId:    user.Id,
-		ExpiresAt: time.Now().Add((time.Hour * 24) * 30).Format(time.RFC3339),
+	expiresAt := time.Now().Add(time.Hour * 24 * 30).UTC().Format(time.RFC3339)
+
+	refreshToken, err := s.forgeRefreshToken(ctx, user.Id, expiresAt)
+	if err != nil {
+		return AccessToken{}, RefreshToken{}, fmt.Errorf("failed to create refresh token: %w", err)
 	}
 
-	if err := s.store.RefreshTokens().Create(ctx, &rToken); err != nil {
-		return "", "", "", fmt.Errorf("failed to create refresh token")
-	}
-
-	return accessToken, rToken.Value, rToken.ExpiresAt, nil
+	return AccessToken{Value: accessToken, ExpiresInSeconds: expiresIn.Seconds()},
+		RefreshToken{Value: refreshToken, ExpiresAt: expiresAt},
+		nil
 }
 
-func (s service) RefreshAccessToken(ctx context.Context, refreshToken string) (accessToken string, isValidToken bool, err error) {
+func (s service) RefreshUserAccessToken(ctx context.Context, refreshToken string) (AccessToken, error) {
 	rToken, err := s.store.RefreshTokens().GetByValue(ctx, refreshToken)
 	if err != nil {
-		return "", false, fmt.Errorf("failed to get refresh token: %w", err)
+		return AccessToken{}, errs.ErrInvalidToken
 	}
 
 	t, err := time.Parse(time.RFC3339, rToken.ExpiresAt)
 	if err != nil {
-		return "", false, fmt.Errorf("failed to parse token expiration time: %w", err)
+		return AccessToken{}, fmt.Errorf("failed to parse token expiration time: %w", err)
 	}
 
 	if t.Before(time.Now()) {
 		s.store.RefreshTokens().DeleteByValue(ctx, rToken.Value)
-		return "", false, nil
+		return AccessToken{}, errs.ErrExpiredToken
 	}
 
-	accessToken, err = s.forgeAccessToken(rToken.UserId)
+	expiresIn := userAccessTokenExpiresIn
+
+	aToken, err := s.forgeAccessToken(rToken.UserId, expiresIn)
 	if err != nil {
-		return "", false, err
+		return AccessToken{}, fmt.Errorf("failed to forge access token")
 	}
 
-	return accessToken, true, nil
+	return AccessToken{Value: aToken, ExpiresInSeconds: expiresIn.Seconds()}, nil
 }
 
-func (s service) ParseAccessToken(token string) (*jwt.Token, error) {
-	options := []jwt.ParserOption{
-		jwt.WithExpirationRequired(),
-		jwt.WithIssuedAt(),
-		jwt.WithNotBeforeRequired(),
-		jwt.WithIssuer(s.jwtConfig.iss),
-		jwt.WithAudience(),
-		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Name}),
-	}
-
-	t, err := jwt.Parse(token, func(t *jwt.Token) (any, error) {
-		return s.jwtConfig.secret, nil
-	}, options...)
-
+func (s service) ValidateAccessToken(token string) (tokenSubject string, err error) {
+	t, err := s.parseAccessToken(token)
 	if err != nil {
-		return nil, err
+		switch {
+		case errors.Is(err, jwt.ErrTokenExpired):
+			return "", errs.ErrExpiredToken
+		default:
+			return "", errs.ErrInvalidToken
+		}
 	}
 
-	return t, nil
-}
-
-func (s service) IsValidAccessToken(token *jwt.Token) (valid bool, reason string, err error) {
-	exp, err := token.Claims.GetExpirationTime()
+	sub, err := t.Claims.GetSubject()
 	if err != nil {
-		return false, "", fmt.Errorf("failed to get token's expiration time: %w", err)
+		return "", fmt.Errorf("failed to get subject from token: %w", err)
 	}
 
-	if time.Now().Unix() > exp.Unix() {
-		return false, "expired token", nil
-	}
-
-	return true, "", nil
+	return sub, nil
 }
 
 func NewService(store store.Store, secret []byte) service {
 	return service{
 		store: store,
 		jwtConfig: jwtConfig{
-			aud:    "gether",
 			iss:    "gether",
+			aud:    "gether",
 			secret: secret,
 		},
 	}
 }
 
-func (s service) forgeAccessToken(userId string) (string, error) {
+func (s service) forgeAccessToken(userId string, expiresIn time.Duration) (string, error) {
 	claims := jwt.MapClaims{
 		"sub": userId,
-		"exp": time.Now().Add(time.Minute * 4).Unix(),
+		"exp": time.Now().Add(expiresIn).UTC().Unix(),
 		"iat": time.Now().Unix(),
 		"nbf": time.Now().Unix(),
 		"iss": s.jwtConfig.iss,
@@ -253,4 +196,41 @@ func (s service) forgeAccessToken(userId string) (string, error) {
 	}
 
 	return accessToken, nil
+}
+
+func (s service) forgeRefreshToken(ctx context.Context, userId, expiresAt string) (string, error) {
+	token := &store.RefreshToken{
+		UserId:    userId,
+		ExpiresAt: expiresAt,
+	}
+
+	if err := s.store.RefreshTokens().Create(ctx, token); err != nil {
+		return "", err
+	}
+
+	return token.Value, nil
+}
+
+func (s service) parseAccessToken(token string) (*jwt.Token, error) {
+	t, err := jwt.Parse(token, func(t *jwt.Token) (any, error) {
+		return s.jwtConfig.secret, nil
+	}, s.jwtParserOptions()...)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return t, nil
+}
+
+func (s service) jwtParserOptions() []jwt.ParserOption {
+	return []jwt.ParserOption{
+		jwt.WithExpirationRequired(),
+		jwt.WithIssuedAt(),
+		jwt.WithNotBeforeRequired(),
+		jwt.WithIssuer(s.jwtConfig.iss),
+		jwt.WithAudience(),
+		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Name}),
+	}
+
 }

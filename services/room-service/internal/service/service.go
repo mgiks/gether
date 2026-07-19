@@ -4,10 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	roommanager "github.com/mgiks/gether/services/room-service/internal/room-manager"
 	"github.com/mgiks/gether/services/room-service/internal/store"
 	"github.com/mgiks/gether/shared/contracts"
+	"github.com/mgiks/gether/shared/errs"
 	"github.com/mgiks/gether/shared/logging"
 	"github.com/mgiks/gether/shared/messaging"
 	"github.com/mgiks/gether/shared/types"
@@ -17,6 +20,10 @@ type Service interface {
 	CreateRoom(ctx context.Context, ownerId string, maxViewers int) (*store.Room, error)
 	GetRoomById(ctx context.Context, id string) (*store.Room, error)
 	JoinRoom(ctx context.Context, roomId, userId, userName string) error
+
+	ForgeRoomEntryToken(roomId, userId string) (string, error)
+	ValidateRoomEntryToken(token, roomId string) (tokenSubject string, err error)
+
 	HandleRoomMessage(ctx context.Context, msg RoomMessage) error
 }
 
@@ -32,6 +39,13 @@ type service struct {
 	logger    logging.Logger
 	msgBroker messaging.MessageBroker
 	roomMngr  roommanager.RoomManager
+	jwtConfig jwtConfig
+}
+
+type jwtConfig struct {
+	aud    string
+	iss    string
+	secret []byte
 }
 
 func (s service) CreateRoom(ctx context.Context, ownerId string, maxViewers int) (*store.Room, error) {
@@ -73,6 +87,42 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 	}
 
 	return nil
+}
+
+func (s service) ForgeRoomEntryToken(userId, roomId string) (string, error) {
+	return s.forgeRoomEntryToken(userId, roomId)
+}
+
+func (s service) ValidateRoomEntryToken(token, roomId string) (tokenSubject string, err error) {
+	t, err := s.parseRoomEntryToken(token)
+	if err != nil {
+		return "", errs.ErrInvalidToken
+	}
+
+	claims, ok := t.Claims.(*roomEntryTokenClaims)
+	if !ok {
+		return "", fmt.Errorf("failed to assert token's claims as room entry token claims")
+	}
+
+	if claims.RoomId != roomId {
+		return "", errs.ErrTokenRoomMismatch
+	}
+
+	exp, err := claims.GetExpirationTime()
+	if err != nil {
+		return "", fmt.Errorf("failed to get token's expiration time: %w", err)
+	}
+
+	if exp.Before(time.Now()) {
+		return "", errs.ErrExpiredToken
+	}
+
+	sub, err := claims.GetSubject()
+	if err != nil {
+		return "", fmt.Errorf("failed to get token's subject: %w", err)
+	}
+
+	return sub, nil
 }
 
 func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
@@ -234,4 +284,51 @@ func NewService(repo store.RoomRepository, roomMngr roommanager.RoomManager, log
 		msgBroker: msgBroker,
 		roomMngr:  roomMngr,
 	}
+}
+
+type roomEntryTokenClaims struct {
+	RoomId string `json:"room_id"`
+	jwt.RegisteredClaims
+}
+
+func (s service) forgeRoomEntryToken(userId, roomId string) (string, error) {
+	claims := roomEntryTokenClaims{
+		roomId,
+		jwt.RegisteredClaims{
+			Subject:   userId,
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Second * 30)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+			NotBefore: jwt.NewNumericDate(time.Now()),
+			Issuer:    s.jwtConfig.iss,
+			Audience:  jwt.ClaimStrings([]string{s.jwtConfig.aud}),
+		},
+	}
+
+	t := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+
+	return t.SignedString(s.jwtConfig.secret)
+}
+
+func (s service) parseRoomEntryToken(token string) (*jwt.Token, error) {
+	t, err := jwt.ParseWithClaims(token, &roomEntryTokenClaims{}, func(t *jwt.Token) (any, error) {
+		return s.jwtConfig.secret, nil
+	}, s.jwtParserOptions()...)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return t, nil
+}
+
+func (s service) jwtParserOptions() []jwt.ParserOption {
+	return []jwt.ParserOption{
+		jwt.WithExpirationRequired(),
+		jwt.WithIssuedAt(),
+		jwt.WithNotBeforeRequired(),
+		jwt.WithIssuer(s.jwtConfig.iss),
+		jwt.WithAudience(),
+		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Name}),
+	}
+
 }

@@ -8,6 +8,9 @@ service RoomService {
   rpc CreateRoom(CreateRoomRequest) returns (CreateRoomResponse);
   rpc GetRoomById(GetRoomByIdRequest) returns (GetRoomByIdResponse);
   rpc JoinRoom(JoinRoomRequest) returns (JoinRoomResponse);
+
+  rpc ForgeRoomEntryToken(ForgeRoomEntryTokenRequest) returns (ForgeRoomEntryTokenResponse);
+  rpc ValidateRoomEntryToken(ValidateRoomEntryTokenRequest) returns (ValidateRoomEntryTokenResponse);
 }
 
 message CreateRoomRequest {
@@ -34,6 +37,24 @@ message JoinRoomRequest {
 }
 
 message JoinRoomResponse {}
+
+message ForgeRoomEntryTokenRequest {
+  string room_id = 1;
+  string user_id = 2;
+}
+
+message ForgeRoomEntryTokenResponse {
+  string token = 1;
+}
+
+message ValidateRoomEntryTokenRequest {
+  string token = 1;
+  string room_id = 2;
+}
+
+message ValidateRoomEntryTokenResponse {
+  string token_subject = 1;
+}
 
 message Room {
   string id = 1;

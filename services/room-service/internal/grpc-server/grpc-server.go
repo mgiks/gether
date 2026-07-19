@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/mgiks/gether/services/room-service/internal/service"
+	"github.com/mgiks/gether/shared/errs"
 	"github.com/mgiks/gether/shared/logging"
 	"github.com/mgiks/gether/shared/messaging"
 	roomPb "github.com/mgiks/gether/shared/proto/room"
@@ -47,6 +48,33 @@ func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomReque
 	s.logger.Infow("user joined room", "userId", r.UserId, "roomId", r.RoomId)
 
 	return nil, nil
+}
+
+func (s roomServiceServer) ForgeRoomEntryToken(ctx context.Context, r *roomPb.ForgeRoomEntryTokenRequest) (*roomPb.ForgeRoomEntryTokenResponse, error) {
+	token, err := s.svc.ForgeRoomEntryToken(r.RoomId, r.UserId)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	return &roomPb.ForgeRoomEntryTokenResponse{Token: token}, nil
+}
+
+func (s roomServiceServer) ValidateRoomEntryToken(ctx context.Context, r *roomPb.ValidateRoomEntryTokenRequest) (*roomPb.ValidateRoomEntryTokenResponse, error) {
+	subject, err := s.svc.ValidateRoomEntryToken(r.Token, r.RoomId)
+	if err != nil {
+		switch err {
+		case errs.ErrInvalidToken:
+			return nil, errs.ErrGrpcInvalidToken
+		case errs.ErrExpiredToken:
+			return nil, errs.ErrGrpcExpiredToken
+		case errs.ErrTokenRoomMismatch:
+			return nil, errs.ErrTokenRoomMismatch
+		default:
+			return nil, status.Error(codes.Internal, err.Error())
+		}
+	}
+
+	return &roomPb.ValidateRoomEntryTokenResponse{TokenSubject: subject}, nil
 }
 
 func NewServer(svc service.Service, logger logging.Logger, msgBroker messaging.MessageBroker) (roomServiceServer, error) {

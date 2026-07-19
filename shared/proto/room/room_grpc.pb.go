@@ -19,9 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	RoomService_CreateRoom_FullMethodName  = "/room.RoomService/CreateRoom"
-	RoomService_GetRoomById_FullMethodName = "/room.RoomService/GetRoomById"
-	RoomService_JoinRoom_FullMethodName    = "/room.RoomService/JoinRoom"
+	RoomService_CreateRoom_FullMethodName             = "/room.RoomService/CreateRoom"
+	RoomService_GetRoomById_FullMethodName            = "/room.RoomService/GetRoomById"
+	RoomService_JoinRoom_FullMethodName               = "/room.RoomService/JoinRoom"
+	RoomService_ForgeRoomEntryToken_FullMethodName    = "/room.RoomService/ForgeRoomEntryToken"
+	RoomService_ValidateRoomEntryToken_FullMethodName = "/room.RoomService/ValidateRoomEntryToken"
 )
 
 // RoomServiceClient is the client API for RoomService service.
@@ -31,6 +33,8 @@ type RoomServiceClient interface {
 	CreateRoom(ctx context.Context, in *CreateRoomRequest, opts ...grpc.CallOption) (*CreateRoomResponse, error)
 	GetRoomById(ctx context.Context, in *GetRoomByIdRequest, opts ...grpc.CallOption) (*GetRoomByIdResponse, error)
 	JoinRoom(ctx context.Context, in *JoinRoomRequest, opts ...grpc.CallOption) (*JoinRoomResponse, error)
+	ForgeRoomEntryToken(ctx context.Context, in *ForgeRoomEntryTokenRequest, opts ...grpc.CallOption) (*ForgeRoomEntryTokenResponse, error)
+	ValidateRoomEntryToken(ctx context.Context, in *ValidateRoomEntryTokenRequest, opts ...grpc.CallOption) (*ValidateRoomEntryTokenResponse, error)
 }
 
 type roomServiceClient struct {
@@ -71,6 +75,26 @@ func (c *roomServiceClient) JoinRoom(ctx context.Context, in *JoinRoomRequest, o
 	return out, nil
 }
 
+func (c *roomServiceClient) ForgeRoomEntryToken(ctx context.Context, in *ForgeRoomEntryTokenRequest, opts ...grpc.CallOption) (*ForgeRoomEntryTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ForgeRoomEntryTokenResponse)
+	err := c.cc.Invoke(ctx, RoomService_ForgeRoomEntryToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *roomServiceClient) ValidateRoomEntryToken(ctx context.Context, in *ValidateRoomEntryTokenRequest, opts ...grpc.CallOption) (*ValidateRoomEntryTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ValidateRoomEntryTokenResponse)
+	err := c.cc.Invoke(ctx, RoomService_ValidateRoomEntryToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // RoomServiceServer is the server API for RoomService service.
 // All implementations must embed UnimplementedRoomServiceServer
 // for forward compatibility.
@@ -78,6 +102,8 @@ type RoomServiceServer interface {
 	CreateRoom(context.Context, *CreateRoomRequest) (*CreateRoomResponse, error)
 	GetRoomById(context.Context, *GetRoomByIdRequest) (*GetRoomByIdResponse, error)
 	JoinRoom(context.Context, *JoinRoomRequest) (*JoinRoomResponse, error)
+	ForgeRoomEntryToken(context.Context, *ForgeRoomEntryTokenRequest) (*ForgeRoomEntryTokenResponse, error)
+	ValidateRoomEntryToken(context.Context, *ValidateRoomEntryTokenRequest) (*ValidateRoomEntryTokenResponse, error)
 	mustEmbedUnimplementedRoomServiceServer()
 }
 
@@ -96,6 +122,12 @@ func (UnimplementedRoomServiceServer) GetRoomById(context.Context, *GetRoomByIdR
 }
 func (UnimplementedRoomServiceServer) JoinRoom(context.Context, *JoinRoomRequest) (*JoinRoomResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method JoinRoom not implemented")
+}
+func (UnimplementedRoomServiceServer) ForgeRoomEntryToken(context.Context, *ForgeRoomEntryTokenRequest) (*ForgeRoomEntryTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ForgeRoomEntryToken not implemented")
+}
+func (UnimplementedRoomServiceServer) ValidateRoomEntryToken(context.Context, *ValidateRoomEntryTokenRequest) (*ValidateRoomEntryTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ValidateRoomEntryToken not implemented")
 }
 func (UnimplementedRoomServiceServer) mustEmbedUnimplementedRoomServiceServer() {}
 func (UnimplementedRoomServiceServer) testEmbeddedByValue()                     {}
@@ -172,6 +204,42 @@ func _RoomService_JoinRoom_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RoomService_ForgeRoomEntryToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ForgeRoomEntryTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RoomServiceServer).ForgeRoomEntryToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RoomService_ForgeRoomEntryToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RoomServiceServer).ForgeRoomEntryToken(ctx, req.(*ForgeRoomEntryTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RoomService_ValidateRoomEntryToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ValidateRoomEntryTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RoomServiceServer).ValidateRoomEntryToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RoomService_ValidateRoomEntryToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RoomServiceServer).ValidateRoomEntryToken(ctx, req.(*ValidateRoomEntryTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // RoomService_ServiceDesc is the grpc.ServiceDesc for RoomService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -190,6 +258,14 @@ var RoomService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "JoinRoom",
 			Handler:    _RoomService_JoinRoom_Handler,
+		},
+		{
+			MethodName: "ForgeRoomEntryToken",
+			Handler:    _RoomService_ForgeRoomEntryToken_Handler,
+		},
+		{
+			MethodName: "ValidateRoomEntryToken",
+			Handler:    _RoomService_ValidateRoomEntryToken_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -25,28 +25,20 @@ func (c authServiceClient) CreateUser(ctx context.Context, in *pb.CreateUserRequ
 	return c.asc.CreateUser(ctx, in, opts...)
 }
 
-func (c authServiceClient) ForgeGuestToken(ctx context.Context, in *pb.ForgeGuestTokenRequest, opts ...grpc.CallOption) (*pb.ForgeGuestTokenResponse, error) {
-	return c.asc.ForgeGuestToken(ctx, in, opts...)
+func (c authServiceClient) ForgeGuestAccessToken(ctx context.Context, in *pb.ForgeGuestAccessTokenRequest, opts ...grpc.CallOption) (*pb.ForgeGuestAccessTokenResponse, error) {
+	return c.asc.ForgeGuestAccessToken(ctx, in, opts...)
 }
 
-func (c authServiceClient) ForgeUserToken(ctx context.Context, in *pb.ForgeUserTokenRequest, opts ...grpc.CallOption) (*pb.ForgeUserTokenResponse, error) {
-	return c.asc.ForgeUserToken(ctx, in, opts...)
+func (c authServiceClient) ForgeUserTokenPair(ctx context.Context, in *pb.ForgeUserTokenPairRequest, opts ...grpc.CallOption) (*pb.ForgeUserTokenPairResponse, error) {
+	return c.asc.ForgeUserTokenPair(ctx, in, opts...)
 }
 
-func (c authServiceClient) RefreshAccessToken(ctx context.Context, in *pb.RefreshAccessTokenRequest, opts ...grpc.CallOption) (*pb.RefreshAccessTokenResponse, error) {
-	return c.asc.RefreshAccessToken(ctx, in, opts...)
+func (c authServiceClient) RefreshUserAccessToken(ctx context.Context, in *pb.RefreshUserAccessTokenRequest, opts ...grpc.CallOption) (*pb.RefreshUserAccessTokenResponse, error) {
+	return c.asc.RefreshUserAccessToken(ctx, in, opts...)
 }
 
 func (c authServiceClient) ValidateAccessToken(ctx context.Context, in *pb.ValidateAccessTokenRequest, opts ...grpc.CallOption) (*pb.ValidateAccessTokenResponse, error) {
 	return c.asc.ValidateAccessToken(ctx, in, opts...)
-}
-
-func (c authServiceClient) ForgeRoomAccessToken(ctx context.Context, in *pb.ForgeRoomAccessTokenRequest, opts ...grpc.CallOption) (*pb.ForgeRoomAccessTokenResponse, error) {
-	return c.asc.ForgeRoomAccessToken(ctx, in, opts...)
-}
-
-func (c authServiceClient) ValidateRoomAccessToken(ctx context.Context, in *pb.ValidateRoomAccessTokenRequest, opts ...grpc.CallOption) (*pb.ValidateRoomAccessTokenResponse, error) {
-	return c.asc.ValidateRoomAccessToken(ctx, in, opts...)
 }
 
 func (c authServiceClient) CloseConn() error {

@@ -2,10 +2,12 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
 
+	"github.com/mgiks/gether/shared/errs"
 	"github.com/mgiks/gether/shared/proto/auth"
 )
 
@@ -33,16 +35,18 @@ func (h transportHandler) authMiddleware(handler http.HandlerFunc) http.HandlerF
 
 		resp, err := h.authService.ValidateAccessToken(ctx, &auth.ValidateAccessTokenRequest{Token: token})
 		if err != nil {
-			h.internalServerError(w, r, fmt.Errorf("failed to parse token: %w", err))
+			switch {
+			case errors.Is(err, errs.ErrGrpcInvalidToken):
+				h.writeUnauthorizedStatus(w, errs.ErrInvalidToken.Error())
+			case errors.Is(err, errs.ErrGrpcExpiredToken):
+				h.writeUnauthorizedStatus(w, errs.ErrExpiredToken.Error())
+			default:
+				h.internalServerError(w, r, fmt.Errorf("failed to validate access token: %w", err))
+			}
 			return
 		}
 
-		if !resp.GetValid() {
-			h.writeUnauthorizedStatus(w, resp.GetReason())
-			return
-		}
-
-		ctx = context.WithValue(ctx, userIdKey, resp.GetSub())
+		ctx = context.WithValue(ctx, userIdKey, resp.GetTokenSubject())
 		handler.ServeHTTP(w, r.WithContext(ctx))
 	}
 }

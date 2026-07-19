@@ -19,13 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AuthService_CreateUser_FullMethodName              = "/auth.AuthService/CreateUser"
-	AuthService_ForgeGuestToken_FullMethodName         = "/auth.AuthService/ForgeGuestToken"
-	AuthService_ForgeUserToken_FullMethodName          = "/auth.AuthService/ForgeUserToken"
-	AuthService_ValidateAccessToken_FullMethodName     = "/auth.AuthService/ValidateAccessToken"
-	AuthService_RefreshAccessToken_FullMethodName      = "/auth.AuthService/RefreshAccessToken"
-	AuthService_ForgeRoomAccessToken_FullMethodName    = "/auth.AuthService/ForgeRoomAccessToken"
-	AuthService_ValidateRoomAccessToken_FullMethodName = "/auth.AuthService/ValidateRoomAccessToken"
+	AuthService_CreateUser_FullMethodName             = "/auth.AuthService/CreateUser"
+	AuthService_ForgeGuestAccessToken_FullMethodName  = "/auth.AuthService/ForgeGuestAccessToken"
+	AuthService_ForgeUserTokenPair_FullMethodName     = "/auth.AuthService/ForgeUserTokenPair"
+	AuthService_RefreshUserAccessToken_FullMethodName = "/auth.AuthService/RefreshUserAccessToken"
+	AuthService_ValidateAccessToken_FullMethodName    = "/auth.AuthService/ValidateAccessToken"
 )
 
 // AuthServiceClient is the client API for AuthService service.
@@ -33,12 +31,10 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type AuthServiceClient interface {
 	CreateUser(ctx context.Context, in *CreateUserRequest, opts ...grpc.CallOption) (*CreateUserResponse, error)
-	ForgeGuestToken(ctx context.Context, in *ForgeGuestTokenRequest, opts ...grpc.CallOption) (*ForgeGuestTokenResponse, error)
-	ForgeUserToken(ctx context.Context, in *ForgeUserTokenRequest, opts ...grpc.CallOption) (*ForgeUserTokenResponse, error)
+	ForgeGuestAccessToken(ctx context.Context, in *ForgeGuestAccessTokenRequest, opts ...grpc.CallOption) (*ForgeGuestAccessTokenResponse, error)
+	ForgeUserTokenPair(ctx context.Context, in *ForgeUserTokenPairRequest, opts ...grpc.CallOption) (*ForgeUserTokenPairResponse, error)
+	RefreshUserAccessToken(ctx context.Context, in *RefreshUserAccessTokenRequest, opts ...grpc.CallOption) (*RefreshUserAccessTokenResponse, error)
 	ValidateAccessToken(ctx context.Context, in *ValidateAccessTokenRequest, opts ...grpc.CallOption) (*ValidateAccessTokenResponse, error)
-	RefreshAccessToken(ctx context.Context, in *RefreshAccessTokenRequest, opts ...grpc.CallOption) (*RefreshAccessTokenResponse, error)
-	ForgeRoomAccessToken(ctx context.Context, in *ForgeRoomAccessTokenRequest, opts ...grpc.CallOption) (*ForgeRoomAccessTokenResponse, error)
-	ValidateRoomAccessToken(ctx context.Context, in *ValidateRoomAccessTokenRequest, opts ...grpc.CallOption) (*ValidateRoomAccessTokenResponse, error)
 }
 
 type authServiceClient struct {
@@ -59,20 +55,30 @@ func (c *authServiceClient) CreateUser(ctx context.Context, in *CreateUserReques
 	return out, nil
 }
 
-func (c *authServiceClient) ForgeGuestToken(ctx context.Context, in *ForgeGuestTokenRequest, opts ...grpc.CallOption) (*ForgeGuestTokenResponse, error) {
+func (c *authServiceClient) ForgeGuestAccessToken(ctx context.Context, in *ForgeGuestAccessTokenRequest, opts ...grpc.CallOption) (*ForgeGuestAccessTokenResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ForgeGuestTokenResponse)
-	err := c.cc.Invoke(ctx, AuthService_ForgeGuestToken_FullMethodName, in, out, cOpts...)
+	out := new(ForgeGuestAccessTokenResponse)
+	err := c.cc.Invoke(ctx, AuthService_ForgeGuestAccessToken_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *authServiceClient) ForgeUserToken(ctx context.Context, in *ForgeUserTokenRequest, opts ...grpc.CallOption) (*ForgeUserTokenResponse, error) {
+func (c *authServiceClient) ForgeUserTokenPair(ctx context.Context, in *ForgeUserTokenPairRequest, opts ...grpc.CallOption) (*ForgeUserTokenPairResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ForgeUserTokenResponse)
-	err := c.cc.Invoke(ctx, AuthService_ForgeUserToken_FullMethodName, in, out, cOpts...)
+	out := new(ForgeUserTokenPairResponse)
+	err := c.cc.Invoke(ctx, AuthService_ForgeUserTokenPair_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) RefreshUserAccessToken(ctx context.Context, in *RefreshUserAccessTokenRequest, opts ...grpc.CallOption) (*RefreshUserAccessTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RefreshUserAccessTokenResponse)
+	err := c.cc.Invoke(ctx, AuthService_RefreshUserAccessToken_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -89,47 +95,15 @@ func (c *authServiceClient) ValidateAccessToken(ctx context.Context, in *Validat
 	return out, nil
 }
 
-func (c *authServiceClient) RefreshAccessToken(ctx context.Context, in *RefreshAccessTokenRequest, opts ...grpc.CallOption) (*RefreshAccessTokenResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(RefreshAccessTokenResponse)
-	err := c.cc.Invoke(ctx, AuthService_RefreshAccessToken_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *authServiceClient) ForgeRoomAccessToken(ctx context.Context, in *ForgeRoomAccessTokenRequest, opts ...grpc.CallOption) (*ForgeRoomAccessTokenResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ForgeRoomAccessTokenResponse)
-	err := c.cc.Invoke(ctx, AuthService_ForgeRoomAccessToken_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *authServiceClient) ValidateRoomAccessToken(ctx context.Context, in *ValidateRoomAccessTokenRequest, opts ...grpc.CallOption) (*ValidateRoomAccessTokenResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ValidateRoomAccessTokenResponse)
-	err := c.cc.Invoke(ctx, AuthService_ValidateRoomAccessToken_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // AuthServiceServer is the server API for AuthService service.
 // All implementations must embed UnimplementedAuthServiceServer
 // for forward compatibility.
 type AuthServiceServer interface {
 	CreateUser(context.Context, *CreateUserRequest) (*CreateUserResponse, error)
-	ForgeGuestToken(context.Context, *ForgeGuestTokenRequest) (*ForgeGuestTokenResponse, error)
-	ForgeUserToken(context.Context, *ForgeUserTokenRequest) (*ForgeUserTokenResponse, error)
+	ForgeGuestAccessToken(context.Context, *ForgeGuestAccessTokenRequest) (*ForgeGuestAccessTokenResponse, error)
+	ForgeUserTokenPair(context.Context, *ForgeUserTokenPairRequest) (*ForgeUserTokenPairResponse, error)
+	RefreshUserAccessToken(context.Context, *RefreshUserAccessTokenRequest) (*RefreshUserAccessTokenResponse, error)
 	ValidateAccessToken(context.Context, *ValidateAccessTokenRequest) (*ValidateAccessTokenResponse, error)
-	RefreshAccessToken(context.Context, *RefreshAccessTokenRequest) (*RefreshAccessTokenResponse, error)
-	ForgeRoomAccessToken(context.Context, *ForgeRoomAccessTokenRequest) (*ForgeRoomAccessTokenResponse, error)
-	ValidateRoomAccessToken(context.Context, *ValidateRoomAccessTokenRequest) (*ValidateRoomAccessTokenResponse, error)
 	mustEmbedUnimplementedAuthServiceServer()
 }
 
@@ -143,23 +117,17 @@ type UnimplementedAuthServiceServer struct{}
 func (UnimplementedAuthServiceServer) CreateUser(context.Context, *CreateUserRequest) (*CreateUserResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateUser not implemented")
 }
-func (UnimplementedAuthServiceServer) ForgeGuestToken(context.Context, *ForgeGuestTokenRequest) (*ForgeGuestTokenResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ForgeGuestToken not implemented")
+func (UnimplementedAuthServiceServer) ForgeGuestAccessToken(context.Context, *ForgeGuestAccessTokenRequest) (*ForgeGuestAccessTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ForgeGuestAccessToken not implemented")
 }
-func (UnimplementedAuthServiceServer) ForgeUserToken(context.Context, *ForgeUserTokenRequest) (*ForgeUserTokenResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ForgeUserToken not implemented")
+func (UnimplementedAuthServiceServer) ForgeUserTokenPair(context.Context, *ForgeUserTokenPairRequest) (*ForgeUserTokenPairResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ForgeUserTokenPair not implemented")
+}
+func (UnimplementedAuthServiceServer) RefreshUserAccessToken(context.Context, *RefreshUserAccessTokenRequest) (*RefreshUserAccessTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RefreshUserAccessToken not implemented")
 }
 func (UnimplementedAuthServiceServer) ValidateAccessToken(context.Context, *ValidateAccessTokenRequest) (*ValidateAccessTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ValidateAccessToken not implemented")
-}
-func (UnimplementedAuthServiceServer) RefreshAccessToken(context.Context, *RefreshAccessTokenRequest) (*RefreshAccessTokenResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method RefreshAccessToken not implemented")
-}
-func (UnimplementedAuthServiceServer) ForgeRoomAccessToken(context.Context, *ForgeRoomAccessTokenRequest) (*ForgeRoomAccessTokenResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ForgeRoomAccessToken not implemented")
-}
-func (UnimplementedAuthServiceServer) ValidateRoomAccessToken(context.Context, *ValidateRoomAccessTokenRequest) (*ValidateRoomAccessTokenResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ValidateRoomAccessToken not implemented")
 }
 func (UnimplementedAuthServiceServer) mustEmbedUnimplementedAuthServiceServer() {}
 func (UnimplementedAuthServiceServer) testEmbeddedByValue()                     {}
@@ -200,38 +168,56 @@ func _AuthService_CreateUser_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AuthService_ForgeGuestToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ForgeGuestTokenRequest)
+func _AuthService_ForgeGuestAccessToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ForgeGuestAccessTokenRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AuthServiceServer).ForgeGuestToken(ctx, in)
+		return srv.(AuthServiceServer).ForgeGuestAccessToken(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AuthService_ForgeGuestToken_FullMethodName,
+		FullMethod: AuthService_ForgeGuestAccessToken_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthServiceServer).ForgeGuestToken(ctx, req.(*ForgeGuestTokenRequest))
+		return srv.(AuthServiceServer).ForgeGuestAccessToken(ctx, req.(*ForgeGuestAccessTokenRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AuthService_ForgeUserToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ForgeUserTokenRequest)
+func _AuthService_ForgeUserTokenPair_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ForgeUserTokenPairRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AuthServiceServer).ForgeUserToken(ctx, in)
+		return srv.(AuthServiceServer).ForgeUserTokenPair(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AuthService_ForgeUserToken_FullMethodName,
+		FullMethod: AuthService_ForgeUserTokenPair_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthServiceServer).ForgeUserToken(ctx, req.(*ForgeUserTokenRequest))
+		return srv.(AuthServiceServer).ForgeUserTokenPair(ctx, req.(*ForgeUserTokenPairRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_RefreshUserAccessToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RefreshUserAccessTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).RefreshUserAccessToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_RefreshUserAccessToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).RefreshUserAccessToken(ctx, req.(*RefreshUserAccessTokenRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -254,60 +240,6 @@ func _AuthService_ValidateAccessToken_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AuthService_RefreshAccessToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RefreshAccessTokenRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AuthServiceServer).RefreshAccessToken(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AuthService_RefreshAccessToken_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthServiceServer).RefreshAccessToken(ctx, req.(*RefreshAccessTokenRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AuthService_ForgeRoomAccessToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ForgeRoomAccessTokenRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AuthServiceServer).ForgeRoomAccessToken(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AuthService_ForgeRoomAccessToken_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthServiceServer).ForgeRoomAccessToken(ctx, req.(*ForgeRoomAccessTokenRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AuthService_ValidateRoomAccessToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ValidateRoomAccessTokenRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AuthServiceServer).ValidateRoomAccessToken(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AuthService_ValidateRoomAccessToken_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthServiceServer).ValidateRoomAccessToken(ctx, req.(*ValidateRoomAccessTokenRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // AuthService_ServiceDesc is the grpc.ServiceDesc for AuthService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -320,28 +252,20 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AuthService_CreateUser_Handler,
 		},
 		{
-			MethodName: "ForgeGuestToken",
-			Handler:    _AuthService_ForgeGuestToken_Handler,
+			MethodName: "ForgeGuestAccessToken",
+			Handler:    _AuthService_ForgeGuestAccessToken_Handler,
 		},
 		{
-			MethodName: "ForgeUserToken",
-			Handler:    _AuthService_ForgeUserToken_Handler,
+			MethodName: "ForgeUserTokenPair",
+			Handler:    _AuthService_ForgeUserTokenPair_Handler,
+		},
+		{
+			MethodName: "RefreshUserAccessToken",
+			Handler:    _AuthService_RefreshUserAccessToken_Handler,
 		},
 		{
 			MethodName: "ValidateAccessToken",
 			Handler:    _AuthService_ValidateAccessToken_Handler,
-		},
-		{
-			MethodName: "RefreshAccessToken",
-			Handler:    _AuthService_RefreshAccessToken_Handler,
-		},
-		{
-			MethodName: "ForgeRoomAccessToken",
-			Handler:    _AuthService_ForgeRoomAccessToken_Handler,
-		},
-		{
-			MethodName: "ValidateRoomAccessToken",
-			Handler:    _AuthService_ValidateRoomAccessToken_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

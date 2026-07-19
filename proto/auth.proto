@@ -7,15 +7,11 @@ option go_package = "shared/proto/auth";
 service AuthService {
   rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
 
-  rpc ForgeGuestToken(ForgeGuestTokenRequest) returns (ForgeGuestTokenResponse);
-  rpc ForgeUserToken(ForgeUserTokenRequest) returns (ForgeUserTokenResponse);
+  rpc ForgeGuestAccessToken(ForgeGuestAccessTokenRequest) returns (ForgeGuestAccessTokenResponse);
+  rpc ForgeUserTokenPair(ForgeUserTokenPairRequest) returns (ForgeUserTokenPairResponse);
 
+  rpc RefreshUserAccessToken(RefreshUserAccessTokenRequest) returns (RefreshUserAccessTokenResponse);
   rpc ValidateAccessToken(ValidateAccessTokenRequest) returns (ValidateAccessTokenResponse);
-
-  rpc RefreshAccessToken(RefreshAccessTokenRequest) returns (RefreshAccessTokenResponse);
-
-  rpc ForgeRoomAccessToken(ForgeRoomAccessTokenRequest) returns (ForgeRoomAccessTokenResponse);
-  rpc ValidateRoomAccessToken(ValidateRoomAccessTokenRequest) returns (ValidateRoomAccessTokenResponse);
 }
 
 message CreateUserRequest {
@@ -28,21 +24,20 @@ message CreateUserResponse {
   User user = 1;
 }
 
-message ForgeGuestTokenRequest {}
+message ForgeGuestAccessTokenRequest {}
 
-message ForgeGuestTokenResponse {
-  string access_token = 1;
+message ForgeGuestAccessTokenResponse {
+  AccessToken access_token = 1;
 }
 
-message ForgeUserTokenRequest {
+message ForgeUserTokenPairRequest {
   string email = 1;
   string password = 2;
 }
 
-message ForgeUserTokenResponse {
-  string access_token = 1;
-  string refresh_token = 2;
-  string refresh_token_expiration = 3;
+message ForgeUserTokenPairResponse {
+  AccessToken access_token = 1;
+  RefreshToken refresh_token = 2;
 }
 
 message ValidateAccessTokenRequest {
@@ -50,41 +45,28 @@ message ValidateAccessTokenRequest {
 }
 
 message ValidateAccessTokenResponse {
-  bool valid = 1;
-  string reason = 2;
-  string sub = 3;
+  string token_subject = 1;
 }
 
-message RefreshAccessTokenRequest {
+message RefreshUserAccessTokenRequest {
   string refresh_token = 1;
 }
 
-message RefreshAccessTokenResponse {
-  string access_token = 1;
-  bool is_valid_token = 2;
-}
-
-message ForgeRoomAccessTokenRequest {
-  string room_id = 1;
-  string user_id = 2;
-}
-
-message ForgeRoomAccessTokenResponse {
-  string token = 1;
-}
-
-message ValidateRoomAccessTokenRequest {
-  string token = 1;
-  string room_id = 2;
-}
-
-message ValidateRoomAccessTokenResponse {
-  bool valid = 1;
-  string reason = 2;
-  string sub = 3;
+message RefreshUserAccessTokenResponse {
+  AccessToken access_token = 1;
 }
 
 message User {
   string id = 1;
   string created_at = 2;
+}
+
+message AccessToken {
+  string value = 1;
+  double expires_in_seconds = 2;
+}
+
+message RefreshToken {
+  string value = 1;
+  string expires_at = 2;
 }

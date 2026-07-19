@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -11,8 +12,8 @@ import (
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 	"github.com/mgiks/gether/shared/contracts"
+	"github.com/mgiks/gether/shared/errs"
 	"github.com/mgiks/gether/shared/messaging"
-	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
 )
 
@@ -54,22 +55,26 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 
 		ctx := r.Context()
 
-		resp, err := h.authService.ValidateRoomAccessToken(ctx, &auth.ValidateRoomAccessTokenRequest{
+		resp, err := h.roomService.ValidateRoomEntryToken(ctx, &room.ValidateRoomEntryTokenRequest{
 			Token:  token,
 			RoomId: roomId,
 		})
 
 		if err != nil {
-			h.internalServerError(w, r, fmt.Errorf("failed to validate room access token: %w", err))
+			switch {
+			case errors.Is(err, errs.ErrGrpcInvalidToken):
+				h.unauthorizedResponse(w, errs.ErrInvalidToken.Error())
+			case errors.Is(err, errs.ErrGrpcExpiredToken):
+				h.unauthorizedResponse(w, errs.ErrExpiredToken.Error())
+			case errors.Is(err, errs.ErrGrpcTokenRoomMismatch):
+				h.unauthorizedResponse(w, errs.ErrTokenRoomMismatch.Error())
+			default:
+				h.internalServerError(w, r, fmt.Errorf("failed to validate room entr token: %w", err))
+			}
 			return
 		}
 
-		if !resp.Valid {
-			h.badRequestResponse(w, fmt.Sprintf("invalid access token: %v", resp.Reason))
-			return
-		}
-
-		userId := resp.GetSub()
+		userId := resp.GetTokenSubject()
 
 		conn, err := h.wsManager.AcceptAndAddConn(userId, w, r)
 		if err != nil {
