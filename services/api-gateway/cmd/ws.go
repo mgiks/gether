@@ -69,7 +69,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			case errors.Is(err, errs.ErrGrpcTokenRoomMismatch):
 				h.unauthorizedResponse(w, errs.ErrTokenRoomMismatch.Error())
 			default:
-				h.internalServerError(w, r, fmt.Errorf("failed to validate room entr token: %w", err))
+				h.internalServerError(w, r, fmt.Errorf("failed to validate room entry token: %w", err))
 			}
 			return
 		}

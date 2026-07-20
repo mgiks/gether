@@ -68,7 +68,7 @@ func (s roomServiceServer) ValidateRoomEntryToken(ctx context.Context, r *roomPb
 		case errs.ErrExpiredToken:
 			return nil, errs.ErrGrpcExpiredToken
 		case errs.ErrTokenRoomMismatch:
-			return nil, errs.ErrTokenRoomMismatch
+			return nil, errs.ErrGrpcTokenRoomMismatch
 		default:
 			return nil, status.Error(codes.Internal, err.Error())
 		}
