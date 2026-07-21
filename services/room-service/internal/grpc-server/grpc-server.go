@@ -51,7 +51,7 @@ func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomReque
 }
 
 func (s roomServiceServer) ForgeRoomEntryToken(ctx context.Context, r *roomPb.ForgeRoomEntryTokenRequest) (*roomPb.ForgeRoomEntryTokenResponse, error) {
-	token, err := s.svc.ForgeRoomEntryToken(r.RoomId, r.UserId)
+	token, err := s.svc.ForgeRoomEntryToken(r.UserId, r.RoomId)
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}

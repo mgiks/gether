@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/base64"
 	"net"
 
 	grpcserver "github.com/mgiks/gether/services/room-service/internal/grpc-server"
@@ -34,9 +35,22 @@ func main() {
 	defer rmq.CloseConn()
 	logger.Info("successfully connected to rabbitMq")
 
+	key := env.GetString("JWT_TOKEN_SECRET", "c2VjcmV0") // c2VjcmV0 - base 64 encoding of string 'secret'
+	environment := env.GetString("ENVIRONMENT", "development")
+
+	if environment != "development" && key == "c2VjcmV0" {
+		logger.Fatalw("environment variable not set", "key", "JWT_TOKEN_SECRET")
+	}
+
+	secret, err := base64.StdEncoding.DecodeString(key)
+	if err != nil {
+		logger.Fatalw("failed to decode key as a byte slice")
+	}
+
 	storage := store.NewInMemStore()
 	roomMngr := roommanager.NewRoomManager()
-	svc := service.NewService(storage, roomMngr, logger, rmq)
+
+	svc := service.NewService(storage, roomMngr, logger, rmq, secret)
 
 	logger.Info("initializing grpc server...")
 	srv, err := grpcserver.NewServer(svc, logger, rmq)

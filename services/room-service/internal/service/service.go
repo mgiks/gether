@@ -21,7 +21,7 @@ type Service interface {
 	GetRoomById(ctx context.Context, id string) (*store.Room, error)
 	JoinRoom(ctx context.Context, roomId, userId, userName string) error
 
-	ForgeRoomEntryToken(roomId, userId string) (string, error)
+	ForgeRoomEntryToken(userId, roomId string) (string, error)
 	ValidateRoomEntryToken(token, roomId string) (tokenSubject string, err error)
 
 	HandleRoomMessage(ctx context.Context, msg RoomMessage) error
@@ -277,12 +277,17 @@ func isMessageAllowed(msgType contracts.Contract, senderId string, room isOwnere
 	return false
 }
 
-func NewService(repo store.RoomRepository, roomMngr roommanager.RoomManager, logger logging.Logger, msgBroker messaging.MessageBroker) service {
+func NewService(repo store.RoomRepository, roomMngr roommanager.RoomManager, logger logging.Logger, msgBroker messaging.MessageBroker, secret []byte) service {
 	return service{
 		repo:      repo,
 		logger:    logger,
 		msgBroker: msgBroker,
 		roomMngr:  roomMngr,
+		jwtConfig: jwtConfig{
+			aud:    "gether",
+			iss:    "gether",
+			secret: secret,
+		},
 	}
 }
 
