@@ -19,7 +19,7 @@ type PlayerStoreActions = {
 type PlayerStore = PlayerStoreState & { actions: PlayerStoreActions };
 
 export const playerStore = createStore<PlayerStore>()((set, get) => ({
-  videoId: "",
+  videoId: "jNQXAC9IVRw",
   playState: PlayState.UNSTARTED,
   secondsElapsed: -1,
   actions: {

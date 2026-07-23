@@ -6,12 +6,12 @@ import styles from "./RoomPage.module.scss";
 import { useState } from "react";
 
 function RoomPage() {
+  const [playerShown, setPlayerShown] = useState(false);
+
   const { roomId } = useParams();
   if (!roomId) {
     return;
   }
-
-  const [playerShown, setPlayerShown] = useState(false);
 
   return (
     <div className={styles.page}>
