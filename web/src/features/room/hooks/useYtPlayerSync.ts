@@ -4,11 +4,6 @@ import { usePlayerState } from "../stores/playerStore";
 import type YouTube from "react-youtube";
 
 export function useYtPlayerSync(ref: React.RefObject<YouTube | null>) {
-  if (!ref.current) {
-    return;
-  }
-
-  const player = ref.current.getInternalPlayer();
   const startedPlayingAtInMillisecondsRef = useRef<DOMHighResTimeStamp>(-1);
   const state = usePlayerState();
 
@@ -19,19 +14,19 @@ export function useYtPlayerSync(ref: React.RefObject<YouTube | null>) {
       switch (state.playState) {
         case PlayState.PLAYING:
           startedPlayingAtInMillisecondsRef.current = performance.now();
-          player.playVideo();
-          player.seekTo(state.secondsElapsed);
+          ref.current?.getInternalPlayer().playVideo();
+          ref.current?.getInternalPlayer().seekTo(state.secondsElapsed);
           break;
 
         case PlayState.PAUSED:
           startedPlayingAtInMillisecondsRef.current = -1;
-          player.pauseVideo();
-          player.seekTo(state.secondsElapsed);
+          ref.current?.getInternalPlayer().pauseVideo();
+          ref.current?.getInternalPlayer().seekTo(state.secondsElapsed);
           break;
 
         case PlayState.ENDED:
           startedPlayingAtInMillisecondsRef.current = -1;
-          player.stopVideo();
+          ref.current?.getInternalPlayer().stopVideo();
           break;
 
         default:
@@ -39,26 +34,24 @@ export function useYtPlayerSync(ref: React.RefObject<YouTube | null>) {
       }
 
       if (state.playState !== PlayState.UNSTARTED) {
-        await player.seekTo(state.secondsElapsed);
+        await ref.current?.getInternalPlayer().seekTo(state.secondsElapsed);
       }
 
       intervalId = setInterval(async () => {
-        if (state.playState !== (await player.getPlayState())) {
-          switch (state.playState) {
-            case PlayState.PLAYING:
-              player.playVideo();
-              break;
-            case PlayState.UNSTARTED:
-            case PlayState.PAUSED:
-              player.pauseVideo();
-              break;
-            case PlayState.ENDED:
-              player.stopVideo();
-              break;
-            default:
-              player.pauseVideo();
-              break;
-          }
+        switch (state.playState) {
+          case PlayState.PLAYING:
+            ref.current?.getInternalPlayer().playVideo();
+            break;
+          case PlayState.UNSTARTED:
+          case PlayState.PAUSED:
+            ref.current?.getInternalPlayer().pauseVideo();
+            break;
+          case PlayState.ENDED:
+            ref.current?.getInternalPlayer().stopVideo();
+            break;
+          default:
+            ref.current?.getInternalPlayer().pauseVideo();
+            break;
         }
 
         let secondsElapsed = state.secondsElapsed;
@@ -77,13 +70,13 @@ export function useYtPlayerSync(ref: React.RefObject<YouTube | null>) {
 
         if (state.playState !== PlayState.ENDED) {
           const timeDiffInSeconds = Math.abs(
-            secondsElapsed - (await player.getCurrentSecondsElapsed()),
+            secondsElapsed - (await ref.current?.getInternalPlayer().getCurrentTime()),
           );
           if (timeDiffInSeconds > 0.3) {
-            player.seekTo(secondsElapsed);
+            ref.current?.getInternalPlayer().seekTo(secondsElapsed);
           }
         } else {
-          player.stopVideo();
+          ref.current?.getInternalPlayer().stopVideo();
         }
       }, 1000);
     };

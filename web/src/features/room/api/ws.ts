@@ -39,6 +39,7 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
 
   conn.addEventListener("message", async (ev) => {
     const msg = JSON.parse(ev.data) as WsMsgIncoming;
+    console.log(msg);
 
     switch (msg.type) {
       case RoomEventYtVideoSet:

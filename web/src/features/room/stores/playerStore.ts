@@ -1,6 +1,7 @@
 import { createStore } from "zustand/vanilla";
 import { PlayState } from "../types/player";
 import { useStore } from "zustand";
+import { useShallow } from "zustand/shallow";
 
 type PlayerStoreState = {
   videoId: string;
@@ -51,9 +52,12 @@ export const playerStore = createStore<PlayerStore>()((set, get) => ({
 export const useVideoId = () => useStore(playerStore, (state) => state.videoId);
 
 export const usePlayerState = () =>
-  useStore(playerStore, (state) => {
-    const { actions, ...playerState } = state;
-    return playerState;
-  });
+  useStore(
+    playerStore,
+    useShallow((playerStore) => {
+      const { actions, ...playerState } = playerStore;
+      return playerState;
+    }),
+  );
 
 export const playerActions = () => playerStore.getState().actions;

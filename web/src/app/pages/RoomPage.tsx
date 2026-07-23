@@ -6,21 +6,19 @@ import styles from "./RoomPage.module.scss";
 import { useState } from "react";
 
 function RoomPage() {
+  const { roomId } = useParams();
   const [playerShown, setPlayerShown] = useState(false);
 
-  const { roomId } = useParams();
-  if (!roomId) {
-    return;
-  }
-
   return (
-    <div className={styles.page}>
-      <main className="main">
-        <YtPlayer shown={playerShown} />
-        <UserList />
-        <JoinRoomModal roomId={roomId} onJoin={() => setPlayerShown(true)} />
-      </main>
-    </div>
+    roomId && (
+      <div className={styles.page}>
+        <main className="main">
+          <YtPlayer shown={playerShown} />
+          <UserList />
+          <JoinRoomModal roomId={roomId} onJoin={() => setPlayerShown(true)} />
+        </main>
+      </div>
+    )
   );
 }
 

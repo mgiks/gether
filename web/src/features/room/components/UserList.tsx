@@ -6,7 +6,7 @@ function UserList() {
   return (
     <div>
       {users.map((user) => {
-        return <div key={user.name}>{user.name}</div>;
+        return <div key={user.id}>{user.name}</div>;
       })}
     </div>
   );

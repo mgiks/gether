@@ -10,24 +10,22 @@ export type YtPlayerProps = {
 
 function YtPlayer({ shown }: YtPlayerProps) {
   const ref = useRef<YouTube | null>(null);
-  const videoId = useVideoId();
-
   useYtPlayerSync(ref);
+
+  const videoId = useVideoId();
   const { onStateChange, onPlay, onPause, onEnd } = useYtPlayerHandlers(ref);
 
-  if (!shown) {
-    return null;
-  }
-
   return (
-    <YouTube
-      ref={ref}
-      videoId={videoId}
-      onStateChange={onStateChange}
-      onPlay={onPlay}
-      onPause={onPause}
-      onEnd={onEnd}
-    />
+    shown && (
+      <YouTube
+        ref={ref}
+        videoId={videoId}
+        onStateChange={onStateChange}
+        onPlay={onPlay}
+        onPause={onPause}
+        onEnd={onEnd}
+      />
+    )
   );
 }
 
