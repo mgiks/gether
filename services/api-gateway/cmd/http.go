@@ -117,6 +117,8 @@ func (h transportHandler) handleLogInUser(w http.ResponseWriter, r *http.Request
 		Path:     "/",
 		Expires:  refreshTokenExpiration,
 		HttpOnly: true,
+		SameSite: http.SameSiteNoneMode,
+		Secure:   true,
 	}
 
 	http.SetCookie(w, &refreshTokenCookie)

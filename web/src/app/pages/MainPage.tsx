@@ -1,24 +1,36 @@
 import styles from "./MainPage.module.scss";
 import { useCreateRoom } from "../../features/room/hooks/useCreateRoom";
 import { usePageNavigate } from "../../hooks/usePageNavigate";
+import { useIsLoggedIn } from "../../features/auth/stores/authStore";
+import { useEffect } from "react";
+import { useAuthToken } from "../../features/auth/hooks/useAuth";
 
 function MainPage() {
   const { navigateToLogIn, navigateToSignUp } = usePageNavigate();
   const { createRoomHandler } = useCreateRoom();
+  const { getAuthToken } = useAuthToken();
+  const loggedIn = useIsLoggedIn();
+
+  useEffect(() => {
+    getAuthToken();
+  }, []);
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <section className={styles.header__section}>
-          <button className={styles.button}>User</button>
-          <>
-            <button className={styles.button} onClick={navigateToLogIn}>
-              Log In
-            </button>
-            <button className={styles.button} onClick={navigateToSignUp}>
-              Sign Up
-            </button>
-          </>
+          {loggedIn ? (
+            <button className={styles.button}>User</button>
+          ) : (
+            <>
+              <button className={styles.button} onClick={navigateToLogIn}>
+                Log In
+              </button>
+              <button className={styles.button} onClick={navigateToSignUp}>
+                Sign Up
+              </button>
+            </>
+          )}
         </section>
       </header>
       <main className={styles.main}>
