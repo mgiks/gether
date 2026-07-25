@@ -4,10 +4,11 @@ import { getGuestAccessToken, refreshUserAccessToken } from "../api/api";
 import type { AccessToken } from "../types/token";
 import type { AccessTokenResponse } from "../types/api";
 import { authActions } from "../stores/authStore";
+import { jwtDecode, type JwtPayload } from "jwt-decode";
 
 export function useAuthToken() {
   const { getAccessToken, setAccessToken } = useContext(AccessTokenContext);
-  const { setIsLoggedIn } = authActions();
+  const { setIsLoggedIn, setUserId } = authActions();
 
   const accessToken = getAccessToken();
 
@@ -23,10 +24,16 @@ export function useAuthToken() {
     try {
       resp = (await refreshUserAccessToken()).data;
       setIsLoggedIn(true);
+
+      const decoded = jwtDecode<JwtPayload>(resp.access_token);
+      setUserId(decoded.sub!);
     } catch (err) {
       try {
         resp = (await getGuestAccessToken()).data;
         setIsLoggedIn(false);
+
+        const decoded = jwtDecode<JwtPayload>(resp.access_token);
+        setUserId(decoded.sub!);
       } catch (err) {
         throw new Error("Unable to obtain a valid access token", { cause: err });
       }

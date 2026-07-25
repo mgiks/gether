@@ -1,75 +1,50 @@
-import type { YouTubeEvent } from "react-youtube";
-import { useWs } from "./useWs.ts";
-import {
-  RoomCmdEndYtVideo,
-  RoomCmdPauseYtVideo,
-  RoomCmdPlayYtVideo,
-  RoomCmdSeekYtVideo,
-} from "../types/contracts.ts";
-import { useRef } from "react";
-import { useDebounce } from "./useDebouncer.ts";
 import type YouTube from "react-youtube";
+import { PlayState } from "../types/player";
+import { usePlayerActions } from "./usePlayerActions";
 
 export function useYtPlayerHandlers(ref: React.RefObject<YouTube | null>) {
-  const { sendWsMsg } = useWs();
-  const debounce = useDebounce(1000);
+  const { play, pause, end, changePlayState } = usePlayerActions();
 
-  const seekIntervalIdRef = useRef(-1);
-  const playerLastTimeInSecondsRef = useRef(0);
-
-  const onPlay = async (ev: YouTubeEvent<number>) => {
-    const secondsElapsed = (await ev.target.getCurrentTime()) as number;
-    sendWsMsg({
-      type: RoomCmdPlayYtVideo,
-      data: { seconds_elapsed: secondsElapsed },
-    });
+  const onPlay = async () => {
+    play(await getSecondsElapsed());
   };
 
-  const onPause = async (ev: YouTubeEvent<number>) => {
-    const secondsElapsed = (await ev.target.getCurrentTime()) as number;
-    sendWsMsg({
-      type: RoomCmdPauseYtVideo,
-      data: { seconds_elapsed: secondsElapsed },
-    });
+  const onPause = async () => {
+    pause(await getSecondsElapsed());
   };
 
-  const onEnd = async (ev: YouTubeEvent<number>) => {
-    const secondsElapsed = (await ev.target.getCurrentTime()) as number;
-    sendWsMsg({
-      type: RoomCmdEndYtVideo,
-      data: { seconds_elapsed: secondsElapsed },
-    });
+  const onEnd = async () => {
+    end(await getSecondsElapsed());
   };
 
-  const onStateChange = async (ev: YouTubeEvent<number>) => {
-    clearInterval(seekIntervalIdRef.current);
+  const onStateChange = async () => {
+    const state = await getCurrentPlayState();
+    changePlayState(state, getSecondsElapsed);
+    console.log("state:", state);
+  };
 
-    if (ev.data === 2) {
-      playerLastTimeInSecondsRef.current = ev.target.getCurrentTime() as number;
-      seekIntervalIdRef.current = setInterval(checkSeeked, 400);
+  const getSecondsElapsed = async () => {
+    return (await ref.current?.getInternalPlayer().getCurrentTime()) as number;
+  };
+
+  const getCurrentPlayState = async () => {
+    const playState = (await ref.current?.getInternalPlayer().getPlayerState()) as number;
+    switch (playState) {
+      case -1:
+      case 5:
+        return PlayState.UNSTARTED;
+      case 0:
+        return PlayState.ENDED;
+      case 1:
+        return PlayState.PLAYING;
+      case 2:
+        return PlayState.PAUSED;
+      case 3:
+        return PlayState.BUFFERING;
+      default:
+        return PlayState.UNSTARTED;
     }
   };
 
-  const checkSeeked = async () => {
-    if (!ref.current) {
-      return;
-    }
-
-    const player = ref.current.getInternalPlayer();
-
-    const playerCurrentTimeInSeconds = player.getCurrentTime() as number;
-    const playerLastTimeInSeconds = playerLastTimeInSecondsRef.current;
-
-    if (playerCurrentTimeInSeconds !== playerLastTimeInSeconds) {
-      debounce(() =>
-        sendWsMsg({
-          type: RoomCmdSeekYtVideo,
-          data: { second_to_seek_to: playerCurrentTimeInSeconds },
-        }),
-      );
-      playerLastTimeInSecondsRef.current = playerCurrentTimeInSeconds;
-    }
-  };
-
-  return { onStateChange, onPlay, onPause, onEnd };
+  return { onPlay, onPause, onEnd, onStateChange };
 }

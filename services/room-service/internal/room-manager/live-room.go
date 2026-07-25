@@ -8,7 +8,8 @@ import (
 
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/messaging"
-	"github.com/mgiks/gether/shared/types"
+	userrole "github.com/mgiks/gether/shared/user-role"
+	videoplaystate "github.com/mgiks/gether/shared/video-play-state"
 )
 
 type liveRoom struct {
@@ -19,7 +20,7 @@ type liveRoom struct {
 }
 
 type videoState struct {
-	videoPlayState      types.VideoPlayState
+	videoPlayState      videoplaystate.VideoPlayState
 	videoSecondsElapsed float64
 	videoId             string
 	mu                  sync.RWMutex
@@ -32,9 +33,9 @@ type usersState struct {
 }
 
 type user struct {
-	id      string
-	name    string
-	isOwner bool
+	id   string
+	name string
+	role userrole.UserRole
 }
 
 func (r *liveRoom) AddUser(ctx context.Context, userId, userName string) error {
@@ -46,14 +47,16 @@ func (r *liveRoom) AddUser(ctx context.Context, userId, userName string) error {
 	}
 
 	if userId == r.usersState.ownerUserId {
-		user.isOwner = true
+		user.role = userrole.Owner
+	} else {
+		user.role = userrole.Viewer
 	}
 
 	r.usersState.users[userId] = user
 
 	r.usersState.mu.Unlock()
 
-	r.logger.Debugw("room user added", "userId", userId, "isOwner", user.isOwner)
+	r.logger.Debugw("room user added", "userId", userId, "role", user.role)
 
 	if err := r.publishUsersUpdatedMessage(ctx); err != nil {
 		return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventUsersUpdated, err)
@@ -90,7 +93,7 @@ func (r *liveRoom) RemoveUser(ctx context.Context, userId string) error {
 
 	delete(r.usersState.users, user.id)
 
-	r.logger.Debugw("room user removed", "userId", user.id, "isOwner", user.isOwner)
+	r.logger.Debugw("room user removed", "userId", user.id, "role", user.role)
 
 	r.usersState.mu.Unlock()
 
@@ -101,7 +104,7 @@ func (r *liveRoom) RemoveUser(ctx context.Context, userId string) error {
 	return nil
 }
 
-func (r *liveRoom) SetVideoPlayState(val types.VideoPlayState, msgType contracts.Contract) {
+func (r *liveRoom) SetVideoPlayState(val videoplaystate.VideoPlayState, msgType contracts.Contract) {
 	r.videoState.mu.Lock()
 	defer r.videoState.mu.Unlock()
 
@@ -159,7 +162,7 @@ func (r *liveRoom) PublishToViewers(ctx context.Context, msgType contracts.Contr
 
 	viewerIds := []string{}
 	for _, user := range r.usersState.users {
-		if !user.isOwner {
+		if user.role != userrole.Owner {
 			viewerIds = append(viewerIds, user.id)
 		}
 	}
@@ -197,9 +200,9 @@ func (r *liveRoom) publishUsersUpdatedMessage(ctx context.Context) error {
 	users := []contracts.User{}
 	for _, user := range r.usersState.users {
 		users = append(users, contracts.User{
-			Id:      user.id,
-			Name:    user.name,
-			IsOwner: user.isOwner,
+			Id:   user.id,
+			Name: user.name,
+			Role: user.role,
 		})
 	}
 

@@ -6,7 +6,7 @@ import (
 
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/messaging"
-	"github.com/mgiks/gether/shared/types"
+	videoplaystate "github.com/mgiks/gether/shared/video-play-state"
 )
 
 type RoomManager interface {
@@ -34,7 +34,7 @@ func (m *roomManager) NewLiveRoom(roomId, ownerId string, maxViewers int, logger
 
 	room := &liveRoom{
 		videoState: &videoState{
-			videoPlayState: types.VideoUnstarted,
+			videoPlayState: videoplaystate.VideoUnstarted,
 		},
 		usersState: &usersState{
 			ownerUserId: ownerId,

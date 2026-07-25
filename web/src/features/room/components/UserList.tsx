@@ -1,27 +1,30 @@
+import { useUserId } from "../../auth/stores/authStore";
 import { useUsers } from "../stores/usersStore";
+import type { User } from "../types/user";
 
 function UserList() {
   const users = useUsers();
+  const userId = useUserId();
 
   return (
     <div>
-      {users.map((user) => {
+      {sortUsers(userId, users).map((user) => {
         return <div key={user.id}>{user.name}</div>;
       })}
     </div>
   );
 }
 
-// function sortNames(userName: string, ownerName: string, userNames: string[]) {
-//   return userNames.toSorted((a, b) => {
-//     const rank = (name: string) => {
-//       if (name === userName) return 0
-//       if (name === ownerName) return 1
-//       return 2
-//     }
-//
-//     return rank(a) - rank(b)
-//   })
-// }
+function sortUsers(userId: string, users: User[]) {
+  return users.toSorted((a, b) => {
+    const rank = (user: User) => {
+      if (user.id === userId) return 0;
+      if (user.role === "owner") return 1;
+      return 2;
+    };
+
+    return rank(a) - rank(b);
+  });
+}
 
 export default UserList;

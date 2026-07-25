@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
-import { useJoinRoomModalHandlers } from "../hooks/useJoinRoomModalsHandlers";
 import "./JoinRoomModal.scss";
+import { useJoinRoom } from "../hooks/useJoinRoom";
+import { getRandomUserName } from "../utils/getRandomUserName";
 
 export type JoinRoomModalProps = {
   roomId: string;
@@ -10,7 +11,28 @@ export type JoinRoomModalProps = {
 function JoinRoomModal({ roomId, onJoin }: JoinRoomModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const { onSubmit, onClose } = useJoinRoomModalHandlers(formRef, roomId, onJoin);
+  const defaultUserName = getRandomUserName();
+  const { joinRoomHandler } = useJoinRoom();
+
+  const onSubmit: React.SubmitEventHandler<HTMLFormElement> = async (ev) => {
+    const formData = new FormData(ev.currentTarget);
+    let userName = formData.get("userName")?.toString() || defaultUserName;
+
+    joinRoomHandler(roomId, userName);
+    onJoin();
+  };
+
+  const onClose: React.ReactEventHandler<HTMLDialogElement> = async () => {
+    if (!formRef.current) {
+      return;
+    }
+
+    const formData = new FormData(formRef.current);
+    let userName = formData.get("userName")?.toString() || defaultUserName;
+
+    joinRoomHandler(roomId, userName);
+    onJoin();
+  };
 
   useEffect(() => {
     ref.current?.showModal();

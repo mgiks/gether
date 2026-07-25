@@ -1,6 +1,9 @@
 package contracts
 
-import "github.com/mgiks/gether/shared/types"
+import (
+	userrole "github.com/mgiks/gether/shared/user-role"
+	videoplaystate "github.com/mgiks/gether/shared/video-play-state"
+)
 
 type Contract string
 
@@ -73,13 +76,13 @@ type RoomEventUserDisconnectedData struct {
 }
 
 type RoomInfoPlayerStateData struct {
-	YtVideoId      string               `json:"yt_video_id"`
-	PlayState      types.VideoPlayState `json:"play_state"`
-	SecondsElapsed float64              `json:"seconds_elapsed"`
+	YtVideoId      string                        `json:"yt_video_id"`
+	PlayState      videoplaystate.VideoPlayState `json:"play_state"`
+	SecondsElapsed float64                       `json:"seconds_elapsed"`
 }
 
 type User struct {
-	Id      string `json:"id"`
-	Name    string `json:"name"`
-	IsOwner bool   `json:"is_owner"`
+	Id   string            `json:"id"`
+	Name string            `json:"name"`
+	Role userrole.UserRole `json:"role"`
 }

@@ -2,6 +2,7 @@ import { createStore } from "zustand/vanilla";
 import { PlayState } from "../types/player";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/shallow";
+import { exampleVideoId } from "../api/ws";
 
 type PlayerStoreState = {
   videoId: string;
@@ -11,8 +12,14 @@ type PlayerStoreState = {
 
 type PlayerStoreActions = {
   setVideoId: (nextVideoId: PlayerStoreState["videoId"]) => void;
-  setPlayState: (nextPlayState: PlayState) => void;
+
+  setPlayStatePlaying: (nextSecondsElapsed: PlayerStoreState["secondsElapsed"]) => void;
+  setPlayStatePaused: (nextSecondsElapsed: PlayerStoreState["secondsElapsed"]) => void;
+  setPlayStateEnded: (nextSecondsElapsed: PlayerStoreState["secondsElapsed"]) => void;
+  setPlayState: (nexPlayState: PlayState) => void;
+
   setSecondsElapsed: (nextSecondsElapsed: PlayerStoreState["secondsElapsed"]) => void;
+
   setPlayerState: (nextPlayerState: PlayerStoreState) => void;
   getPlayerState: () => PlayerStoreState;
 };
@@ -20,13 +27,28 @@ type PlayerStoreActions = {
 type PlayerStore = PlayerStoreState & { actions: PlayerStoreActions };
 
 export const playerStore = createStore<PlayerStore>()((set, get) => ({
-  videoId: "jNQXAC9IVRw",
+  videoId: exampleVideoId,
   playState: PlayState.UNSTARTED,
   secondsElapsed: -1,
   actions: {
     setVideoId: (nextVideoId) =>
       set(() => ({
         videoId: nextVideoId,
+      })),
+    setPlayStatePlaying: (nextSecondsElapsed) =>
+      set(() => ({
+        playState: PlayState.PLAYING,
+        secondsElapsed: nextSecondsElapsed,
+      })),
+    setPlayStatePaused: (nextSecondsElapsed) =>
+      set(() => ({
+        playState: PlayState.PAUSED,
+        secondsElapsed: nextSecondsElapsed,
+      })),
+    setPlayStateEnded: (nextSecondsElapsed) =>
+      set(() => ({
+        playState: PlayState.ENDED,
+        secondsElapsed: nextSecondsElapsed,
       })),
     setPlayState: (nextPlayState) =>
       set(() => ({

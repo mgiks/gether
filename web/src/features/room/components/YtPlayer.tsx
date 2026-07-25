@@ -1,17 +1,13 @@
 import YouTube from "react-youtube";
 import { useVideoId } from "../stores/playerStore.ts";
 import { useYtPlayerHandlers } from "../hooks/useYtPlayerHandlers.ts";
-import { useRef } from "react";
-import { useYtPlayerSync } from "../hooks/useYtPlayerSync.ts";
 
 export type YtPlayerProps = {
+  ref: React.RefObject<YouTube | null>;
   shown: boolean;
 };
 
-function YtPlayer({ shown }: YtPlayerProps) {
-  const ref = useRef<YouTube | null>(null);
-  useYtPlayerSync(ref);
-
+function YtPlayer({ ref, shown }: YtPlayerProps) {
   const videoId = useVideoId();
   const { onStateChange, onPlay, onPause, onEnd } = useYtPlayerHandlers(ref);
 

@@ -11,11 +11,11 @@ import {
   RoomEventYtVideoEnded,
 } from "../types/contracts";
 import type { WsMsgIncoming, WsMsgOutgoing } from "../types/ws";
-import { PlayState } from "../types/player";
 import { playerActions } from "../stores/playerStore";
 import { usersActions } from "../stores/usersStore";
 
 const ROOMS_WS_ENDPOINT = "/rooms/";
+export const exampleVideoId = "8HBDE-msUjw";
 
 export function connectToRoomWs(roomId: string, userName: string, entryToken: string) {
   const conn = new WebSocket(
@@ -26,14 +26,21 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
     const msg: WsMsgOutgoing = {
       type: RoomCmdSetYtVideo,
       data: {
-        video_id: "jNQXAC9IVRw",
+        video_id: exampleVideoId,
       },
     };
     conn.send(JSON.stringify(msg));
   });
 
-  const { setVideoId, setPlayState, setSecondsElapsed, setPlayerState, getPlayerState } =
-    playerActions();
+  const {
+    setVideoId,
+    setPlayStatePlaying,
+    setPlayStatePaused,
+    setPlayStateEnded,
+    setSecondsElapsed,
+    setPlayerState,
+    getPlayerState,
+  } = playerActions();
 
   const { setUsers } = usersActions();
 
@@ -46,16 +53,13 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
         setVideoId(msg.data.video_id);
         break;
       case RoomEventYtVideoPlayed:
-        setPlayState(PlayState.PLAYING);
-        setSecondsElapsed(msg.data.seconds_elapsed);
+        setPlayStatePlaying(msg.data.seconds_elapsed);
         break;
       case RoomEventYtVideoPaused:
-        setPlayState(PlayState.PAUSED);
-        setSecondsElapsed(msg.data.seconds_elapsed);
+        setPlayStatePaused(msg.data.seconds_elapsed);
         break;
       case RoomEventYtVideoEnded:
-        setPlayState(PlayState.ENDED);
-        setSecondsElapsed(msg.data.seconds_elapsed);
+        setPlayStateEnded(msg.data.seconds_elapsed);
         break;
       case RoomEventYtVideoSeeked:
         setSecondsElapsed(msg.data.second_to_seek_to);

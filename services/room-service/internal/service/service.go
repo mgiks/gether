@@ -13,7 +13,7 @@ import (
 	"github.com/mgiks/gether/shared/errs"
 	"github.com/mgiks/gether/shared/logging"
 	"github.com/mgiks/gether/shared/messaging"
-	"github.com/mgiks/gether/shared/types"
+	videoplaystate "github.com/mgiks/gether/shared/video-play-state"
 )
 
 type Service interface {
@@ -150,7 +150,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		}
 
 		msgType := contracts.RoomEventYtVideoSet
-		if err := room.PublishToViewers(ctx, msgType, data); err != nil {
+		if err := room.PublishToUsers(ctx, msgType, data); err != nil {
 			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 		}
 
@@ -160,7 +160,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
 		}
 
-		room.SetVideoPlayState(types.VideoPlaying, msg.Type)
+		room.SetVideoPlayState(videoplaystate.VideoPlaying, msg.Type)
 		room.SetVideoSecondsElapsed(payload.SecondsElapsed, msg.Type)
 
 		data, err := json.Marshal(contracts.RoomEventYtVideoPlayedData(payload))
@@ -179,7 +179,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
 		}
 
-		room.SetVideoPlayState(types.VideoPaused, msg.Type)
+		room.SetVideoPlayState(videoplaystate.VideoPaused, msg.Type)
 		room.SetVideoSecondsElapsed(payload.SecondsElapsed, msg.Type)
 
 		data, err := json.Marshal(contracts.RoomEvenYtVideoPausedData(payload))
@@ -198,7 +198,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
 		}
 
-		room.SetVideoPlayState(types.VideoEnded, msg.Type)
+		room.SetVideoPlayState(videoplaystate.VideoEnded, msg.Type)
 		room.SetVideoSecondsElapsed(payload.SecondsElapsed, msg.Type)
 
 		data, err := json.Marshal(contracts.RoomEventYtVideoEndedData(payload))

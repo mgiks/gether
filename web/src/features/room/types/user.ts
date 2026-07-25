@@ -1,5 +1,7 @@
 export type User = {
   id: string;
   name: string;
-  is_owner: boolean;
+  role: UserRole;
 };
+
+export type UserRole = "owner" | "viewer";
