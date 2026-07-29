@@ -239,6 +239,10 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to remove user: '%v'", err)
 		}
 
+		if room.UserCount() == 0 {
+			s.roomMngr.DeleteLiveRoom(msg.RoomId)
+		}
+
 	case contracts.RoomInfoPlayerState:
 		var payload contracts.RoomInfoPlayerStateData
 		if err := json.Unmarshal(msg.Data, &payload); err != nil {

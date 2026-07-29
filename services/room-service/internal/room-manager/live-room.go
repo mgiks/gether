@@ -104,6 +104,13 @@ func (r *liveRoom) RemoveUser(ctx context.Context, userId string) error {
 	return nil
 }
 
+func (r *liveRoom) UserCount() int {
+	r.usersState.mu.RLock()
+	defer r.usersState.mu.RUnlock()
+
+	return len(r.usersState.users)
+}
+
 func (r *liveRoom) SetVideoPlayState(val videoplaystate.VideoPlayState, msgType contracts.Contract) {
 	r.videoState.mu.Lock()
 	defer r.videoState.mu.Unlock()

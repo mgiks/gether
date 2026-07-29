@@ -12,6 +12,7 @@ import (
 type RoomManager interface {
 	NewLiveRoom(roomId, ownerId string, maxViewers int, logger DebugLogger, msgPublisher MessagePublisher) *liveRoom
 	GetLiveRoom(roomId string) (room *liveRoom, exists bool)
+	DeleteLiveRoom(roomId string)
 }
 
 type roomManager struct {
@@ -55,6 +56,13 @@ func (m *roomManager) GetLiveRoom(roomId string) (room *liveRoom, exists bool) {
 
 	room, exists = m.liveRooms[roomId]
 	return
+}
+
+func (m *roomManager) DeleteLiveRoom(roomId string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	delete(m.liveRooms, roomId)
 }
 
 func NewRoomManager() *roomManager {
