@@ -21,6 +21,8 @@ type Service interface {
 	GetRoomById(ctx context.Context, id string) (*store.Room, error)
 	JoinRoom(ctx context.Context, roomId, userId, userName string) error
 
+	SendChatMessage(ctx context.Context, roomId, userId, content string) (*store.ChatMessage, error)
+
 	ForgeRoomEntryToken(userId, roomId string) (string, error)
 	ValidateRoomEntryToken(token, roomId string) (tokenSubject string, err error)
 
@@ -35,7 +37,7 @@ type RoomMessage struct {
 }
 
 type service struct {
-	repo      store.RoomRepository
+	store     store.Store
 	logger    logging.Logger
 	msgBroker messaging.MessageBroker
 	roomMngr  roommanager.RoomManager
@@ -54,7 +56,7 @@ func (s service) CreateRoom(ctx context.Context, ownerId string, maxViewers int)
 		MaxViewers: maxViewers,
 	}
 
-	if err := s.repo.CreateRoom(ctx, room); err != nil {
+	if err := s.store.Room().Create(ctx, room); err != nil {
 		return nil, err
 	}
 
@@ -62,7 +64,7 @@ func (s service) CreateRoom(ctx context.Context, ownerId string, maxViewers int)
 }
 
 func (s service) GetRoomById(ctx context.Context, id string) (*store.Room, error) {
-	room, err := s.repo.GetRoomByID(ctx, id)
+	room, err := s.store.Room().GetByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -74,7 +76,7 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 	room, exists := s.roomMngr.GetLiveRoom(roomId)
 
 	if !exists {
-		r, err := s.repo.GetRoomByID(ctx, roomId)
+		r, err := s.store.Room().GetByID(ctx, roomId)
 		if err != nil {
 			return fmt.Errorf("failed to get room by id '%v': %w", roomId, err)
 		}
@@ -87,6 +89,35 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 	}
 
 	return nil
+}
+
+func (s service) SendChatMessage(ctx context.Context, roomId, userId, content string) (*store.ChatMessage, error) {
+	room, exists := s.roomMngr.GetLiveRoom(roomId)
+	if !exists {
+		return nil, fmt.Errorf("failed to get live room by id '%v'", roomId)
+	}
+
+	msg := &store.ChatMessage{
+		UserId:  userId,
+		RoomId:  roomId,
+		Content: content,
+	}
+
+	if err := s.store.ChatMessage().Create(ctx, msg); err != nil {
+		return nil, fmt.Errorf("failed to create chat message: %w", err)
+	}
+
+	data, err := json.Marshal(contracts.RoomEventChatMessageReceivedData{UserId: userId, Message: content})
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal message: %w", err)
+	}
+
+	msgType := contracts.RoomEventChatMessageReceived
+	if err := room.PublishToUsers(ctx, msgType, data); err != nil {
+		return nil, fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
+	}
+
+	return msg, nil
 }
 
 func (s service) ForgeRoomEntryToken(userId, roomId string) (string, error) {
@@ -281,9 +312,9 @@ func isMessageAllowed(msgType contracts.Contract, senderId string, room isOwnere
 	return false
 }
 
-func NewService(repo store.RoomRepository, roomMngr roommanager.RoomManager, logger logging.Logger, msgBroker messaging.MessageBroker, secret []byte) service {
+func NewService(store store.Store, roomMngr roommanager.RoomManager, logger logging.Logger, msgBroker messaging.MessageBroker, secret []byte) service {
 	return service{
-		repo:      repo,
+		store:     store,
 		logger:    logger,
 		msgBroker: msgBroker,
 		roomMngr:  roomMngr,

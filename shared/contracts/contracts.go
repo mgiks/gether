@@ -14,13 +14,14 @@ const (
 	RoomCmdSeekYtVideo  Contract = "room.cmd.seek_yt_video"
 	RoomCmdEndYtVideo   Contract = "room.cmd.end_yt_video"
 
-	RoomEventYtVideoSet       Contract = "room.event.yt_video_set"
-	RoomEventYtVideoPlayed    Contract = "room.event.yt_video_played"
-	RoomEventYtVideoPaused    Contract = "room.event.yt_video_paused"
-	RoomEventYtVideoSeeked    Contract = "room.event.yt_video_seeked"
-	RoomEventYtVideoEnded     Contract = "room.event.yt_video_ended"
-	RoomEventUsersUpdated     Contract = "room.event.users_updated"
-	RoomEventUserDisconnected Contract = "room.event.user_disconnected"
+	RoomEventYtVideoSet          Contract = "room.event.yt_video_set"
+	RoomEventYtVideoPlayed       Contract = "room.event.yt_video_played"
+	RoomEventYtVideoPaused       Contract = "room.event.yt_video_paused"
+	RoomEventYtVideoSeeked       Contract = "room.event.yt_video_seeked"
+	RoomEventYtVideoEnded        Contract = "room.event.yt_video_ended"
+	RoomEventChatMessageReceived Contract = "room.event.chat_message_received"
+	RoomEventUsersUpdated        Contract = "room.event.users_updated"
+	RoomEventUserDisconnected    Contract = "room.event.user_disconnected"
 
 	RoomQueryPlayerState Contract = "room.query.player_state"
 
@@ -65,6 +66,11 @@ type RoomEventYtVideoEndedData struct {
 
 type RoomEventYtVideoSeekedData struct {
 	SecondToSeekTo float64 `json:"second_to_seek_to"`
+}
+
+type RoomEventChatMessageReceivedData struct {
+	UserId  string `json:"user_id"`
+	Message string `json:"message"`
 }
 
 type RoomEventUsersUpdatedData struct {

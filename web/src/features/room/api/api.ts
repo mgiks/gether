@@ -27,7 +27,7 @@ export async function createRoomEntryToken(
   authToken: string,
 ) {
   return apiCall<CreateRoomEntryTokenResponse>(
-    `${BACKEND_API_URL}/${ROOMS_API_ENDPOINT}/${request.roomId}/entry-token`,
+    `${BACKEND_API_URL}/${ROOMS_API_ENDPOINT}/${request.roomId}/entry-tokens`,
     {
       method: "POST",
       credentials: "include",

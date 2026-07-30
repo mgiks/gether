@@ -128,6 +128,7 @@ const (
 
 	NotifyYtVideoStateChangedQueue = "notify_yt_video_state_changed_queue"
 	NotifyUserStateChangedQueue    = "notify_user_state_changed_queue"
+	NotifyMessageReceivedQueue     = "notify_message_received_queue"
 
 	QueryQueue = "query_queue"
 )
@@ -180,6 +181,14 @@ func (rmq rabbitMq) declareExchangesAndQueues() error {
 			contracts.RoomEventYtVideoEnded,
 			contracts.RoomEventYtVideoSeeked,
 			contracts.RoomInfoPlayerState,
+		},
+	))
+
+	errs = append(errs, rmq.declareAndBindQueue(
+		NotifyMessageReceivedQueue,
+		RoomExchange,
+		[]contracts.Contract{
+			contracts.RoomEventChatMessageReceived,
 		},
 	))
 

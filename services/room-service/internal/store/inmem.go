@@ -4,18 +4,32 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"time"
 
 	"github.com/google/uuid"
 )
 
 type InMemStore struct {
-	rooms map[string]*Room
-	mu    sync.Mutex
+	room        *room
+	chatMessage *chatMessage
 }
 
-func (s *InMemStore) CreateRoom(ctx context.Context, room *Room) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+func (s *InMemStore) Room() RoomRepository {
+	return s.room
+}
+
+func (s *InMemStore) ChatMessage() ChatMessageRepository {
+	return s.chatMessage
+}
+
+type room struct {
+	byId map[string]*Room
+	mu   sync.Mutex
+}
+
+func (r *room) Create(ctx context.Context, room *Room) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 
 	id, err := uuid.NewV7()
 	if err != nil {
@@ -23,17 +37,18 @@ func (s *InMemStore) CreateRoom(ctx context.Context, room *Room) error {
 	}
 
 	room.Id = id.String()
+	room.CreatedAt = time.Now().Format(time.RFC3339)
 
-	s.rooms[room.Id] = room
+	r.byId[room.Id] = room
 
 	return nil
 }
 
-func (s *InMemStore) GetRoomByID(ctx context.Context, id string) (Room, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+func (r *room) GetByID(ctx context.Context, id string) (Room, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 
-	room, exists := s.rooms[id]
+	room, exists := r.byId[id]
 	if !exists {
 		return Room{}, fmt.Errorf("no such room with id '%v'", id)
 	}
@@ -41,8 +56,33 @@ func (s *InMemStore) GetRoomByID(ctx context.Context, id string) (Room, error) {
 	return *room, nil
 }
 
+type chatMessage struct {
+	byRoomId map[string][]*ChatMessage
+	count    int64
+	mu       sync.Mutex
+}
+
+func (m *chatMessage) Create(ctx context.Context, message *ChatMessage) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	message.Id = m.count
+	m.count++
+
+	message.CreatedAt = time.Now().Format(time.RFC3339)
+
+	m.byRoomId[message.RoomId] = append(m.byRoomId[message.RoomId], message)
+	return nil
+}
+
 func NewInMemStore() *InMemStore {
 	return &InMemStore{
-		rooms: make(map[string]*Room),
+		room: &room{
+			byId: make(map[string]*Room),
+		},
+		chatMessage: &chatMessage{
+			count:    1,
+			byRoomId: make(map[string][]*ChatMessage),
+		},
 	}
 }

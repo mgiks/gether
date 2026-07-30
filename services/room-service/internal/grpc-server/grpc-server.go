@@ -50,6 +50,15 @@ func (s roomServiceServer) JoinRoom(ctx context.Context, r *roomPb.JoinRoomReque
 	return nil, nil
 }
 
+func (s roomServiceServer) SendChatMessage(ctx context.Context, r *roomPb.SendChatMessageRequest) (*roomPb.SendChatMessageResponse, error) {
+	msg, err := s.svc.SendChatMessage(ctx, r.GetRoomId(), r.GetUserId(), r.GetMessage())
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	return &roomPb.SendChatMessageResponse{ChatMessage: msg.ToProto()}, nil
+}
+
 func (s roomServiceServer) ForgeRoomEntryToken(ctx context.Context, r *roomPb.ForgeRoomEntryTokenRequest) (*roomPb.ForgeRoomEntryTokenResponse, error) {
 	token, err := s.svc.ForgeRoomEntryToken(r.UserId, r.RoomId)
 	if err != nil {

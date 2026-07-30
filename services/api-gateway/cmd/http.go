@@ -218,3 +218,51 @@ func (h transportHandler) handleCreateRoomEntryToken(w http.ResponseWriter, r *h
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }
+
+type sendChatMessagePayload struct {
+	Message string `json:"message"`
+}
+
+func (h transportHandler) handleSendChatMessage(w http.ResponseWriter, r *http.Request) {
+	roomId := r.PathValue("roomId")
+	if roomId == "" {
+		h.badRequestResponse(w, "'roomId' path value missing")
+		return
+	}
+
+	ctx := r.Context()
+
+	_, err := h.roomService.GetRoomById(ctx, &room.GetRoomByIdRequest{Id: roomId})
+	if err != nil {
+		fmt.Println(err)
+		h.badRequestResponse(w, "no such room exists")
+		return
+	}
+
+	userId, err := getUserIdFromContext(ctx)
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to get user id from context: %w", err))
+		return
+	}
+
+	var payload sendChatMessagePayload
+	if err := readJson(w, r, &payload); err != nil {
+		h.badRequestResponse(w, "invalid json")
+		return
+	}
+
+	resp, err := h.roomService.SendChatMessage(ctx, &room.SendChatMessageRequest{
+		RoomId:  roomId,
+		UserId:  userId,
+		Message: payload.Message,
+	})
+
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to send chat message: %w", err))
+		return
+	}
+
+	if err := jsonResponse(w, http.StatusCreated, resp); err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
+	}
+}

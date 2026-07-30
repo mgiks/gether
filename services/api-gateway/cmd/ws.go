@@ -26,6 +26,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 	queues := []string{
 		messaging.NotifyUserStateChangedQueue,
 		messaging.NotifyYtVideoStateChangedQueue,
+		messaging.NotifyMessageReceivedQueue,
 		messaging.QueryQueue,
 	}
 

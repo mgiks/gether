@@ -22,6 +22,7 @@ const (
 	RoomService_CreateRoom_FullMethodName             = "/room.RoomService/CreateRoom"
 	RoomService_GetRoomById_FullMethodName            = "/room.RoomService/GetRoomById"
 	RoomService_JoinRoom_FullMethodName               = "/room.RoomService/JoinRoom"
+	RoomService_SendChatMessage_FullMethodName        = "/room.RoomService/SendChatMessage"
 	RoomService_ForgeRoomEntryToken_FullMethodName    = "/room.RoomService/ForgeRoomEntryToken"
 	RoomService_ValidateRoomEntryToken_FullMethodName = "/room.RoomService/ValidateRoomEntryToken"
 )
@@ -33,6 +34,7 @@ type RoomServiceClient interface {
 	CreateRoom(ctx context.Context, in *CreateRoomRequest, opts ...grpc.CallOption) (*CreateRoomResponse, error)
 	GetRoomById(ctx context.Context, in *GetRoomByIdRequest, opts ...grpc.CallOption) (*GetRoomByIdResponse, error)
 	JoinRoom(ctx context.Context, in *JoinRoomRequest, opts ...grpc.CallOption) (*JoinRoomResponse, error)
+	SendChatMessage(ctx context.Context, in *SendChatMessageRequest, opts ...grpc.CallOption) (*SendChatMessageResponse, error)
 	ForgeRoomEntryToken(ctx context.Context, in *ForgeRoomEntryTokenRequest, opts ...grpc.CallOption) (*ForgeRoomEntryTokenResponse, error)
 	ValidateRoomEntryToken(ctx context.Context, in *ValidateRoomEntryTokenRequest, opts ...grpc.CallOption) (*ValidateRoomEntryTokenResponse, error)
 }
@@ -75,6 +77,16 @@ func (c *roomServiceClient) JoinRoom(ctx context.Context, in *JoinRoomRequest, o
 	return out, nil
 }
 
+func (c *roomServiceClient) SendChatMessage(ctx context.Context, in *SendChatMessageRequest, opts ...grpc.CallOption) (*SendChatMessageResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SendChatMessageResponse)
+	err := c.cc.Invoke(ctx, RoomService_SendChatMessage_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *roomServiceClient) ForgeRoomEntryToken(ctx context.Context, in *ForgeRoomEntryTokenRequest, opts ...grpc.CallOption) (*ForgeRoomEntryTokenResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ForgeRoomEntryTokenResponse)
@@ -102,6 +114,7 @@ type RoomServiceServer interface {
 	CreateRoom(context.Context, *CreateRoomRequest) (*CreateRoomResponse, error)
 	GetRoomById(context.Context, *GetRoomByIdRequest) (*GetRoomByIdResponse, error)
 	JoinRoom(context.Context, *JoinRoomRequest) (*JoinRoomResponse, error)
+	SendChatMessage(context.Context, *SendChatMessageRequest) (*SendChatMessageResponse, error)
 	ForgeRoomEntryToken(context.Context, *ForgeRoomEntryTokenRequest) (*ForgeRoomEntryTokenResponse, error)
 	ValidateRoomEntryToken(context.Context, *ValidateRoomEntryTokenRequest) (*ValidateRoomEntryTokenResponse, error)
 	mustEmbedUnimplementedRoomServiceServer()
@@ -122,6 +135,9 @@ func (UnimplementedRoomServiceServer) GetRoomById(context.Context, *GetRoomByIdR
 }
 func (UnimplementedRoomServiceServer) JoinRoom(context.Context, *JoinRoomRequest) (*JoinRoomResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method JoinRoom not implemented")
+}
+func (UnimplementedRoomServiceServer) SendChatMessage(context.Context, *SendChatMessageRequest) (*SendChatMessageResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SendChatMessage not implemented")
 }
 func (UnimplementedRoomServiceServer) ForgeRoomEntryToken(context.Context, *ForgeRoomEntryTokenRequest) (*ForgeRoomEntryTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ForgeRoomEntryToken not implemented")
@@ -204,6 +220,24 @@ func _RoomService_JoinRoom_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RoomService_SendChatMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SendChatMessageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RoomServiceServer).SendChatMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RoomService_SendChatMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RoomServiceServer).SendChatMessage(ctx, req.(*SendChatMessageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _RoomService_ForgeRoomEntryToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ForgeRoomEntryTokenRequest)
 	if err := dec(in); err != nil {
@@ -258,6 +292,10 @@ var RoomService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "JoinRoom",
 			Handler:    _RoomService_JoinRoom_Handler,
+		},
+		{
+			MethodName: "SendChatMessage",
+			Handler:    _RoomService_SendChatMessage_Handler,
 		},
 		{
 			MethodName: "ForgeRoomEntryToken",

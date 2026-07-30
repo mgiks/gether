@@ -301,6 +301,110 @@ func (*JoinRoomResponse) Descriptor() ([]byte, []int) {
 	return file_room_proto_rawDescGZIP(), []int{5}
 }
 
+type SendChatMessageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RoomId        string                 `protobuf:"bytes,1,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Message       string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendChatMessageRequest) Reset() {
+	*x = SendChatMessageRequest{}
+	mi := &file_room_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendChatMessageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendChatMessageRequest) ProtoMessage() {}
+
+func (x *SendChatMessageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_room_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendChatMessageRequest.ProtoReflect.Descriptor instead.
+func (*SendChatMessageRequest) Descriptor() ([]byte, []int) {
+	return file_room_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *SendChatMessageRequest) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *SendChatMessageRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *SendChatMessageRequest) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+type SendChatMessageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ChatMessage   *ChatMessage           `protobuf:"bytes,1,opt,name=chat_message,json=chatMessage,proto3" json:"chat_message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendChatMessageResponse) Reset() {
+	*x = SendChatMessageResponse{}
+	mi := &file_room_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendChatMessageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendChatMessageResponse) ProtoMessage() {}
+
+func (x *SendChatMessageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_room_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendChatMessageResponse.ProtoReflect.Descriptor instead.
+func (*SendChatMessageResponse) Descriptor() ([]byte, []int) {
+	return file_room_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *SendChatMessageResponse) GetChatMessage() *ChatMessage {
+	if x != nil {
+		return x.ChatMessage
+	}
+	return nil
+}
+
 type ForgeRoomEntryTokenRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RoomId        string                 `protobuf:"bytes,1,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
@@ -311,7 +415,7 @@ type ForgeRoomEntryTokenRequest struct {
 
 func (x *ForgeRoomEntryTokenRequest) Reset() {
 	*x = ForgeRoomEntryTokenRequest{}
-	mi := &file_room_proto_msgTypes[6]
+	mi := &file_room_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -323,7 +427,7 @@ func (x *ForgeRoomEntryTokenRequest) String() string {
 func (*ForgeRoomEntryTokenRequest) ProtoMessage() {}
 
 func (x *ForgeRoomEntryTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_room_proto_msgTypes[6]
+	mi := &file_room_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -336,7 +440,7 @@ func (x *ForgeRoomEntryTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForgeRoomEntryTokenRequest.ProtoReflect.Descriptor instead.
 func (*ForgeRoomEntryTokenRequest) Descriptor() ([]byte, []int) {
-	return file_room_proto_rawDescGZIP(), []int{6}
+	return file_room_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ForgeRoomEntryTokenRequest) GetRoomId() string {
@@ -362,7 +466,7 @@ type ForgeRoomEntryTokenResponse struct {
 
 func (x *ForgeRoomEntryTokenResponse) Reset() {
 	*x = ForgeRoomEntryTokenResponse{}
-	mi := &file_room_proto_msgTypes[7]
+	mi := &file_room_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -374,7 +478,7 @@ func (x *ForgeRoomEntryTokenResponse) String() string {
 func (*ForgeRoomEntryTokenResponse) ProtoMessage() {}
 
 func (x *ForgeRoomEntryTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_room_proto_msgTypes[7]
+	mi := &file_room_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -387,7 +491,7 @@ func (x *ForgeRoomEntryTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForgeRoomEntryTokenResponse.ProtoReflect.Descriptor instead.
 func (*ForgeRoomEntryTokenResponse) Descriptor() ([]byte, []int) {
-	return file_room_proto_rawDescGZIP(), []int{7}
+	return file_room_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ForgeRoomEntryTokenResponse) GetToken() string {
@@ -407,7 +511,7 @@ type ValidateRoomEntryTokenRequest struct {
 
 func (x *ValidateRoomEntryTokenRequest) Reset() {
 	*x = ValidateRoomEntryTokenRequest{}
-	mi := &file_room_proto_msgTypes[8]
+	mi := &file_room_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -419,7 +523,7 @@ func (x *ValidateRoomEntryTokenRequest) String() string {
 func (*ValidateRoomEntryTokenRequest) ProtoMessage() {}
 
 func (x *ValidateRoomEntryTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_room_proto_msgTypes[8]
+	mi := &file_room_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -432,7 +536,7 @@ func (x *ValidateRoomEntryTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateRoomEntryTokenRequest.ProtoReflect.Descriptor instead.
 func (*ValidateRoomEntryTokenRequest) Descriptor() ([]byte, []int) {
-	return file_room_proto_rawDescGZIP(), []int{8}
+	return file_room_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ValidateRoomEntryTokenRequest) GetToken() string {
@@ -458,7 +562,7 @@ type ValidateRoomEntryTokenResponse struct {
 
 func (x *ValidateRoomEntryTokenResponse) Reset() {
 	*x = ValidateRoomEntryTokenResponse{}
-	mi := &file_room_proto_msgTypes[9]
+	mi := &file_room_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -470,7 +574,7 @@ func (x *ValidateRoomEntryTokenResponse) String() string {
 func (*ValidateRoomEntryTokenResponse) ProtoMessage() {}
 
 func (x *ValidateRoomEntryTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_room_proto_msgTypes[9]
+	mi := &file_room_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -483,7 +587,7 @@ func (x *ValidateRoomEntryTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateRoomEntryTokenResponse.ProtoReflect.Descriptor instead.
 func (*ValidateRoomEntryTokenResponse) Descriptor() ([]byte, []int) {
-	return file_room_proto_rawDescGZIP(), []int{9}
+	return file_room_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ValidateRoomEntryTokenResponse) GetTokenSubject() string {
@@ -506,7 +610,7 @@ type Room struct {
 
 func (x *Room) Reset() {
 	*x = Room{}
-	mi := &file_room_proto_msgTypes[10]
+	mi := &file_room_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -518,7 +622,7 @@ func (x *Room) String() string {
 func (*Room) ProtoMessage() {}
 
 func (x *Room) ProtoReflect() protoreflect.Message {
-	mi := &file_room_proto_msgTypes[10]
+	mi := &file_room_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -531,7 +635,7 @@ func (x *Room) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Room.ProtoReflect.Descriptor instead.
 func (*Room) Descriptor() ([]byte, []int) {
-	return file_room_proto_rawDescGZIP(), []int{10}
+	return file_room_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *Room) GetId() string {
@@ -569,6 +673,82 @@ func (x *Room) GetCreatedAt() string {
 	return ""
 }
 
+type ChatMessage struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	RoomId        string                 `protobuf:"bytes,3,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	Content       string                 `protobuf:"bytes,4,opt,name=content,proto3" json:"content,omitempty"`
+	CreatedAt     string                 `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChatMessage) Reset() {
+	*x = ChatMessage{}
+	mi := &file_room_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChatMessage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChatMessage) ProtoMessage() {}
+
+func (x *ChatMessage) ProtoReflect() protoreflect.Message {
+	mi := &file_room_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChatMessage.ProtoReflect.Descriptor instead.
+func (*ChatMessage) Descriptor() ([]byte, []int) {
+	return file_room_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ChatMessage) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *ChatMessage) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *ChatMessage) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *ChatMessage) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+func (x *ChatMessage) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
 var File_room_proto protoreflect.FileDescriptor
 
 const file_room_proto_rawDesc = "" +
@@ -591,7 +771,13 @@ const file_room_proto_rawDesc = "" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n" +
 	"\tuser_name\x18\x03 \x01(\tR\buserName\"\x12\n" +
-	"\x10JoinRoomResponse\"N\n" +
+	"\x10JoinRoomResponse\"d\n" +
+	"\x16SendChatMessageRequest\x12\x17\n" +
+	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\"O\n" +
+	"\x17SendChatMessageResponse\x124\n" +
+	"\fchat_message\x18\x01 \x01(\v2\x11.room.ChatMessageR\vchatMessage\"N\n" +
 	"\x1aForgeRoomEntryTokenRequest\x12\x17\n" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\"3\n" +
@@ -609,12 +795,20 @@ const file_room_proto_rawDesc = "" +
 	"maxViewers\x12\x1b\n" +
 	"\troom_code\x18\x04 \x01(\tR\broomCode\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x05 \x01(\tR\tcreatedAt2\x8e\x03\n" +
+	"created_at\x18\x05 \x01(\tR\tcreatedAt\"\x88\x01\n" +
+	"\vChatMessage\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x17\n" +
+	"\aroom_id\x18\x03 \x01(\tR\x06roomId\x12\x18\n" +
+	"\acontent\x18\x04 \x01(\tR\acontent\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\x05 \x01(\tR\tcreatedAt2\xde\x03\n" +
 	"\vRoomService\x12?\n" +
 	"\n" +
 	"CreateRoom\x12\x17.room.CreateRoomRequest\x1a\x18.room.CreateRoomResponse\x12B\n" +
 	"\vGetRoomById\x12\x18.room.GetRoomByIdRequest\x1a\x19.room.GetRoomByIdResponse\x129\n" +
-	"\bJoinRoom\x12\x15.room.JoinRoomRequest\x1a\x16.room.JoinRoomResponse\x12Z\n" +
+	"\bJoinRoom\x12\x15.room.JoinRoomRequest\x1a\x16.room.JoinRoomResponse\x12N\n" +
+	"\x0fSendChatMessage\x12\x1c.room.SendChatMessageRequest\x1a\x1d.room.SendChatMessageResponse\x12Z\n" +
 	"\x13ForgeRoomEntryToken\x12 .room.ForgeRoomEntryTokenRequest\x1a!.room.ForgeRoomEntryTokenResponse\x12c\n" +
 	"\x16ValidateRoomEntryToken\x12#.room.ValidateRoomEntryTokenRequest\x1a$.room.ValidateRoomEntryTokenResponseB\x13Z\x11shared/proto/roomb\x06proto3"
 
@@ -630,7 +824,7 @@ func file_room_proto_rawDescGZIP() []byte {
 	return file_room_proto_rawDescData
 }
 
-var file_room_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_room_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_room_proto_goTypes = []any{
 	(*CreateRoomRequest)(nil),              // 0: room.CreateRoomRequest
 	(*CreateRoomResponse)(nil),             // 1: room.CreateRoomResponse
@@ -638,30 +832,36 @@ var file_room_proto_goTypes = []any{
 	(*GetRoomByIdResponse)(nil),            // 3: room.GetRoomByIdResponse
 	(*JoinRoomRequest)(nil),                // 4: room.JoinRoomRequest
 	(*JoinRoomResponse)(nil),               // 5: room.JoinRoomResponse
-	(*ForgeRoomEntryTokenRequest)(nil),     // 6: room.ForgeRoomEntryTokenRequest
-	(*ForgeRoomEntryTokenResponse)(nil),    // 7: room.ForgeRoomEntryTokenResponse
-	(*ValidateRoomEntryTokenRequest)(nil),  // 8: room.ValidateRoomEntryTokenRequest
-	(*ValidateRoomEntryTokenResponse)(nil), // 9: room.ValidateRoomEntryTokenResponse
-	(*Room)(nil),                           // 10: room.Room
+	(*SendChatMessageRequest)(nil),         // 6: room.SendChatMessageRequest
+	(*SendChatMessageResponse)(nil),        // 7: room.SendChatMessageResponse
+	(*ForgeRoomEntryTokenRequest)(nil),     // 8: room.ForgeRoomEntryTokenRequest
+	(*ForgeRoomEntryTokenResponse)(nil),    // 9: room.ForgeRoomEntryTokenResponse
+	(*ValidateRoomEntryTokenRequest)(nil),  // 10: room.ValidateRoomEntryTokenRequest
+	(*ValidateRoomEntryTokenResponse)(nil), // 11: room.ValidateRoomEntryTokenResponse
+	(*Room)(nil),                           // 12: room.Room
+	(*ChatMessage)(nil),                    // 13: room.ChatMessage
 }
 var file_room_proto_depIdxs = []int32{
-	10, // 0: room.CreateRoomResponse.room:type_name -> room.Room
-	10, // 1: room.GetRoomByIdResponse.room:type_name -> room.Room
-	0,  // 2: room.RoomService.CreateRoom:input_type -> room.CreateRoomRequest
-	2,  // 3: room.RoomService.GetRoomById:input_type -> room.GetRoomByIdRequest
-	4,  // 4: room.RoomService.JoinRoom:input_type -> room.JoinRoomRequest
-	6,  // 5: room.RoomService.ForgeRoomEntryToken:input_type -> room.ForgeRoomEntryTokenRequest
-	8,  // 6: room.RoomService.ValidateRoomEntryToken:input_type -> room.ValidateRoomEntryTokenRequest
-	1,  // 7: room.RoomService.CreateRoom:output_type -> room.CreateRoomResponse
-	3,  // 8: room.RoomService.GetRoomById:output_type -> room.GetRoomByIdResponse
-	5,  // 9: room.RoomService.JoinRoom:output_type -> room.JoinRoomResponse
-	7,  // 10: room.RoomService.ForgeRoomEntryToken:output_type -> room.ForgeRoomEntryTokenResponse
-	9,  // 11: room.RoomService.ValidateRoomEntryToken:output_type -> room.ValidateRoomEntryTokenResponse
-	7,  // [7:12] is the sub-list for method output_type
-	2,  // [2:7] is the sub-list for method input_type
-	2,  // [2:2] is the sub-list for extension type_name
-	2,  // [2:2] is the sub-list for extension extendee
-	0,  // [0:2] is the sub-list for field type_name
+	12, // 0: room.CreateRoomResponse.room:type_name -> room.Room
+	12, // 1: room.GetRoomByIdResponse.room:type_name -> room.Room
+	13, // 2: room.SendChatMessageResponse.chat_message:type_name -> room.ChatMessage
+	0,  // 3: room.RoomService.CreateRoom:input_type -> room.CreateRoomRequest
+	2,  // 4: room.RoomService.GetRoomById:input_type -> room.GetRoomByIdRequest
+	4,  // 5: room.RoomService.JoinRoom:input_type -> room.JoinRoomRequest
+	6,  // 6: room.RoomService.SendChatMessage:input_type -> room.SendChatMessageRequest
+	8,  // 7: room.RoomService.ForgeRoomEntryToken:input_type -> room.ForgeRoomEntryTokenRequest
+	10, // 8: room.RoomService.ValidateRoomEntryToken:input_type -> room.ValidateRoomEntryTokenRequest
+	1,  // 9: room.RoomService.CreateRoom:output_type -> room.CreateRoomResponse
+	3,  // 10: room.RoomService.GetRoomById:output_type -> room.GetRoomByIdResponse
+	5,  // 11: room.RoomService.JoinRoom:output_type -> room.JoinRoomResponse
+	7,  // 12: room.RoomService.SendChatMessage:output_type -> room.SendChatMessageResponse
+	9,  // 13: room.RoomService.ForgeRoomEntryToken:output_type -> room.ForgeRoomEntryTokenResponse
+	11, // 14: room.RoomService.ValidateRoomEntryToken:output_type -> room.ValidateRoomEntryTokenResponse
+	9,  // [9:15] is the sub-list for method output_type
+	3,  // [3:9] is the sub-list for method input_type
+	3,  // [3:3] is the sub-list for extension type_name
+	3,  // [3:3] is the sub-list for extension extendee
+	0,  // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_room_proto_init() }
@@ -675,7 +875,7 @@ func file_room_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_room_proto_rawDesc), len(file_room_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
