@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"time"
 
@@ -12,9 +11,11 @@ import (
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 	"github.com/mgiks/gether/shared/contracts"
-	"github.com/mgiks/gether/shared/errs"
 	"github.com/mgiks/gether/shared/messaging"
 	"github.com/mgiks/gether/shared/proto/room"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type wsMsg struct {
@@ -62,16 +63,18 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 		})
 
 		if err != nil {
-			switch {
-			case errors.Is(err, errs.ErrGrpcInvalidToken):
-				h.unauthorizedResponse(w, errs.ErrInvalidToken.Error())
-			case errors.Is(err, errs.ErrGrpcExpiredToken):
-				h.unauthorizedResponse(w, errs.ErrExpiredToken.Error())
-			case errors.Is(err, errs.ErrGrpcTokenRoomMismatch):
-				h.unauthorizedResponse(w, errs.ErrTokenRoomMismatch.Error())
+			s, ok := status.FromError(err)
+			if !ok {
+				h.internalServerError(w, r, fmt.Errorf("incorrect grpc error format"))
+			}
+
+			switch s.Code() {
+			case codes.FailedPrecondition:
+				h.unauthorizedResponse(w, s.Message())
 			default:
 				h.internalServerError(w, r, fmt.Errorf("failed to validate room entry token: %w", err))
 			}
+
 			return
 		}
 

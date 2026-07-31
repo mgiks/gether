@@ -73,11 +73,9 @@ func (s roomServiceServer) ValidateRoomEntryToken(ctx context.Context, r *roomPb
 	if err != nil {
 		switch err {
 		case errs.ErrInvalidToken:
-			return nil, errs.ErrGrpcInvalidToken
 		case errs.ErrExpiredToken:
-			return nil, errs.ErrGrpcExpiredToken
-		case errs.ErrTokenRoomMismatch:
-			return nil, errs.ErrGrpcTokenRoomMismatch
+		case service.ErrTokenRoomMismatch:
+			return nil, status.Error(codes.FailedPrecondition, err.Error())
 		default:
 			return nil, status.Error(codes.Internal, err.Error())
 		}

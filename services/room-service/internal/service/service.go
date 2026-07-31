@@ -16,6 +16,8 @@ import (
 	videoplaystate "github.com/mgiks/gether/shared/video-play-state"
 )
 
+var ErrTokenRoomMismatch = fmt.Errorf("token is not meant for this room")
+
 type Service interface {
 	CreateRoom(ctx context.Context, ownerId string, maxViewers int) (*store.Room, error)
 	GetRoomById(ctx context.Context, id string) (*store.Room, error)
@@ -136,7 +138,7 @@ func (s service) ValidateRoomEntryToken(token, roomId string) (tokenSubject stri
 	}
 
 	if claims.RoomId != roomId {
-		return "", errs.ErrTokenRoomMismatch
+		return "", ErrTokenRoomMismatch
 	}
 
 	exp, err := claims.GetExpirationTime()

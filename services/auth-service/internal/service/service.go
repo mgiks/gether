@@ -13,6 +13,8 @@ import (
 	authPb "github.com/mgiks/gether/shared/proto/auth"
 )
 
+var ErrInvalidCredentials = fmt.Errorf("invalid credentials")
+
 const userAccessTokenExpiresIn = time.Minute * 4
 
 type Service interface {
@@ -100,7 +102,7 @@ func (s service) ForgeUserTokenPair(ctx context.Context, email, password string)
 	}
 
 	if err := user.Password.CheckPassword(password); err != nil {
-		return AccessToken{}, RefreshToken{}, errs.ErrInvalidCredentials
+		return AccessToken{}, RefreshToken{}, ErrInvalidCredentials
 	}
 
 	expiresIn := userAccessTokenExpiresIn

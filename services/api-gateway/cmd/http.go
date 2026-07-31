@@ -1,14 +1,14 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"net/http"
 	"time"
 
-	"github.com/mgiks/gether/shared/errs"
 	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type createRoomPayload struct {
@@ -146,20 +146,22 @@ func (h transportHandler) handleRefreshAcessToken(w http.ResponseWriter, r *http
 		RefreshToken: cookie.Value,
 	})
 
-	if err != nil {
-		switch {
-		case errors.Is(err, errs.ErrGrpcInvalidToken):
-			h.unauthorizedResponse(w, errs.ErrInvalidToken.Error())
-		case errors.Is(err, errs.ErrGrpcExpiredToken):
-			h.unauthorizedResponse(w, errs.ErrExpiredToken.Error())
-		default:
-			h.internalServerError(w, r, fmt.Errorf("failed to refresh access token: %w", err))
+	if err == nil {
+		if err := jsonResponse(w, http.StatusCreated, accessTokenPayload{AccessToken: resp.AccessToken.GetValue()}); err != nil {
+			h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 		}
-		return
 	}
 
-	if err := jsonResponse(w, http.StatusCreated, accessTokenPayload{AccessToken: resp.AccessToken.GetValue()}); err != nil {
-		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
+	s, ok := status.FromError(err)
+	if !ok {
+		h.internalServerError(w, r, fmt.Errorf("incorrect grpc error format"))
+	}
+
+	switch s.Code() {
+	case codes.FailedPrecondition:
+		h.unauthorizedResponse(w, s.String())
+	default:
+		h.internalServerError(w, r, fmt.Errorf("failed to refresh access token: %w", err))
 	}
 }
 

@@ -2,13 +2,14 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/http"
 	"strings"
 
-	"github.com/mgiks/gether/shared/errs"
 	"github.com/mgiks/gether/shared/proto/auth"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type userIdKeyType string
@@ -35,11 +36,14 @@ func (h transportHandler) authMiddleware(handler http.HandlerFunc) http.HandlerF
 
 		resp, err := h.authService.ValidateAccessToken(ctx, &auth.ValidateAccessTokenRequest{Token: token})
 		if err != nil {
-			switch {
-			case errors.Is(err, errs.ErrGrpcInvalidToken):
-				h.writeUnauthorizedStatus(w, errs.ErrInvalidToken.Error())
-			case errors.Is(err, errs.ErrGrpcExpiredToken):
-				h.writeUnauthorizedStatus(w, errs.ErrExpiredToken.Error())
+			s, ok := status.FromError(err)
+			if !ok {
+				h.internalServerError(w, r, fmt.Errorf("incorrect grpc error format"))
+			}
+
+			switch s.Code() {
+			case codes.FailedPrecondition:
+				h.writeUnauthorizedStatus(w, s.Message())
 			default:
 				h.internalServerError(w, r, fmt.Errorf("failed to validate access token: %w", err))
 			}
