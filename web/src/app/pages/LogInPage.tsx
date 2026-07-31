@@ -6,6 +6,17 @@ function LogInPage() {
   const { navigateToMain, navigateToSignUp } = usePageNavigate();
   const { logInHandler } = useLogIn();
 
+  const onSubmit: React.SubmitEventHandler<HTMLFormElement> = (ev) => {
+    ev.preventDefault();
+
+    const formData = new FormData(ev.target);
+
+    const email = formData.get("email")?.toString();
+    const password = formData.get("password")?.toString();
+
+    logInHandler(email, password);
+  };
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -21,7 +32,7 @@ function LogInPage() {
       <main className={styles.main}>
         <div className={styles["signup-card"]}>
           <h1>Log In</h1>
-          <form className={styles.form} onSubmit={logInHandler}>
+          <form className={styles.form} onSubmit={onSubmit}>
             <input type="email" name="email" placeholder="Email" className={styles.form__field} />
             <input
               type="password"

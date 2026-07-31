@@ -301,7 +301,7 @@ func (*JoinRoomResponse) Descriptor() ([]byte, []int) {
 	return file_room_proto_rawDescGZIP(), []int{5}
 }
 
-type SendChatMessageRequest struct {
+type CreateChatMessageRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RoomId        string                 `protobuf:"bytes,1,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
 	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -310,20 +310,20 @@ type SendChatMessageRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SendChatMessageRequest) Reset() {
-	*x = SendChatMessageRequest{}
+func (x *CreateChatMessageRequest) Reset() {
+	*x = CreateChatMessageRequest{}
 	mi := &file_room_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SendChatMessageRequest) String() string {
+func (x *CreateChatMessageRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SendChatMessageRequest) ProtoMessage() {}
+func (*CreateChatMessageRequest) ProtoMessage() {}
 
-func (x *SendChatMessageRequest) ProtoReflect() protoreflect.Message {
+func (x *CreateChatMessageRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_room_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -335,53 +335,53 @@ func (x *SendChatMessageRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SendChatMessageRequest.ProtoReflect.Descriptor instead.
-func (*SendChatMessageRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateChatMessageRequest.ProtoReflect.Descriptor instead.
+func (*CreateChatMessageRequest) Descriptor() ([]byte, []int) {
 	return file_room_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *SendChatMessageRequest) GetRoomId() string {
+func (x *CreateChatMessageRequest) GetRoomId() string {
 	if x != nil {
 		return x.RoomId
 	}
 	return ""
 }
 
-func (x *SendChatMessageRequest) GetUserId() string {
+func (x *CreateChatMessageRequest) GetUserId() string {
 	if x != nil {
 		return x.UserId
 	}
 	return ""
 }
 
-func (x *SendChatMessageRequest) GetMessage() string {
+func (x *CreateChatMessageRequest) GetMessage() string {
 	if x != nil {
 		return x.Message
 	}
 	return ""
 }
 
-type SendChatMessageResponse struct {
+type CreateChatMessageResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ChatMessage   *ChatMessage           `protobuf:"bytes,1,opt,name=chat_message,json=chatMessage,proto3" json:"chat_message,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SendChatMessageResponse) Reset() {
-	*x = SendChatMessageResponse{}
+func (x *CreateChatMessageResponse) Reset() {
+	*x = CreateChatMessageResponse{}
 	mi := &file_room_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SendChatMessageResponse) String() string {
+func (x *CreateChatMessageResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SendChatMessageResponse) ProtoMessage() {}
+func (*CreateChatMessageResponse) ProtoMessage() {}
 
-func (x *SendChatMessageResponse) ProtoReflect() protoreflect.Message {
+func (x *CreateChatMessageResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_room_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -393,12 +393,12 @@ func (x *SendChatMessageResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SendChatMessageResponse.ProtoReflect.Descriptor instead.
-func (*SendChatMessageResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateChatMessageResponse.ProtoReflect.Descriptor instead.
+func (*CreateChatMessageResponse) Descriptor() ([]byte, []int) {
 	return file_room_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *SendChatMessageResponse) GetChatMessage() *ChatMessage {
+func (x *CreateChatMessageResponse) GetChatMessage() *ChatMessage {
 	if x != nil {
 		return x.ChatMessage
 	}
@@ -771,12 +771,12 @@ const file_room_proto_rawDesc = "" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n" +
 	"\tuser_name\x18\x03 \x01(\tR\buserName\"\x12\n" +
-	"\x10JoinRoomResponse\"d\n" +
-	"\x16SendChatMessageRequest\x12\x17\n" +
+	"\x10JoinRoomResponse\"f\n" +
+	"\x18CreateChatMessageRequest\x12\x17\n" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\"O\n" +
-	"\x17SendChatMessageResponse\x124\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\"Q\n" +
+	"\x19CreateChatMessageResponse\x124\n" +
 	"\fchat_message\x18\x01 \x01(\v2\x11.room.ChatMessageR\vchatMessage\"N\n" +
 	"\x1aForgeRoomEntryTokenRequest\x12\x17\n" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
@@ -802,13 +802,13 @@ const file_room_proto_rawDesc = "" +
 	"\aroom_id\x18\x03 \x01(\tR\x06roomId\x12\x18\n" +
 	"\acontent\x18\x04 \x01(\tR\acontent\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x05 \x01(\tR\tcreatedAt2\xde\x03\n" +
+	"created_at\x18\x05 \x01(\tR\tcreatedAt2\xe4\x03\n" +
 	"\vRoomService\x12?\n" +
 	"\n" +
 	"CreateRoom\x12\x17.room.CreateRoomRequest\x1a\x18.room.CreateRoomResponse\x12B\n" +
 	"\vGetRoomById\x12\x18.room.GetRoomByIdRequest\x1a\x19.room.GetRoomByIdResponse\x129\n" +
-	"\bJoinRoom\x12\x15.room.JoinRoomRequest\x1a\x16.room.JoinRoomResponse\x12N\n" +
-	"\x0fSendChatMessage\x12\x1c.room.SendChatMessageRequest\x1a\x1d.room.SendChatMessageResponse\x12Z\n" +
+	"\bJoinRoom\x12\x15.room.JoinRoomRequest\x1a\x16.room.JoinRoomResponse\x12T\n" +
+	"\x11CreateChatMessage\x12\x1e.room.CreateChatMessageRequest\x1a\x1f.room.CreateChatMessageResponse\x12Z\n" +
 	"\x13ForgeRoomEntryToken\x12 .room.ForgeRoomEntryTokenRequest\x1a!.room.ForgeRoomEntryTokenResponse\x12c\n" +
 	"\x16ValidateRoomEntryToken\x12#.room.ValidateRoomEntryTokenRequest\x1a$.room.ValidateRoomEntryTokenResponseB\x13Z\x11shared/proto/roomb\x06proto3"
 
@@ -832,8 +832,8 @@ var file_room_proto_goTypes = []any{
 	(*GetRoomByIdResponse)(nil),            // 3: room.GetRoomByIdResponse
 	(*JoinRoomRequest)(nil),                // 4: room.JoinRoomRequest
 	(*JoinRoomResponse)(nil),               // 5: room.JoinRoomResponse
-	(*SendChatMessageRequest)(nil),         // 6: room.SendChatMessageRequest
-	(*SendChatMessageResponse)(nil),        // 7: room.SendChatMessageResponse
+	(*CreateChatMessageRequest)(nil),       // 6: room.CreateChatMessageRequest
+	(*CreateChatMessageResponse)(nil),      // 7: room.CreateChatMessageResponse
 	(*ForgeRoomEntryTokenRequest)(nil),     // 8: room.ForgeRoomEntryTokenRequest
 	(*ForgeRoomEntryTokenResponse)(nil),    // 9: room.ForgeRoomEntryTokenResponse
 	(*ValidateRoomEntryTokenRequest)(nil),  // 10: room.ValidateRoomEntryTokenRequest
@@ -844,17 +844,17 @@ var file_room_proto_goTypes = []any{
 var file_room_proto_depIdxs = []int32{
 	12, // 0: room.CreateRoomResponse.room:type_name -> room.Room
 	12, // 1: room.GetRoomByIdResponse.room:type_name -> room.Room
-	13, // 2: room.SendChatMessageResponse.chat_message:type_name -> room.ChatMessage
+	13, // 2: room.CreateChatMessageResponse.chat_message:type_name -> room.ChatMessage
 	0,  // 3: room.RoomService.CreateRoom:input_type -> room.CreateRoomRequest
 	2,  // 4: room.RoomService.GetRoomById:input_type -> room.GetRoomByIdRequest
 	4,  // 5: room.RoomService.JoinRoom:input_type -> room.JoinRoomRequest
-	6,  // 6: room.RoomService.SendChatMessage:input_type -> room.SendChatMessageRequest
+	6,  // 6: room.RoomService.CreateChatMessage:input_type -> room.CreateChatMessageRequest
 	8,  // 7: room.RoomService.ForgeRoomEntryToken:input_type -> room.ForgeRoomEntryTokenRequest
 	10, // 8: room.RoomService.ValidateRoomEntryToken:input_type -> room.ValidateRoomEntryTokenRequest
 	1,  // 9: room.RoomService.CreateRoom:output_type -> room.CreateRoomResponse
 	3,  // 10: room.RoomService.GetRoomById:output_type -> room.GetRoomByIdResponse
 	5,  // 11: room.RoomService.JoinRoom:output_type -> room.JoinRoomResponse
-	7,  // 12: room.RoomService.SendChatMessage:output_type -> room.SendChatMessageResponse
+	7,  // 12: room.RoomService.CreateChatMessage:output_type -> room.CreateChatMessageResponse
 	9,  // 13: room.RoomService.ForgeRoomEntryToken:output_type -> room.ForgeRoomEntryTokenResponse
 	11, // 14: room.RoomService.ValidateRoomEntryToken:output_type -> room.ValidateRoomEntryTokenResponse
 	9,  // [9:15] is the sub-list for method output_type

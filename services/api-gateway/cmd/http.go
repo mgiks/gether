@@ -225,7 +225,7 @@ type sendChatMessagePayload struct {
 	Message string `json:"message"`
 }
 
-func (h transportHandler) handleSendChatMessage(w http.ResponseWriter, r *http.Request) {
+func (h transportHandler) handleCreateChatMessage(w http.ResponseWriter, r *http.Request) {
 	roomId := r.PathValue("roomId")
 	if roomId == "" {
 		h.badRequestResponse(w, "'roomId' path value missing")
@@ -253,7 +253,7 @@ func (h transportHandler) handleSendChatMessage(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	resp, err := h.roomService.SendChatMessage(ctx, &room.SendChatMessageRequest{
+	resp, err := h.roomService.CreateChatMessage(ctx, &room.CreateChatMessageRequest{
 		RoomId:  roomId,
 		UserId:  userId,
 		Message: payload.Message,

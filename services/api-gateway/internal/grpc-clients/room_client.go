@@ -33,8 +33,8 @@ func (c roomServiceClient) JoinRoom(ctx context.Context, in *pb.JoinRoomRequest,
 	return c.rsc.JoinRoom(ctx, in, opts...)
 }
 
-func (c roomServiceClient) SendChatMessage(ctx context.Context, in *pb.SendChatMessageRequest, opts ...grpc.CallOption) (*pb.SendChatMessageResponse, error) {
-	return c.rsc.SendChatMessage(ctx, in, opts...)
+func (c roomServiceClient) CreateChatMessage(ctx context.Context, in *pb.CreateChatMessageRequest, opts ...grpc.CallOption) (*pb.CreateChatMessageResponse, error) {
+	return c.rsc.CreateChatMessage(ctx, in, opts...)
 }
 
 func (c roomServiceClient) ForgeRoomEntryToken(ctx context.Context, in *pb.ForgeRoomEntryTokenRequest, opts ...grpc.CallOption) (*pb.ForgeRoomEntryTokenResponse, error) {

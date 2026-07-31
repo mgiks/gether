@@ -1,0 +1,17 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  &__messages {
+    height: 100%;
+    border: 1px solid red;
+  }
+
+  &__input {
+    height: 40px;
+    display: flex;
+    outline: none;
+    width: 100%;
+  }
+}

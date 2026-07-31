@@ -8,14 +8,7 @@ export function useLogIn() {
   const { setAuthToken } = useAuthToken();
   const { setIsLoggedIn } = authActions();
 
-  const logInHandler: React.SubmitEventHandler<HTMLFormElement> = async (ev) => {
-    ev.preventDefault();
-
-    const formData = new FormData(ev.target);
-
-    const email = formData.get("email")?.toString();
-    const password = formData.get("password")?.toString();
-
+  const logInHandler = async (email: string | undefined, password: string | undefined) => {
     if (!email || !password) {
       return;
     }

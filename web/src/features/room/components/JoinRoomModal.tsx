@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import "./JoinRoomModal.scss";
+import styles from "./JoinRoomModal.module.scss";
 import { useJoinRoom } from "../hooks/useJoinRoom";
 import { getRandomUserName } from "../utils/getRandomUserName";
 
@@ -39,11 +39,11 @@ function JoinRoomModal({ roomId, onJoin }: JoinRoomModalProps) {
   }, []);
 
   return (
-    <dialog ref={ref} closedby="any" className="modal" onClose={onClose}>
-      <div className="modal__header">
+    <dialog ref={ref} closedby="any" className={styles.modal} onClose={onClose}>
+      <div className={styles.modal__header}>
         <p>Join Room</p>
       </div>
-      <form ref={formRef} className="modal__body" method="dialog" onSubmit={onSubmit}>
+      <form ref={formRef} className={styles.modal__body} method="dialog" onSubmit={onSubmit}>
         <input type="text" name="userName" placeholder="Username" />
         <button type="submit">Join</button>
       </form>

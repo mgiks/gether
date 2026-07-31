@@ -8,11 +8,12 @@ import { usePlayerSync } from "../../features/room/hooks/usePlayerSync";
 import type YouTube from "react-youtube";
 import { ytPlayer } from "../../features/room/utils/ytPlayer";
 import { useWs } from "../../features/room/hooks/useWs";
+import Chat from "../../features/room/components/Chat";
 
 function RoomPage() {
   const { roomId } = useParams();
   const ytPlayerRef = useRef<YouTube | null>(null);
-  const [playerShown, setPlayerShown] = useState(false);
+  const [roomComponentsShown, setRoomComponentsShown] = useState(false);
   const { closeWsConn } = useWs();
 
   usePlayerSync(ytPlayer(ytPlayerRef));
@@ -24,11 +25,16 @@ function RoomPage() {
   return (
     roomId && (
       <div className={styles.page}>
-        <main className="main">
-          <YtPlayer ref={ytPlayerRef} shown={playerShown} />
+        <main className={styles.main}>
+          <div className={styles.player}>
+            <YtPlayer ref={ytPlayerRef} shown={roomComponentsShown} />
+          </div>
           <UserList />
-          <JoinRoomModal roomId={roomId} onJoin={() => setPlayerShown(true)} />
+          <JoinRoomModal roomId={roomId} onJoin={() => setRoomComponentsShown(true)} />
         </main>
+        <section className={styles["chat-section"]}>
+          <Chat roomId={roomId} shown={roomComponentsShown} />
+        </section>
       </div>
     )
   );

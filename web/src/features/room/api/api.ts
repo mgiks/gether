@@ -1,6 +1,8 @@
 import { BACKEND_API_URL } from "../../../consts";
 import { apiCall } from "../../../utils/api";
 import type {
+  CreateChatMessageRequest,
+  CreateChatMessageResponse,
   CreateRoomAccessTokenRequest as CreateRoomEntryTokenRequest,
   CreateRoomAccessTokenResponse as CreateRoomEntryTokenResponse,
   CreateRoomRequest,
@@ -31,6 +33,22 @@ export async function createRoomEntryToken(
     {
       method: "POST",
       credentials: "include",
+      headers: {
+        Authorization: `Bearer ${authToken}`,
+      },
+    },
+  );
+}
+
+export async function createChatMessage(request: CreateChatMessageRequest, authToken: string) {
+  return apiCall<CreateChatMessageResponse>(
+    `${BACKEND_API_URL}/${ROOMS_API_ENDPOINT}/${request.roomId}/chat-messages`,
+    {
+      method: "POST",
+      credentials: "include",
+      body: JSON.stringify({
+        message: request.message,
+      }),
       headers: {
         Authorization: `Bearer ${authToken}`,
       },

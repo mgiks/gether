@@ -7,6 +7,7 @@ export type CreateRoomResponse = {
   owner_id: string;
   max_viewers: number;
   room_code: string;
+  created_at: string;
 };
 
 export type CreateRoomAccessTokenRequest = {
@@ -15,4 +16,17 @@ export type CreateRoomAccessTokenRequest = {
 
 export type CreateRoomAccessTokenResponse = {
   token: string;
+};
+
+export type CreateChatMessageRequest = {
+  roomId: string;
+  message: string;
+};
+
+export type CreateChatMessageResponse = {
+  id: number;
+  user_id: string;
+  room_id: string;
+  content: string;
+  created_at: string;
 };

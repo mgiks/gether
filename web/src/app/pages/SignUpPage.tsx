@@ -6,6 +6,18 @@ function SignUpPage() {
   const { navigateToMain, navigateToLogIn } = usePageNavigate();
   const { signUpHandler } = useSignUp();
 
+  const onSubmit: React.SubmitEventHandler<HTMLFormElement> = (ev) => {
+    ev.preventDefault();
+
+    const formData = new FormData(ev.target);
+
+    const username = formData.get("username")?.toString();
+    const email = formData.get("email")?.toString();
+    const password = formData.get("password")?.toString();
+
+    signUpHandler(username, email, password);
+  };
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -21,7 +33,7 @@ function SignUpPage() {
       <main className={styles.main}>
         <div className={styles["signup-card"]}>
           <h1>Sign Up</h1>
-          <form className={styles.form} onSubmit={signUpHandler}>
+          <form className={styles.form} onSubmit={onSubmit}>
             <input
               type="text"
               name="username"

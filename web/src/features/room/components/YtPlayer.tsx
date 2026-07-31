@@ -1,6 +1,7 @@
 import YouTube from "react-youtube";
 import { useVideoId } from "../stores/playerStore.ts";
 import { useYtPlayerHandlers } from "../hooks/useYtPlayerHandlers.ts";
+import styles from "./YtPlayer.module.scss";
 
 export type YtPlayerProps = {
   ref: React.RefObject<YouTube | null>;
@@ -15,6 +16,7 @@ function YtPlayer({ ref, shown }: YtPlayerProps) {
     shown && (
       <YouTube
         ref={ref}
+        className={styles["yt-player"]}
         videoId={videoId}
         onStateChange={onStateChange}
         onPlay={onPlay}

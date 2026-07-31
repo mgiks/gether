@@ -1,19 +1,14 @@
-import type React from "react";
 import { signUp } from "../api/api";
 import { usePageNavigate } from "../../../hooks/usePageNavigate";
 
 export function useSignUp() {
   const { navigateToMain } = usePageNavigate();
 
-  const signUpHandler: React.SubmitEventHandler<HTMLFormElement> = async (ev) => {
-    ev.preventDefault();
-
-    const formData = new FormData(ev.target);
-
-    const username = formData.get("username")?.toString();
-    const email = formData.get("email")?.toString();
-    const password = formData.get("password")?.toString();
-
+  const signUpHandler = async (
+    username: string | undefined,
+    email: string | undefined,
+    password: string | undefined,
+  ) => {
     if (!username || !email || !password) {
       return;
     }

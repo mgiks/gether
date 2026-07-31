@@ -23,7 +23,7 @@ type Service interface {
 	GetRoomById(ctx context.Context, id string) (*store.Room, error)
 	JoinRoom(ctx context.Context, roomId, userId, userName string) error
 
-	SendChatMessage(ctx context.Context, roomId, userId, content string) (*store.ChatMessage, error)
+	CreateChatMessage(ctx context.Context, roomId, userId, content string) (*store.ChatMessage, error)
 
 	ForgeRoomEntryToken(userId, roomId string) (string, error)
 	ValidateRoomEntryToken(token, roomId string) (tokenSubject string, err error)
@@ -93,7 +93,7 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 	return nil
 }
 
-func (s service) SendChatMessage(ctx context.Context, roomId, userId, content string) (*store.ChatMessage, error) {
+func (s service) CreateChatMessage(ctx context.Context, roomId, userId, content string) (*store.ChatMessage, error) {
 	room, exists := s.roomMngr.GetLiveRoom(roomId)
 	if !exists {
 		return nil, fmt.Errorf("failed to get live room by id '%v'", roomId)
