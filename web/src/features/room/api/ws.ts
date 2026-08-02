@@ -9,10 +9,13 @@ import {
   RoomQueryPlayerState,
   RoomInfoPlayerState,
   RoomEventYtVideoEnded,
+  RoomEventChatMessageReceived,
 } from "../types/contracts";
 import type { WsMsgIncoming, WsMsgOutgoing } from "../types/ws";
 import { playerActions } from "../stores/playerStore";
 import { usersActions } from "../stores/usersStore";
+import { chatActions } from "../stores/chatStore";
+import type { ChatMessage } from "../types/chatMessage";
 
 const ROOMS_WS_ENDPOINT = "/rooms/";
 export const exampleVideoId = "8HBDE-msUjw";
@@ -43,6 +46,7 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
   } = playerActions();
 
   const { setUsers } = usersActions();
+  const { setMessages } = chatActions();
 
   conn.addEventListener("message", async (ev) => {
     const msg = JSON.parse(ev.data) as WsMsgIncoming;
@@ -64,6 +68,9 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
       case RoomEventYtVideoSeeked:
         setSecondsElapsed(msg.data.second_to_seek_to);
         break;
+      case RoomEventUsersUpdated:
+        setUsers(msg.data.users);
+        break;
       case RoomQueryPlayerState:
         const state = getPlayerState();
         const msgOut: WsMsgOutgoing = {
@@ -83,8 +90,12 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
           secondsElapsed: msg.data.seconds_elapsed,
         });
         break;
-      case RoomEventUsersUpdated:
-        setUsers(msg.data.users);
+      case RoomEventChatMessageReceived:
+        const chatMessage: ChatMessage = {
+          username: "random",
+          message: msg.data.message,
+        };
+        setMessages((currentMessages) => [...currentMessages, chatMessage]);
         break;
     }
   });

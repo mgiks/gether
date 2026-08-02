@@ -18,9 +18,7 @@ function RoomPage() {
 
   usePlayerSync(ytPlayer(ytPlayerRef));
 
-  useEffect(() => {
-    return closeWsConn;
-  }, []);
+  useEffect(() => closeWsConn, []);
 
   return (
     roomId && (

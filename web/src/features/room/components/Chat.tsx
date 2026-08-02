@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useCreateChatMessage } from "../hooks/useCreateChatMessage";
 import styles from "./Chat.module.scss";
+import { useChat } from "../stores/chatStore";
 
 type ChatProps = {
   roomId: string;
@@ -9,7 +10,9 @@ type ChatProps = {
 
 function Chat({ roomId, shown }: ChatProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+
   const { createChatMessageHandler } = useCreateChatMessage();
+  const chatMessages = useChat();
 
   const onSubmit: React.SubmitEventHandler<HTMLFormElement> = (ev) => {
     ev.preventDefault();
@@ -27,7 +30,16 @@ function Chat({ roomId, shown }: ChatProps) {
   return (
     shown && (
       <div className={styles.chat}>
-        <div className={styles.chat__messages}></div>
+        <div className={styles.chat__messages}>
+          {chatMessages.map((msg) => {
+            return (
+              <>
+                <div>{msg.username}</div>
+                <div>{msg.message}</div>
+              </>
+            );
+          })}
+        </div>
         <form onSubmit={onSubmit}>
           <input
             ref={inputRef}
