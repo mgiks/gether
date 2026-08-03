@@ -13,6 +13,7 @@ const AUTH_ENDPOINT = "auth";
 export async function getGuestAccessToken() {
   return apiCall<AccessTokenResponse>(`${BACKEND_API_URL}/${TOKEN_ENDPOINT}/guest-token`, {
     method: "POST",
+    credentials: "include",
   });
 }
 

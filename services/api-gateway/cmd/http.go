@@ -150,11 +150,13 @@ func (h transportHandler) handleRefreshAcessToken(w http.ResponseWriter, r *http
 		if err := jsonResponse(w, http.StatusCreated, accessTokenPayload{AccessToken: resp.AccessToken.GetValue()}); err != nil {
 			h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 		}
+		return
 	}
 
 	s, ok := status.FromError(err)
 	if !ok {
 		h.internalServerError(w, r, fmt.Errorf("incorrect grpc error format"))
+		return
 	}
 
 	switch s.Code() {
@@ -168,11 +170,35 @@ func (h transportHandler) handleRefreshAcessToken(w http.ResponseWriter, r *http
 func (h transportHandler) handleCreateGuestToken(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
+	guestToken, err := r.Cookie("guest_token")
+	if err == nil {
+		if err := jsonResponse(w,
+			http.StatusCreated, accessTokenPayload{
+				AccessToken:      guestToken.Value,
+				ExpiresInSeconds: time.Until(guestToken.Expires).Seconds(),
+			}); err != nil {
+			h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
+		}
+		return
+	}
+
 	resp, err := h.authService.ForgeGuestAccessToken(ctx, nil)
 	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to forge guest token: %w", err))
 		return
 	}
+
+	guestTokenCookie := http.Cookie{
+		Name:     "guest_token",
+		Value:    resp.AccessToken.GetValue(),
+		Path:     "/",
+		Expires:  time.Now().Add(time.Second * time.Duration(resp.AccessToken.ExpiresInSeconds)),
+		HttpOnly: true,
+		SameSite: http.SameSiteNoneMode,
+		Secure:   true,
+	}
+
+	http.SetCookie(w, &guestTokenCookie)
 
 	if err := jsonResponse(w,
 		http.StatusCreated,
