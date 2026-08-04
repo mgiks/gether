@@ -88,7 +88,8 @@ type RoomInfoPlayerStateData struct {
 }
 
 type User struct {
-	Id   string            `json:"id"`
-	Name string            `json:"name"`
-	Role userrole.UserRole `json:"role"`
+	Id        string            `json:"id"`
+	Name      string            `json:"name"`
+	Role      userrole.UserRole `json:"role"`
+	Connected bool              `json:"connected"`
 }

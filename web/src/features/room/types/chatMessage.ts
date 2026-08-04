@@ -1,4 +1,4 @@
 export type ChatMessage = {
-  username: string;
+  user_id: string;
   message: string;
 };

@@ -9,7 +9,7 @@ function UserList() {
   return (
     <div>
       {sortUsers(userId, users).map((user) => {
-        return <div key={user.id}>{user.name}</div>;
+        return user.connected && <div key={user.id}>{user.name}</div>;
       })}
     </div>
   );

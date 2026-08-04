@@ -15,7 +15,6 @@ import type { WsMsgIncoming, WsMsgOutgoing } from "../types/ws";
 import { playerActions } from "../stores/playerStore";
 import { usersActions } from "../stores/usersStore";
 import { chatActions } from "../stores/chatStore";
-import type { ChatMessage } from "../types/chatMessage";
 
 const ROOMS_WS_ENDPOINT = "/rooms/";
 export const exampleVideoId = "8HBDE-msUjw";
@@ -71,6 +70,9 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
       case RoomEventUsersUpdated:
         setUsers(msg.data.users);
         break;
+      case RoomEventChatMessageReceived:
+        setMessages((currentMessages) => [...currentMessages, msg.data]);
+        break;
       case RoomQueryPlayerState:
         const state = getPlayerState();
         const msgOut: WsMsgOutgoing = {
@@ -89,13 +91,6 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
           playState: msg.data.play_state,
           secondsElapsed: msg.data.seconds_elapsed,
         });
-        break;
-      case RoomEventChatMessageReceived:
-        const chatMessage: ChatMessage = {
-          username: "random",
-          message: msg.data.message,
-        };
-        setMessages((currentMessages) => [...currentMessages, chatMessage]);
         break;
     }
   });

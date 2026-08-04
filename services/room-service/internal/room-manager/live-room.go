@@ -33,17 +33,19 @@ type usersState struct {
 }
 
 type user struct {
-	id   string
-	name string
-	role userrole.UserRole
+	id        string
+	name      string
+	role      userrole.UserRole
+	connected bool
 }
 
 func (r *liveRoom) AddUser(ctx context.Context, userId, userName string) error {
 	r.usersState.mu.Lock()
 
 	user := &user{
-		id:   userId,
-		name: userName,
+		id:        userId,
+		name:      userName,
+		connected: true,
 	}
 
 	if userId == r.usersState.ownerUserId {
@@ -91,7 +93,9 @@ func (r *liveRoom) RemoveUser(ctx context.Context, userId string) error {
 		return fmt.Errorf("no user with userId '%v'", userId)
 	}
 
-	delete(r.usersState.users, user.id)
+	user.connected = false
+
+	// delete(r.usersState.users, user.id)
 
 	r.logger.Debugw("room user removed", "userId", user.id, "role", user.role)
 
@@ -207,9 +211,10 @@ func (r *liveRoom) publishUsersUpdatedMessage(ctx context.Context) error {
 	users := []contracts.User{}
 	for _, user := range r.usersState.users {
 		users = append(users, contracts.User{
-			Id:   user.id,
-			Name: user.name,
-			Role: user.role,
+			Id:        user.id,
+			Name:      user.name,
+			Role:      user.role,
+			Connected: user.connected,
 		})
 	}
 

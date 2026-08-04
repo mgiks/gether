@@ -1,3 +1,4 @@
+import type { ChatMessage } from "./chatMessage";
 import type { PlayState } from "./player";
 import type { User } from "./user";
 
@@ -69,10 +70,7 @@ export type RoomEventUsersUpdatedData = {
 
 export const RoomEventChatMessageReceived = "room.event.chat_message_received";
 export type RoomEventChatMessageReceivedType = typeof RoomEventChatMessageReceived;
-export type RoomEventChatMessageReceivedData = {
-  user_id: string;
-  message: string;
-};
+export type RoomEventChatMessageReceivedData = ChatMessage;
 
 export const RoomQueryPlayerState = "room.query.player_state";
 export type RoomQueryPlayerStateType = typeof RoomQueryPlayerState;
