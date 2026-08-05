@@ -36,7 +36,7 @@ function Chat({ roomId, shown }: ChatProps) {
           {chatMessages.map((msg) => (
             <div>
               <div>{users.find((user) => user.id === msg.user_id)?.name}</div>
-              <div>{msg.message}</div>
+              <div>{msg.content}</div>
             </div>
           ))}
         </div>

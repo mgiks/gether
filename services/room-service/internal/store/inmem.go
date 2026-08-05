@@ -59,7 +59,7 @@ func (r *room) GetByID(ctx context.Context, id string) (Room, error) {
 type chatMessage struct {
 	byRoomId map[string][]*ChatMessage
 	count    int64
-	mu       sync.Mutex
+	mu       sync.RWMutex
 }
 
 func (m *chatMessage) Create(ctx context.Context, message *ChatMessage) error {
@@ -73,6 +73,18 @@ func (m *chatMessage) Create(ctx context.Context, message *ChatMessage) error {
 
 	m.byRoomId[message.RoomId] = append(m.byRoomId[message.RoomId], message)
 	return nil
+}
+
+func (m *chatMessage) GetByRoomId(ctx context.Context, roomId string) ([]*ChatMessage, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	msgs, exist := m.byRoomId[roomId]
+	if !exist {
+		return nil, fmt.Errorf("no messages found")
+	}
+
+	return msgs, nil
 }
 
 func NewInMemStore() *InMemStore {

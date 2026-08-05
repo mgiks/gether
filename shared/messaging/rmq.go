@@ -188,7 +188,7 @@ func (rmq rabbitMq) declareExchangesAndQueues() error {
 		NotifyMessageReceivedQueue,
 		RoomExchange,
 		[]contracts.Contract{
-			contracts.RoomEventChatMessageReceived,
+			contracts.RoomEventChatMessagesReceived,
 		},
 	))
 

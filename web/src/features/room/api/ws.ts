@@ -9,7 +9,7 @@ import {
   RoomQueryPlayerState,
   RoomInfoPlayerState,
   RoomEventYtVideoEnded,
-  RoomEventChatMessageReceived,
+  RoomEventChatMessagesReceived,
 } from "../types/contracts";
 import type { WsMsgIncoming, WsMsgOutgoing } from "../types/ws";
 import { playerActions } from "../stores/playerStore";
@@ -70,8 +70,8 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
       case RoomEventUsersUpdated:
         setUsers(msg.data.users);
         break;
-      case RoomEventChatMessageReceived:
-        setMessages((currentMessages) => [...currentMessages, msg.data]);
+      case RoomEventChatMessagesReceived:
+        setMessages((currentMessages) => [...currentMessages, ...msg.data.messages]);
         break;
       case RoomQueryPlayerState:
         const state = getPlayerState();

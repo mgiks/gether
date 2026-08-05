@@ -1,4 +1,5 @@
 export type ChatMessage = {
   user_id: string;
-  message: string;
+  content: string;
+  sent_at: string;
 };

@@ -76,7 +76,6 @@ func (s service) GetRoomById(ctx context.Context, id string) (*store.Room, error
 
 func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) error {
 	room, exists := s.roomMngr.GetLiveRoom(roomId)
-
 	if !exists {
 		r, err := s.store.Room().GetByID(ctx, roomId)
 		if err != nil {
@@ -88,6 +87,45 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 
 	if err := room.AddUser(ctx, userId, userName); err != nil {
 		return fmt.Errorf("failed to add user to room: %w", err)
+	}
+
+	msgs, err := s.store.ChatMessage().GetByRoomId(ctx, roomId)
+	if err != nil {
+		return nil
+	}
+
+	msgsToSend := make([]contracts.Message, len(msgs))
+	for i, msg := range msgs {
+		msgsToSend[i] = contracts.Message{
+			UserId:  msg.UserId,
+			Content: msg.Content,
+			SentAt:  msg.CreatedAt,
+		}
+	}
+
+	data, err := json.Marshal(contracts.RoomEventChatMessagesReceivedData{Messages: msgsToSend})
+	if err != nil {
+		return fmt.Errorf("failed to marshal message: %w", err)
+	}
+
+	msgType := contracts.RoomEventChatMessagesReceived
+
+	err = s.msgBroker.PublishWithContext(
+		ctx,
+		messaging.RoomExchange,
+		msgType,
+		messaging.Message{
+			Target: messaging.MessageTarget{
+				Type: "user",
+				Ids:  []string{userId},
+			},
+			Type: msgType,
+			Data: data,
+		},
+	)
+
+	if err != nil {
+		return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 	}
 
 	return nil
@@ -109,12 +147,21 @@ func (s service) CreateChatMessage(ctx context.Context, roomId, userId, content 
 		return nil, fmt.Errorf("failed to create chat message: %w", err)
 	}
 
-	data, err := json.Marshal(contracts.RoomEventChatMessageReceivedData{UserId: userId, Message: content})
+	msgToSend := contracts.Message{
+		UserId:  userId,
+		Content: content,
+		SentAt:  msg.CreatedAt,
+	}
+
+	data, err := json.Marshal(contracts.RoomEventChatMessagesReceivedData{
+		Messages: []contracts.Message{msgToSend},
+	})
+
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal message: %w", err)
 	}
 
-	msgType := contracts.RoomEventChatMessageReceived
+	msgType := contracts.RoomEventChatMessagesReceived
 	if err := room.PublishToUsers(ctx, msgType, data); err != nil {
 		return nil, fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 	}

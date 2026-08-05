@@ -68,9 +68,11 @@ export type RoomEventUsersUpdatedData = {
   users: User[];
 };
 
-export const RoomEventChatMessageReceived = "room.event.chat_message_received";
-export type RoomEventChatMessageReceivedType = typeof RoomEventChatMessageReceived;
-export type RoomEventChatMessageReceivedData = ChatMessage;
+export const RoomEventChatMessagesReceived = "room.event.chat_messages_received";
+export type RoomEventChatMessagesReceivedType = typeof RoomEventChatMessagesReceived;
+export type RoomEventChatMessagesReceivedData = {
+  messages: ChatMessage[];
+};
 
 export const RoomQueryPlayerState = "room.query.player_state";
 export type RoomQueryPlayerStateType = typeof RoomQueryPlayerState;
@@ -100,7 +102,7 @@ export type RoomIncoming = {
   [RoomEventYtVideoEnded]: RoomEventYtVideoEndedData;
   [RoomEventYtVideoSeeked]: RoomEventYtVideoSeekedData;
   [RoomEventUsersUpdated]: RoomEventUsersUpdatedData;
-  [RoomEventChatMessageReceived]: RoomEventChatMessageReceivedData;
+  [RoomEventChatMessagesReceived]: RoomEventChatMessagesReceivedData;
   [RoomInfoPlayerState]: RoomInfoPlayerStateData;
   [RoomQueryPlayerState]: RoomQueryPlayerStateData;
 };

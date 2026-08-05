@@ -36,6 +36,7 @@ func (r Room) ToProto() *roomPb.Room {
 
 type ChatMessageRepository interface {
 	Create(context.Context, *ChatMessage) error
+	GetByRoomId(ctx context.Context, roomId string) ([]*ChatMessage, error)
 }
 
 type ChatMessage struct {
