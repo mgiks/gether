@@ -82,6 +82,7 @@ func (u *users) Create(ctx context.Context, user *User) error {
 	}
 
 	user.Id = uuid.String()
+	user.CreatedAt = time.Now().Format(time.RFC3339)
 
 	u.byId[user.Id] = user
 
@@ -99,6 +100,18 @@ func (u *users) GetByEmail(ctx context.Context, email string) (User, error) {
 	}
 
 	return User{}, fmt.Errorf("user not found")
+}
+
+func (u *users) GetById(ctx context.Context, id string) (User, error) {
+	u.mu.RLock()
+	defer u.mu.RUnlock()
+
+	user, exists := u.byId[id]
+	if !exists {
+		return User{}, fmt.Errorf("user not found")
+	}
+
+	return *user, nil
 }
 
 func NewInMemStore() *InMemStore {

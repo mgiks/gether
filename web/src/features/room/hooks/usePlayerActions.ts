@@ -15,7 +15,7 @@ import { playerActions } from "../stores/playerStore.ts";
 export function usePlayerActions() {
   const users = useUsers();
   const userId = useUserId();
-  const user = users.find((user) => user.id == userId);
+  const user = users.find((user) => user.id === userId);
   const {
     setPlayStatePlaying,
     setPlayStatePaused,

@@ -9,7 +9,7 @@ function MainPage() {
   const { navigateToLogIn, navigateToSignUp } = usePageNavigate();
   const { createRoomHandler } = useCreateRoom();
   const { getAuthToken } = useAuthToken();
-  const loggedIn = useIsLoggedIn();
+  const isLoggedIn = useIsLoggedIn();
 
   useEffect(() => {
     getAuthToken();
@@ -19,7 +19,7 @@ function MainPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <section className={styles.header__section}>
-          {loggedIn ? (
+          {isLoggedIn ? (
             <button className={styles.button}>User</button>
           ) : (
             <>

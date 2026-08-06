@@ -164,6 +164,7 @@ func (*ForgeGuestAccessTokenRequest) Descriptor() ([]byte, []int) {
 type ForgeGuestAccessTokenResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AccessToken   *AccessToken           `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	User          *User                  `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -201,6 +202,13 @@ func (*ForgeGuestAccessTokenResponse) Descriptor() ([]byte, []int) {
 func (x *ForgeGuestAccessTokenResponse) GetAccessToken() *AccessToken {
 	if x != nil {
 		return x.AccessToken
+	}
+	return nil
+}
+
+func (x *ForgeGuestAccessTokenResponse) GetUser() *User {
+	if x != nil {
+		return x.User
 	}
 	return nil
 }
@@ -261,6 +269,7 @@ type ForgeUserTokenPairResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AccessToken   *AccessToken           `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
 	RefreshToken  *RefreshToken          `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	User          *User                  `protobuf:"bytes,3,opt,name=user,proto3" json:"user,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -305,6 +314,13 @@ func (x *ForgeUserTokenPairResponse) GetAccessToken() *AccessToken {
 func (x *ForgeUserTokenPairResponse) GetRefreshToken() *RefreshToken {
 	if x != nil {
 		return x.RefreshToken
+	}
+	return nil
+}
+
+func (x *ForgeUserTokenPairResponse) GetUser() *User {
+	if x != nil {
+		return x.User
 	}
 	return nil
 }
@@ -444,6 +460,7 @@ func (x *RefreshUserAccessTokenRequest) GetRefreshToken() string {
 type RefreshUserAccessTokenResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AccessToken   *AccessToken           `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	User          *User                  `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -485,10 +502,18 @@ func (x *RefreshUserAccessTokenResponse) GetAccessToken() *AccessToken {
 	return nil
 }
 
+func (x *RefreshUserAccessTokenResponse) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
 type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	CreatedAt     string                 `protobuf:"bytes,2,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UserName      string                 `protobuf:"bytes,2,opt,name=user_name,json=userName,proto3" json:"user_name,omitempty"`
+	CreatedAt     string                 `protobuf:"bytes,3,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -526,6 +551,13 @@ func (*User) Descriptor() ([]byte, []int) {
 func (x *User) GetId() string {
 	if x != nil {
 		return x.Id
+	}
+	return ""
+}
+
+func (x *User) GetUserName() string {
+	if x != nil {
+		return x.UserName
 	}
 	return ""
 }
@@ -654,27 +686,34 @@ const file_auth_proto_rawDesc = "" +
 	"\x12CreateUserResponse\x12\x1e\n" +
 	"\x04user\x18\x01 \x01(\v2\n" +
 	".auth.UserR\x04user\"\x1e\n" +
-	"\x1cForgeGuestAccessTokenRequest\"U\n" +
+	"\x1cForgeGuestAccessTokenRequest\"u\n" +
 	"\x1dForgeGuestAccessTokenResponse\x124\n" +
-	"\faccess_token\x18\x01 \x01(\v2\x11.auth.AccessTokenR\vaccessToken\"M\n" +
+	"\faccess_token\x18\x01 \x01(\v2\x11.auth.AccessTokenR\vaccessToken\x12\x1e\n" +
+	"\x04user\x18\x02 \x01(\v2\n" +
+	".auth.UserR\x04user\"M\n" +
 	"\x19ForgeUserTokenPairRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1a\n" +
-	"\bpassword\x18\x02 \x01(\tR\bpassword\"\x8b\x01\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"\xab\x01\n" +
 	"\x1aForgeUserTokenPairResponse\x124\n" +
 	"\faccess_token\x18\x01 \x01(\v2\x11.auth.AccessTokenR\vaccessToken\x127\n" +
-	"\rrefresh_token\x18\x02 \x01(\v2\x12.auth.RefreshTokenR\frefreshToken\"2\n" +
+	"\rrefresh_token\x18\x02 \x01(\v2\x12.auth.RefreshTokenR\frefreshToken\x12\x1e\n" +
+	"\x04user\x18\x03 \x01(\v2\n" +
+	".auth.UserR\x04user\"2\n" +
 	"\x1aValidateAccessTokenRequest\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\"B\n" +
 	"\x1bValidateAccessTokenResponse\x12#\n" +
 	"\rtoken_subject\x18\x01 \x01(\tR\ftokenSubject\"D\n" +
 	"\x1dRefreshUserAccessTokenRequest\x12#\n" +
-	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\"V\n" +
+	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\"v\n" +
 	"\x1eRefreshUserAccessTokenResponse\x124\n" +
-	"\faccess_token\x18\x01 \x01(\v2\x11.auth.AccessTokenR\vaccessToken\"5\n" +
+	"\faccess_token\x18\x01 \x01(\v2\x11.auth.AccessTokenR\vaccessToken\x12\x1e\n" +
+	"\x04user\x18\x02 \x01(\v2\n" +
+	".auth.UserR\x04user\"R\n" +
 	"\x04User\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
+	"\tuser_name\x18\x02 \x01(\tR\buserName\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x02 \x01(\tR\tcreatedAt\"Q\n" +
+	"created_at\x18\x03 \x01(\tR\tcreatedAt\"Q\n" +
 	"\vAccessToken\x12\x14\n" +
 	"\x05value\x18\x01 \x01(\tR\x05value\x12,\n" +
 	"\x12expires_in_seconds\x18\x02 \x01(\x01R\x10expiresInSeconds\"C\n" +
@@ -721,24 +760,27 @@ var file_auth_proto_goTypes = []any{
 var file_auth_proto_depIdxs = []int32{
 	10, // 0: auth.CreateUserResponse.user:type_name -> auth.User
 	11, // 1: auth.ForgeGuestAccessTokenResponse.access_token:type_name -> auth.AccessToken
-	11, // 2: auth.ForgeUserTokenPairResponse.access_token:type_name -> auth.AccessToken
-	12, // 3: auth.ForgeUserTokenPairResponse.refresh_token:type_name -> auth.RefreshToken
-	11, // 4: auth.RefreshUserAccessTokenResponse.access_token:type_name -> auth.AccessToken
-	0,  // 5: auth.AuthService.CreateUser:input_type -> auth.CreateUserRequest
-	2,  // 6: auth.AuthService.ForgeGuestAccessToken:input_type -> auth.ForgeGuestAccessTokenRequest
-	4,  // 7: auth.AuthService.ForgeUserTokenPair:input_type -> auth.ForgeUserTokenPairRequest
-	8,  // 8: auth.AuthService.RefreshUserAccessToken:input_type -> auth.RefreshUserAccessTokenRequest
-	6,  // 9: auth.AuthService.ValidateAccessToken:input_type -> auth.ValidateAccessTokenRequest
-	1,  // 10: auth.AuthService.CreateUser:output_type -> auth.CreateUserResponse
-	3,  // 11: auth.AuthService.ForgeGuestAccessToken:output_type -> auth.ForgeGuestAccessTokenResponse
-	5,  // 12: auth.AuthService.ForgeUserTokenPair:output_type -> auth.ForgeUserTokenPairResponse
-	9,  // 13: auth.AuthService.RefreshUserAccessToken:output_type -> auth.RefreshUserAccessTokenResponse
-	7,  // 14: auth.AuthService.ValidateAccessToken:output_type -> auth.ValidateAccessTokenResponse
-	10, // [10:15] is the sub-list for method output_type
-	5,  // [5:10] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	10, // 2: auth.ForgeGuestAccessTokenResponse.user:type_name -> auth.User
+	11, // 3: auth.ForgeUserTokenPairResponse.access_token:type_name -> auth.AccessToken
+	12, // 4: auth.ForgeUserTokenPairResponse.refresh_token:type_name -> auth.RefreshToken
+	10, // 5: auth.ForgeUserTokenPairResponse.user:type_name -> auth.User
+	11, // 6: auth.RefreshUserAccessTokenResponse.access_token:type_name -> auth.AccessToken
+	10, // 7: auth.RefreshUserAccessTokenResponse.user:type_name -> auth.User
+	0,  // 8: auth.AuthService.CreateUser:input_type -> auth.CreateUserRequest
+	2,  // 9: auth.AuthService.ForgeGuestAccessToken:input_type -> auth.ForgeGuestAccessTokenRequest
+	4,  // 10: auth.AuthService.ForgeUserTokenPair:input_type -> auth.ForgeUserTokenPairRequest
+	8,  // 11: auth.AuthService.RefreshUserAccessToken:input_type -> auth.RefreshUserAccessTokenRequest
+	6,  // 12: auth.AuthService.ValidateAccessToken:input_type -> auth.ValidateAccessTokenRequest
+	1,  // 13: auth.AuthService.CreateUser:output_type -> auth.CreateUserResponse
+	3,  // 14: auth.AuthService.ForgeGuestAccessToken:output_type -> auth.ForgeGuestAccessTokenResponse
+	5,  // 15: auth.AuthService.ForgeUserTokenPair:output_type -> auth.ForgeUserTokenPairResponse
+	9,  // 16: auth.AuthService.RefreshUserAccessToken:output_type -> auth.RefreshUserAccessTokenResponse
+	7,  // 17: auth.AuthService.ValidateAccessToken:output_type -> auth.ValidateAccessTokenResponse
+	13, // [13:18] is the sub-list for method output_type
+	8,  // [8:13] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_auth_proto_init() }

@@ -16,6 +16,7 @@ type Store interface {
 type UserRepository interface {
 	Create(context.Context, *User) error
 	GetByEmail(ctx context.Context, email string) (User, error)
+	GetById(ctx context.Context, id string) (User, error)
 }
 
 type RefreshTokenRepository interface {
@@ -43,6 +44,7 @@ type User struct {
 func (r User) ToProto() *auth.User {
 	return &auth.User{
 		Id:        r.Id,
+		UserName:  r.Username,
 		CreatedAt: r.CreatedAt,
 	}
 }

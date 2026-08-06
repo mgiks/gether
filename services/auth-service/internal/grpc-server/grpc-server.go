@@ -33,16 +33,16 @@ func (s authServiceServer) CreateUser(ctx context.Context, r *authPb.CreateUserR
 }
 
 func (s authServiceServer) ForgeGuestAccessToken(ctx context.Context, r *authPb.ForgeGuestAccessTokenRequest) (*authPb.ForgeGuestAccessTokenResponse, error) {
-	token, err := s.svc.ForgeGuestAccessToken()
+	token, user, err := s.svc.ForgeGuestAccessToken()
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
-	return &authPb.ForgeGuestAccessTokenResponse{AccessToken: token.ToProto()}, nil
+	return &authPb.ForgeGuestAccessTokenResponse{AccessToken: token.ToProto(), User: user.ToProto()}, nil
 }
 
 func (s authServiceServer) ForgeUserTokenPair(ctx context.Context, r *authPb.ForgeUserTokenPairRequest) (*authPb.ForgeUserTokenPairResponse, error) {
-	accessToken, refreshToken, err := s.svc.ForgeUserTokenPair(ctx, r.Email, r.Password)
+	accessToken, refreshToken, user, err := s.svc.ForgeUserTokenPair(ctx, r.Email, r.Password)
 	if err != nil {
 		switch err {
 		case service.ErrInvalidCredentials:
@@ -55,30 +55,30 @@ func (s authServiceServer) ForgeUserTokenPair(ctx context.Context, r *authPb.For
 	return &authPb.ForgeUserTokenPairResponse{
 		AccessToken:  accessToken.ToProto(),
 		RefreshToken: refreshToken.ToProto(),
+		User:         user.ToProto(),
 	}, nil
 }
 
 func (s authServiceServer) RefreshUserAccessToken(ctx context.Context, r *authPb.RefreshUserAccessTokenRequest) (*authPb.RefreshUserAccessTokenResponse, error) {
-	token, err := s.svc.RefreshUserAccessToken(ctx, r.RefreshToken)
+	token, user, err := s.svc.RefreshUserAccessToken(ctx, r.RefreshToken)
+
 	if err != nil {
 		switch err {
-		case errs.ErrInvalidToken:
-		case errs.ErrExpiredToken:
+		case errs.ErrInvalidToken, errs.ErrExpiredToken:
 			return nil, status.Error(codes.FailedPrecondition, err.Error())
 		default:
 			return nil, status.Error(codes.Internal, err.Error())
 		}
 	}
 
-	return &authPb.RefreshUserAccessTokenResponse{AccessToken: token.ToProto()}, nil
+	return &authPb.RefreshUserAccessTokenResponse{AccessToken: token.ToProto(), User: user.ToProto()}, nil
 }
 
 func (s authServiceServer) ValidateAccessToken(ctx context.Context, r *authPb.ValidateAccessTokenRequest) (*authPb.ValidateAccessTokenResponse, error) {
 	subject, err := s.svc.ValidateAccessToken(r.Token)
 	if err != nil {
 		switch err {
-		case errs.ErrInvalidToken:
-		case errs.ErrExpiredToken:
+		case errs.ErrInvalidToken, errs.ErrExpiredToken:
 			return nil, status.Error(codes.FailedPrecondition, err.Error())
 		default:
 			return nil, status.Error(codes.Internal, err.Error())

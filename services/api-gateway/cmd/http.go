@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"time"
@@ -76,18 +78,18 @@ func (h transportHandler) handleSignUpUser(w http.ResponseWriter, r *http.Reques
 	}
 }
 
-type loginUserPayload struct {
+type loginUserRequestPayload struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
 }
 
-type accessTokenPayload struct {
-	AccessToken      string  `json:"access_token"`
-	ExpiresInSeconds float64 `json:"expires_in_seconds"`
+type accessTokenResponsePayload struct {
+	AccessToken *auth.AccessToken `json:"access_token"`
+	User        *auth.User        `json:"user"`
 }
 
 func (h transportHandler) handleLogInUser(w http.ResponseWriter, r *http.Request) {
-	var payload loginUserPayload
+	var payload loginUserRequestPayload
 	if err := readJson(w, r, &payload); err != nil {
 		h.badRequestResponse(w, "invalid json")
 		return
@@ -112,23 +114,20 @@ func (h transportHandler) handleLogInUser(w http.ResponseWriter, r *http.Request
 	}
 
 	refreshTokenCookie := http.Cookie{
-		Name:     "refresh_token",
-		Value:    resp.RefreshToken.GetValue(),
-		Path:     "/",
-		Expires:  refreshTokenExpiration,
-		HttpOnly: true,
-		SameSite: http.SameSiteNoneMode,
-		Secure:   true,
+		Name:        "refresh_token",
+		Value:       resp.RefreshToken.GetValue(),
+		Path:        "/",
+		Partitioned: true,
+		Expires:     refreshTokenExpiration,
+		HttpOnly:    true,
+		SameSite:    http.SameSiteNoneMode,
+		Secure:      true,
 	}
 
 	http.SetCookie(w, &refreshTokenCookie)
 
-	if err := jsonResponse(w,
-		http.StatusCreated,
-		accessTokenPayload{
-			AccessToken:      resp.AccessToken.GetValue(),
-			ExpiresInSeconds: resp.AccessToken.ExpiresInSeconds,
-		}); err != nil {
+	err = jsonResponse(w, http.StatusCreated, accessTokenResponsePayload{AccessToken: resp.AccessToken, User: resp.User})
+	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }
@@ -147,7 +146,7 @@ func (h transportHandler) handleRefreshAcessToken(w http.ResponseWriter, r *http
 	})
 
 	if err == nil {
-		if err := jsonResponse(w, http.StatusCreated, accessTokenPayload{AccessToken: resp.AccessToken.GetValue()}); err != nil {
+		if err := jsonResponse(w, http.StatusCreated, resp); err != nil {
 			h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 		}
 		return
@@ -170,15 +169,26 @@ func (h transportHandler) handleRefreshAcessToken(w http.ResponseWriter, r *http
 func (h transportHandler) handleCreateGuestToken(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
-	guestToken, err := r.Cookie("guest_token")
+	guestAuthCookie, err := r.Cookie("guest_auth")
 	if err == nil {
-		if err := jsonResponse(w,
-			http.StatusCreated, accessTokenPayload{
-				AccessToken:      guestToken.Value,
-				ExpiresInSeconds: time.Until(guestToken.Expires).Seconds(),
-			}); err != nil {
+		val, err := base64.StdEncoding.DecodeString(guestAuthCookie.Value)
+		if err != nil {
+			h.internalServerError(w, r, fmt.Errorf("failed to decode cookie value: %w", err))
+			return
+		}
+
+		var guestAuth accessTokenResponsePayload
+		if err := json.Unmarshal(val, &guestAuth); err != nil {
+			h.internalServerError(w, r, fmt.Errorf("failed to unmarshal cookie value: %w", err))
+			return
+		}
+
+		guestAuth.AccessToken.ExpiresInSeconds = time.Until(guestAuthCookie.Expires).Seconds()
+
+		if err := jsonResponse(w, http.StatusCreated, guestAuth); err != nil {
 			h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 		}
+
 		return
 	}
 
@@ -188,24 +198,31 @@ func (h transportHandler) handleCreateGuestToken(w http.ResponseWriter, r *http.
 		return
 	}
 
+	cookieValue, err := json.Marshal(resp)
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to marshal 'forge guest access token' response: %w", err))
+		return
+	}
+
+	// Needed since just storing a json string in a cookie
+	// removes double quotes inside of the json string
+	// thus making the json string invalid
+	cookieValueInB64 := base64.StdEncoding.EncodeToString(cookieValue)
+
 	guestTokenCookie := http.Cookie{
-		Name:     "guest_token",
-		Value:    resp.AccessToken.GetValue(),
-		Path:     "/",
-		Expires:  time.Now().Add(time.Second * time.Duration(resp.AccessToken.ExpiresInSeconds)),
-		HttpOnly: true,
-		SameSite: http.SameSiteNoneMode,
-		Secure:   true,
+		Name:        "guest_auth",
+		Value:       cookieValueInB64,
+		Partitioned: true,
+		Path:        "/",
+		Expires:     time.Now().Add(time.Second * time.Duration(resp.AccessToken.ExpiresInSeconds)),
+		HttpOnly:    true,
+		SameSite:    http.SameSiteNoneMode,
+		Secure:      true,
 	}
 
 	http.SetCookie(w, &guestTokenCookie)
 
-	if err := jsonResponse(w,
-		http.StatusCreated,
-		accessTokenPayload{
-			AccessToken:      resp.AccessToken.Value,
-			ExpiresInSeconds: resp.AccessToken.ExpiresInSeconds,
-		}); err != nil {
+	if err := jsonResponse(w, http.StatusCreated, resp); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }

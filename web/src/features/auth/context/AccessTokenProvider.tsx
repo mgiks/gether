@@ -7,13 +7,16 @@ export const AccessTokenContext = createContext<{
   setAccessToken: (token: AccessToken) => void;
 }>({
   getAccessToken: () => {
-    return { value: "", expires_at_seconds: -1 };
+    return { value: "", expiresAt: -1 };
   },
   setAccessToken: () => {},
 });
 
 function AccessTokenProvider({ children }: React.PropsWithChildren) {
-  const accessTokenRef = useRef<AccessToken>({ value: "", expires_at_seconds: -1 });
+  const accessTokenRef = useRef<AccessToken>({
+    value: "",
+    expiresAt: -1,
+  });
 
   const getAccessToken = () => {
     return accessTokenRef.current;

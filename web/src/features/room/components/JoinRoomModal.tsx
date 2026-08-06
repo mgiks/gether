@@ -1,7 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./JoinRoomModal.module.scss";
 import { useJoinRoom } from "../hooks/useJoinRoom";
 import { getRandomUserName } from "../utils/getRandomUserName";
+import { useUserName } from "../../auth/stores/authStore";
+import { useAuthToken } from "../../auth/hooks/useAuth";
 
 export type JoinRoomModalProps = {
   roomId: string;
@@ -11,7 +13,23 @@ export type JoinRoomModalProps = {
 function JoinRoomModal({ roomId, onJoin }: JoinRoomModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const defaultUserName = getRandomUserName();
+
+  const [authTokenRequested, setAuthTokenRequested] = useState(false);
+  const { getAuthToken } = useAuthToken();
+
+  useEffect(() => {
+    getAuthToken().finally(() => {
+      setAuthTokenRequested(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    ref.current?.showModal();
+  }, [authTokenRequested]);
+
+  const userName = useUserName();
+  const defaultUserName = userName || getRandomUserName();
+
   const { joinRoomHandler } = useJoinRoom();
 
   const onSubmit: React.SubmitEventHandler<HTMLFormElement> = async (ev) => {
@@ -34,20 +52,29 @@ function JoinRoomModal({ roomId, onJoin }: JoinRoomModalProps) {
     onJoin();
   };
 
-  useEffect(() => {
-    ref.current?.showModal();
-  }, []);
-
   return (
-    <dialog ref={ref} closedby="any" className={styles.modal} onClose={onClose}>
-      <div className={styles.modal__header}>
-        <p>Join Room</p>
-      </div>
-      <form ref={formRef} className={styles.modal__body} method="dialog" onSubmit={onSubmit}>
-        <input type="text" name="userName" placeholder="Username" />
-        <button type="submit">Join</button>
-      </form>
-    </dialog>
+    authTokenRequested && (
+      <dialog
+        ref={ref}
+        closedby="any"
+        className={styles.modal}
+        onClose={onClose}
+        hidden={!authTokenRequested}
+      >
+        <div className={styles.modal__header}>
+          <p>Join Room</p>
+        </div>
+        <form ref={formRef} className={styles.modal__body} method="dialog" onSubmit={onSubmit}>
+          <input
+            type="text"
+            name="userName"
+            placeholder="Username"
+            defaultValue={defaultUserName}
+          />
+          <button type="submit">Join</button>
+        </form>
+      </dialog>
+    )
   );
 }
 

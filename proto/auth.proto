@@ -28,6 +28,7 @@ message ForgeGuestAccessTokenRequest {}
 
 message ForgeGuestAccessTokenResponse {
   AccessToken access_token = 1;
+  User user = 2;
 }
 
 message ForgeUserTokenPairRequest {
@@ -38,6 +39,7 @@ message ForgeUserTokenPairRequest {
 message ForgeUserTokenPairResponse {
   AccessToken access_token = 1;
   RefreshToken refresh_token = 2;
+  User user = 3;
 }
 
 message ValidateAccessTokenRequest {
@@ -54,11 +56,13 @@ message RefreshUserAccessTokenRequest {
 
 message RefreshUserAccessTokenResponse {
   AccessToken access_token = 1;
+  User user = 2;
 }
 
 message User {
   string id = 1;
-  string created_at = 2;
+  string user_name = 2;
+  string created_at = 3;
 }
 
 message AccessToken {

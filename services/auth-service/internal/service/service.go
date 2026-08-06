@@ -20,10 +20,10 @@ const userAccessTokenExpiresIn = time.Minute * 4
 type Service interface {
 	CreateUser(ctx context.Context, username, email, password string) (*store.User, error)
 
-	ForgeGuestAccessToken() (AccessToken, error)
-	ForgeUserTokenPair(ctx context.Context, email, password string) (AccessToken, RefreshToken, error)
+	ForgeGuestAccessToken() (AccessToken, store.User, error)
+	ForgeUserTokenPair(ctx context.Context, email, password string) (AccessToken, RefreshToken, store.User, error)
 
-	RefreshUserAccessToken(ctx context.Context, refreshToken string) (AccessToken, error)
+	RefreshUserAccessToken(ctx context.Context, refreshToken string) (AccessToken, store.User, error)
 	ValidateAccessToken(token string) (tokenSubject string, err error)
 }
 
@@ -79,75 +79,81 @@ func (s service) CreateUser(ctx context.Context, username, email, password strin
 	return user, nil
 }
 
-func (s service) ForgeGuestAccessToken() (AccessToken, error) {
+func (s service) ForgeGuestAccessToken() (AccessToken, store.User, error) {
 	userId, err := uuid.NewRandom()
 	if err != nil {
-		return AccessToken{}, fmt.Errorf("failed to generate uuid: %w", err)
+		return AccessToken{}, store.User{}, fmt.Errorf("failed to generate uuid: %w", err)
 	}
 
 	expiresIn := time.Hour * 24
 
 	token, err := s.forgeAccessToken(userId.String(), expiresIn)
 	if err != nil {
-		return AccessToken{}, err
+		return AccessToken{}, store.User{}, err
 	}
 
-	return AccessToken{Value: token, ExpiresInSeconds: expiresIn.Seconds()}, nil
+	return AccessToken{Value: token, ExpiresInSeconds: expiresIn.Seconds()}, store.User{Id: userId.String()}, nil
 }
 
-func (s service) ForgeUserTokenPair(ctx context.Context, email, password string) (AccessToken, RefreshToken, error) {
+func (s service) ForgeUserTokenPair(ctx context.Context, email, password string) (AccessToken, RefreshToken, store.User, error) {
 	user, err := s.store.Users().GetByEmail(ctx, email)
 	if err != nil {
-		return AccessToken{}, RefreshToken{}, fmt.Errorf("failed to get user by email: %w", err)
+		return AccessToken{}, RefreshToken{}, store.User{}, fmt.Errorf("failed to get user by email: %w", err)
 	}
 
 	if err := user.Password.CheckPassword(password); err != nil {
-		return AccessToken{}, RefreshToken{}, ErrInvalidCredentials
+		return AccessToken{}, RefreshToken{}, store.User{}, ErrInvalidCredentials
 	}
 
 	expiresIn := userAccessTokenExpiresIn
 
 	accessToken, err := s.forgeAccessToken(user.Id, expiresIn)
 	if err != nil {
-		return AccessToken{}, RefreshToken{}, fmt.Errorf("failed to create access token: %w", err)
+		return AccessToken{}, RefreshToken{}, store.User{}, fmt.Errorf("failed to create access token: %w", err)
 	}
 
 	expiresAt := time.Now().Add(time.Hour * 24 * 30).UTC().Format(time.RFC3339)
 
 	refreshToken, err := s.forgeRefreshToken(ctx, user.Id, expiresAt)
 	if err != nil {
-		return AccessToken{}, RefreshToken{}, fmt.Errorf("failed to create refresh token: %w", err)
+		return AccessToken{}, RefreshToken{}, store.User{}, fmt.Errorf("failed to create refresh token: %w", err)
 	}
 
 	return AccessToken{Value: accessToken, ExpiresInSeconds: expiresIn.Seconds()},
 		RefreshToken{Value: refreshToken, ExpiresAt: expiresAt},
+		store.User{Id: user.Id, Username: user.Username},
 		nil
 }
 
-func (s service) RefreshUserAccessToken(ctx context.Context, refreshToken string) (AccessToken, error) {
+func (s service) RefreshUserAccessToken(ctx context.Context, refreshToken string) (AccessToken, store.User, error) {
 	rToken, err := s.store.RefreshTokens().GetByValue(ctx, refreshToken)
 	if err != nil {
-		return AccessToken{}, errs.ErrInvalidToken
+		return AccessToken{}, store.User{}, errs.ErrInvalidToken
 	}
 
 	t, err := time.Parse(time.RFC3339, rToken.ExpiresAt)
 	if err != nil {
-		return AccessToken{}, fmt.Errorf("failed to parse token expiration time: %w", err)
+		return AccessToken{}, store.User{}, fmt.Errorf("failed to parse token expiration time: %w", err)
 	}
 
 	if t.Before(time.Now()) {
 		s.store.RefreshTokens().DeleteByValue(ctx, rToken.Value)
-		return AccessToken{}, errs.ErrExpiredToken
+		return AccessToken{}, store.User{}, errs.ErrExpiredToken
 	}
 
 	expiresIn := userAccessTokenExpiresIn
 
 	aToken, err := s.forgeAccessToken(rToken.UserId, expiresIn)
 	if err != nil {
-		return AccessToken{}, fmt.Errorf("failed to forge access token")
+		return AccessToken{}, store.User{}, fmt.Errorf("failed to forge access token")
 	}
 
-	return AccessToken{Value: aToken, ExpiresInSeconds: expiresIn.Seconds()}, nil
+	user, err := s.store.Users().GetById(ctx, rToken.UserId)
+	if err != nil {
+		return AccessToken{}, store.User{}, fmt.Errorf("failed to find user by token's user id")
+	}
+
+	return AccessToken{Value: aToken, ExpiresInSeconds: expiresIn.Seconds()}, store.User{Id: user.Id, Username: user.Username}, nil
 }
 
 func (s service) ValidateAccessToken(token string) (tokenSubject string, err error) {

@@ -6,7 +6,7 @@ export type SignUpRequest = {
 
 export type SignUpResponse = {
   id: string;
-  created_at: string;
+  username: string;
 };
 
 export type LogInRequest = {
@@ -15,6 +15,17 @@ export type LogInRequest = {
 };
 
 export type AccessTokenResponse = {
-  access_token: string;
+  access_token: ApiAccessToken;
+  user: ApiUser;
+};
+
+export type ApiAccessToken = {
+  value: string;
   expires_in_seconds: number;
+};
+
+export type ApiUser = {
+  id: string;
+  user_name?: string;
+  created_at?: string;
 };

@@ -10,7 +10,7 @@ export function useJoinRoom() {
   const joinRoomHandler = async (roomId: string, userName: string) => {
     try {
       const token = await getAuthToken();
-      const resp = await createRoomEntryToken({ roomId }, token);
+      const resp = await createRoomEntryToken({ roomId }, token.value);
       const wsConn = connectToRoomWs(roomId, userName, resp.data.token);
       setWsConn(wsConn);
     } catch (err) {

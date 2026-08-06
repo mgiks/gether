@@ -11,7 +11,7 @@ export function useCreateChatMessage() {
 
     try {
       const token = await getAuthToken();
-      await createChatMessage({ roomId, message }, token);
+      await createChatMessage({ roomId, message }, token.value);
     } catch (err) {
       console.log(err);
     }

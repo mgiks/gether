@@ -4,54 +4,54 @@ import { getGuestAccessToken, refreshUserAccessToken } from "../api/api";
 import type { AccessToken } from "../types/token";
 import type { AccessTokenResponse } from "../types/api";
 import { authActions } from "../stores/authStore";
-import { jwtDecode, type JwtPayload } from "jwt-decode";
 
 export function useAuthToken() {
   const { getAccessToken, setAccessToken } = useContext(AccessTokenContext);
-  const { setIsLoggedIn, setUserId } = authActions();
+  const { setIsLoggedIn, setUserId, setUserName } = authActions();
 
   const accessToken = getAccessToken();
 
   const getAuthToken = async () => {
-    const expiresInSeconds = accessToken.expires_at_seconds - Date.now() / 1000;
+    const expiresInSeconds = (accessToken.expiresAt - Date.now()) / 1000;
 
     if (expiresInSeconds > 30) {
-      return accessToken.value;
+      return accessToken;
     }
 
     let resp: AccessTokenResponse | undefined;
 
     try {
       resp = (await refreshUserAccessToken()).data;
-      setIsLoggedIn(true);
 
-      const decoded = jwtDecode<JwtPayload>(resp.access_token);
-      setUserId(decoded.sub!);
+      setIsLoggedIn(true);
+      setUserId(resp.user.id);
+      setUserName(resp.user.user_name!);
     } catch (err) {
       try {
         resp = (await getGuestAccessToken()).data;
-        setIsLoggedIn(false);
 
-        const decoded = jwtDecode<JwtPayload>(resp.access_token);
-        setUserId(decoded.sub!);
+        setIsLoggedIn(false);
+        setUserId(resp.user.id);
+        setUserName("");
       } catch (err) {
         throw new Error("Unable to obtain a valid access token", { cause: err });
       }
     }
 
-    setAuthToken(resp.access_token, resp.expires_in_seconds);
-    return resp.access_token;
+    return setAuthToken(resp.access_token.value, resp.access_token.expires_in_seconds);
   };
 
-  const setAuthToken = (token: string, expires_in_seconds: number) => {
-    const expiresAtSeconds = expires_in_seconds + Date.now() / 1000;
+  const setAuthToken = (value: string, expires_in_seconds: number) => {
+    const expiresAt = expires_in_seconds * 1000 + Date.now();
 
     const accessToken: AccessToken = {
-      value: token,
-      expires_at_seconds: expiresAtSeconds,
+      value,
+      expiresAt: expiresAt,
     };
 
     setAccessToken(accessToken);
+
+    return accessToken;
   };
 
   return { getAuthToken, setAuthToken };
