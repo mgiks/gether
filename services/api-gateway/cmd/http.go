@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
+	"github.com/mgiks/gether/services/api-gateway/internal/validate"
 	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
 	"google.golang.org/grpc/codes"
@@ -14,13 +16,18 @@ import (
 )
 
 type createRoomPayload struct {
-	MaxViewers int32 `json:"max_viewers"`
+	MaxViewers int32 `json:"max_viewers" validate:"required"`
 }
 
 func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 	var payload createRoomPayload
 	if err := readJson(w, r, &payload); err != nil {
 		h.badRequestResponse(w, "invalid json")
+		return
+	}
+
+	if errs := validate.Struct(payload); errs != nil {
+		h.badRequestResponse(w, errs)
 		return
 	}
 
@@ -48,15 +55,21 @@ func (h transportHandler) handleCreateRoom(w http.ResponseWriter, r *http.Reques
 }
 
 type registerUserPayload struct {
-	Username string `json:"username"`
-	Email    string `json:"email"`
-	Password string `json:"password"`
+	Username string `json:"username" validate:"required,max=30"`
+	Email    string `json:"email" validate:"required,email"`
+	Password string `json:"password" validate:"required,printascii,min=8,haslowercase,hasuppercase,hasdigit,hasspecialchar"`
 }
 
 func (h transportHandler) handleSignUpUser(w http.ResponseWriter, r *http.Request) {
 	var payload registerUserPayload
 	if err := readJson(w, r, &payload); err != nil {
 		h.badRequestResponse(w, "invalid json")
+		return
+	}
+
+	payload.Username = strings.TrimSpace(payload.Username)
+	if errs := validate.Struct(payload); errs != nil {
+		h.badRequestResponse(w, errs)
 		return
 	}
 
@@ -79,8 +92,8 @@ func (h transportHandler) handleSignUpUser(w http.ResponseWriter, r *http.Reques
 }
 
 type loginUserRequestPayload struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
+	Email    string `json:"email" validate:"required,email"`
+	Password string `json:"password" validate:"required"`
 }
 
 type accessTokenResponsePayload struct {
@@ -92,6 +105,11 @@ func (h transportHandler) handleLogInUser(w http.ResponseWriter, r *http.Request
 	var payload loginUserRequestPayload
 	if err := readJson(w, r, &payload); err != nil {
 		h.badRequestResponse(w, "invalid json")
+		return
+	}
+
+	if errs := validate.Struct(payload); errs != nil {
+		h.badRequestResponse(w, errs)
 		return
 	}
 
@@ -264,8 +282,8 @@ func (h transportHandler) handleCreateRoomEntryToken(w http.ResponseWriter, r *h
 	}
 }
 
-type sendChatMessagePayload struct {
-	Message string `json:"message"`
+type createChatMessagePayload struct {
+	Message string `json:"message" validate:"required,max=1000"`
 }
 
 func (h transportHandler) handleCreateChatMessage(w http.ResponseWriter, r *http.Request) {
@@ -290,9 +308,14 @@ func (h transportHandler) handleCreateChatMessage(w http.ResponseWriter, r *http
 		return
 	}
 
-	var payload sendChatMessagePayload
+	var payload createChatMessagePayload
 	if err := readJson(w, r, &payload); err != nil {
 		h.badRequestResponse(w, "invalid json")
+		return
+	}
+
+	if errs := validate.Struct(payload); errs != nil {
+		h.badRequestResponse(w, errs)
 		return
 	}
 

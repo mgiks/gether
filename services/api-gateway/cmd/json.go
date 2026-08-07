@@ -12,7 +12,7 @@ type apiResponse struct {
 }
 
 type apiError struct {
-	Error string `json:"error"`
+	Error any `json:"error"`
 }
 
 func jsonResponse(w http.ResponseWriter, status int, data any) error {
@@ -21,7 +21,7 @@ func jsonResponse(w http.ResponseWriter, status int, data any) error {
 	})
 }
 
-func jsonError(w http.ResponseWriter, status int, msg string) error {
+func jsonError(w http.ResponseWriter, status int, msg any) error {
 	return writeJson(w, status, apiError{
 		Error: msg,
 	})

@@ -22,7 +22,7 @@ func (h transportHandler) internalServerError(w http.ResponseWriter, r *http.Req
 	jsonError(w, http.StatusInternalServerError, "internal server error")
 }
 
-func (h transportHandler) badRequestResponse(w http.ResponseWriter, msg string) {
+func (h transportHandler) badRequestResponse(w http.ResponseWriter, msg any) {
 	jsonError(w, http.StatusBadRequest, msg)
 }
 
