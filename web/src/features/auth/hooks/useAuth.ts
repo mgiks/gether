@@ -22,14 +22,12 @@ export function useAuthToken() {
 
     try {
       resp = (await refreshUserAccessToken()).data;
-
       setIsLoggedIn(true);
       setUserId(resp.user.id);
       setUserName(resp.user.user_name!);
     } catch (err) {
       try {
         resp = (await getGuestAccessToken()).data;
-
         setIsLoggedIn(false);
         setUserId(resp.user.id);
         setUserName("");

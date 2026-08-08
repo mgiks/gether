@@ -6,8 +6,7 @@ export function usePageNavigate() {
   const navigateToMain = () => navigate("/");
   const navigateToSignUp = () => navigate("/signup");
   const navigateToLogIn = () => navigate("/login");
-  const navigateToRoom = (roomId: string, userRole: string) =>
-    navigate(`/rooms/${roomId}`, { state: userRole });
+  const navigateToRoom = (roomId: string) => navigate(`/rooms/${roomId}`);
 
   return { navigateToMain, navigateToLogIn, navigateToSignUp, navigateToRoom };
 }

@@ -1,5 +1,5 @@
 import { useUserId } from "../../auth/stores/authStore";
-import { useUsers } from "../stores/usersStore";
+import { useUsers } from "../stores/userStore";
 import type { User } from "../types/user";
 
 function UserList() {

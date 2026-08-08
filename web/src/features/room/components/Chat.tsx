@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useCreateChatMessage } from "../hooks/useCreateChatMessage";
 import styles from "./Chat.module.scss";
 import { useChat } from "../stores/chatStore";
-import { useUsers } from "../stores/usersStore";
+import { useUsers } from "../stores/userStore";
 
 type ChatProps = {
   roomId: string;

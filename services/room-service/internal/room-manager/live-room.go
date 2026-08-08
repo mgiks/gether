@@ -16,7 +16,7 @@ type liveRoom struct {
 	videoState   *videoState
 	usersState   *usersState
 	logger       DebugLogger
-	msgPublisher MessagePublisher
+	msgPublisher messaging.MessagePublisher
 }
 
 type videoState struct {
@@ -36,6 +36,7 @@ type user struct {
 	id        string
 	name      string
 	role      userrole.UserRole
+	rttInMs   int64
 	connected bool
 }
 
@@ -45,6 +46,7 @@ func (r *liveRoom) AddUser(ctx context.Context, userId, userName string) error {
 	user := &user{
 		id:        userId,
 		name:      userName,
+		rttInMs:   0,
 		connected: true,
 	}
 
@@ -64,21 +66,13 @@ func (r *liveRoom) AddUser(ctx context.Context, userId, userName string) error {
 		return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomEventUsersUpdated, err)
 	}
 
-	err := r.msgPublisher.PublishWithContext(
-		ctx,
-		messaging.RoomExchange,
-		contracts.RoomQueryPlayerState,
-		messaging.Message{
-			Type: contracts.RoomQueryPlayerState,
-			Target: messaging.MessageTarget{
-				Type: "user",
-				Ids:  []string{r.usersState.ownerUserId},
-			},
-		},
-	)
+	err := r.msgPublisher.PublishToRoomExchangeWithContext(ctx, messaging.Message{
+		Type:    contracts.RoomRequestPlayerState,
+		Targets: []string{r.usersState.ownerUserId},
+	})
 
 	if err != nil {
-		return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomQueryPlayerState, err)
+		return fmt.Errorf("failed to publish message with type '%v': %w", contracts.RoomRequestPlayerState, err)
 	}
 
 	return nil
@@ -139,6 +133,17 @@ func (r *liveRoom) SetVideoId(val string, msgType contracts.Contract) {
 	r.videoState.videoId = val
 }
 
+func (r *liveRoom) SetUserRttInMs(userId string, rtt int64) {
+	r.usersState.mu.Lock()
+	defer r.usersState.mu.Unlock()
+
+	if rtt > 0 {
+		r.usersState.users[userId].rttInMs = rtt
+	}
+
+	fmt.Println("RTT:", rtt)
+}
+
 func (r *liveRoom) PublishToUsers(ctx context.Context, msgType contracts.Contract, data []byte) error {
 	r.usersState.mu.RLock()
 	defer r.usersState.mu.RUnlock()
@@ -152,19 +157,11 @@ func (r *liveRoom) PublishToUsers(ctx context.Context, msgType contracts.Contrac
 		return nil
 	}
 
-	return r.msgPublisher.PublishWithContext(
-		ctx,
-		messaging.RoomExchange,
-		msgType,
-		messaging.Message{
-			Target: messaging.MessageTarget{
-				Type: "user",
-				Ids:  userIds,
-			},
-			Type: msgType,
-			Data: data,
-		},
-	)
+	return r.msgPublisher.PublishToRoomExchangeWithContext(ctx, messaging.Message{
+		Targets: userIds,
+		Type:    msgType,
+		Data:    data,
+	})
 }
 
 func (r *liveRoom) PublishToViewers(ctx context.Context, msgType contracts.Contract, data []byte) error {
@@ -182,19 +179,11 @@ func (r *liveRoom) PublishToViewers(ctx context.Context, msgType contracts.Contr
 		return nil
 	}
 
-	return r.msgPublisher.PublishWithContext(
-		ctx,
-		messaging.RoomExchange,
-		msgType,
-		messaging.Message{
-			Target: messaging.MessageTarget{
-				Type: "user",
-				Ids:  viewerIds,
-			},
-			Type: msgType,
-			Data: data,
-		},
-	)
+	return r.msgPublisher.PublishToRoomExchangeWithContext(ctx, messaging.Message{
+		Targets: viewerIds,
+		Type:    msgType,
+		Data:    data,
+	})
 }
 
 func (r *liveRoom) IsOwner(userId string) bool {
@@ -228,17 +217,9 @@ func (r *liveRoom) publishUsersUpdatedMessage(ctx context.Context) error {
 		userIds = append(userIds, user.Id)
 	}
 
-	return r.msgPublisher.PublishWithContext(
-		ctx,
-		messaging.RoomExchange,
-		contracts.RoomEventUsersUpdated,
-		messaging.Message{
-			Target: messaging.MessageTarget{
-				Type: "user",
-				Ids:  userIds,
-			},
-			Type: contracts.RoomEventUsersUpdated,
-			Data: data,
-		},
-	)
+	return r.msgPublisher.PublishToRoomExchangeWithContext(ctx, messaging.Message{
+		Targets: userIds,
+		Type:    contracts.RoomEventUsersUpdated,
+		Data:    data,
+	})
 }

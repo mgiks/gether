@@ -89,6 +89,23 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 		return fmt.Errorf("failed to add user to room: %w", err)
 	}
 
+	data, err := json.Marshal(contracts.RoomRequestPingData{Timestamp: time.Now().UTC().Format(time.RFC3339Nano)})
+	if err != nil {
+		return fmt.Errorf("failed to marshal message: %w", err)
+	}
+
+	msgType := contracts.RoomRequestPing
+
+	err = s.msgBroker.PublishToRoomExchangeWithContext(ctx, messaging.Message{
+		Targets: []string{userId},
+		Type:    msgType,
+		Data:    data,
+	})
+
+	if err != nil {
+		return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
+	}
+
 	msgs, err := s.store.ChatMessage().GetByRoomId(ctx, roomId)
 	if err != nil {
 		return nil
@@ -103,26 +120,18 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 		}
 	}
 
-	data, err := json.Marshal(contracts.RoomEventChatMessagesReceivedData{Messages: msgsToSend})
+	data, err = json.Marshal(contracts.RoomEventChatMessagesReceivedData{Messages: msgsToSend})
 	if err != nil {
 		return fmt.Errorf("failed to marshal message: %w", err)
 	}
 
-	msgType := contracts.RoomEventChatMessagesReceived
+	msgType = contracts.RoomEventChatMessagesReceived
 
-	err = s.msgBroker.PublishWithContext(
-		ctx,
-		messaging.RoomExchange,
-		msgType,
-		messaging.Message{
-			Target: messaging.MessageTarget{
-				Type: "user",
-				Ids:  []string{userId},
-			},
-			Type: msgType,
-			Data: data,
-		},
-	)
+	err = s.msgBroker.PublishToRoomExchangeWithContext(ctx, messaging.Message{
+		Targets: []string{userId},
+		Type:    msgType,
+		Data:    data,
+	})
 
 	if err != nil {
 		return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
@@ -323,8 +332,8 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			s.roomMngr.DeleteLiveRoom(msg.RoomId)
 		}
 
-	case contracts.RoomInfoPlayerState:
-		var payload contracts.RoomInfoPlayerStateData
+	case contracts.RoomResponsePlayerState:
+		var payload contracts.RoomResponsePlayerStateData
 		if err := json.Unmarshal(msg.Data, &payload); err != nil {
 			return fmt.Errorf("failed to unmarshal message: %w", err)
 		}
@@ -333,10 +342,28 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		room.SetVideoPlayState(payload.PlayState, msg.Type)
 		room.SetVideoSecondsElapsed(payload.SecondsElapsed, msg.Type)
 
-		msgType := contracts.RoomInfoPlayerState
+		msgType := contracts.RoomEventPlayerStateChanged
 		if err := room.PublishToViewers(ctx, msgType, msg.Data); err != nil {
 			return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 		}
+
+	case contracts.RoomResponsePong:
+		var payload contracts.RoomResponsePongData
+		if err := json.Unmarshal(msg.Data, &payload); err != nil {
+			return fmt.Errorf("failed to unmarshal message: %w", err)
+		}
+
+		pingStart, err := time.Parse(time.RFC3339, payload.Timestamp)
+		if err != nil {
+			return fmt.Errorf("failed to parse pong timestamp")
+		}
+
+		fmt.Println(pingStart)
+		fmt.Println(time.Now())
+
+		rttDur := time.Now().UTC().Sub(pingStart)
+		fmt.Println(rttDur)
+		room.SetUserRttInMs(msg.SenderId, rttDur.Milliseconds())
 	}
 
 	return nil
@@ -353,9 +380,10 @@ func isMessageAllowed(msgType contracts.Contract, senderId string, room isOwnere
 		contracts.RoomCmdPauseYtVideo,
 		contracts.RoomCmdEndYtVideo,
 		contracts.RoomCmdSeekYtVideo,
-		contracts.RoomInfoPlayerState:
+		contracts.RoomResponsePlayerState:
 		return room.IsOwner(senderId)
-	case contracts.RoomEventUserDisconnected:
+	case contracts.RoomEventUserDisconnected,
+		contracts.RoomResponsePong:
 		return true
 	}
 	return false

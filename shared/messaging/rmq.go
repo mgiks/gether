@@ -22,35 +22,14 @@ func (q rabbitMq) CloseConn() error {
 }
 
 type Message struct {
-	Target   MessageTarget      `json:"target"`
+	Targets  []string           `json:"target"`
 	Type     contracts.Contract `json:"type"`
 	Data     json.RawMessage    `json:"data"`
 	SenderId string             `json:"sender_id"`
 }
 
-type MessageTarget struct {
-	Type string   `json:"type"`
-	Ids  []string `json:"ids"`
-}
-
-func (q rabbitMq) PublishWithContext(ctx context.Context, exchange string, routingKey contracts.Contract, msg Message) error {
-	q.logger.Debugw("published message", "exchange", exchange, "routingKey", routingKey, "msgType", msg.Type, "target", msg.Target, "senderId", msg.SenderId)
-
-	body, err := json.Marshal(msg)
-	if err != nil {
-		return fmt.Errorf("failed to marshal message: %w", err)
-	}
-
-	return q.ch.PublishWithContext(ctx,
-		exchange,           // exchange
-		string(routingKey), // routing key
-		false,              // mandatory
-		false,              // immediate
-		amqp.Publishing{
-			DeliveryMode: amqp.Persistent,
-			ContentType:  "application/json",
-			Body:         body,
-		})
+func (q rabbitMq) PublishToRoomExchangeWithContext(ctx context.Context, msg Message) error {
+	return q.publishWithContext(ctx, RoomExchange, msg.Type, msg)
 }
 
 func (q rabbitMq) ConsumeMessages(ctx context.Context, queue string) (chan Message, error) {
@@ -118,6 +97,26 @@ func NewRabbitMq(logger DebugLogger) (rabbitMq, error) {
 	return rmq, nil
 }
 
+func (q rabbitMq) publishWithContext(ctx context.Context, exchange string, routingKey contracts.Contract, msg Message) error {
+	q.logger.Debugw("published message", "exchange", exchange, "routingKey", routingKey, "msgType", msg.Type, "target", msg.Targets, "senderId", msg.SenderId)
+
+	body, err := json.Marshal(msg)
+	if err != nil {
+		return fmt.Errorf("failed to marshal message: %w", err)
+	}
+
+	return q.ch.PublishWithContext(ctx,
+		exchange,           // exchange
+		string(routingKey), // routing key
+		false,              // mandatory
+		false,              // immediate
+		amqp.Publishing{
+			DeliveryMode: amqp.Persistent,
+			ContentType:  "application/json",
+			Body:         body,
+		})
+}
+
 const (
 	RoomExchange = "room"
 )
@@ -130,7 +129,8 @@ const (
 	NotifyUserStateChangedQueue    = "notify_user_state_changed_queue"
 	NotifyMessageReceivedQueue     = "notify_message_received_queue"
 
-	QueryQueue = "query_queue"
+	RequestQueue  = "request_queue"
+	ResponseQueue = "response_queue"
 )
 
 func (rmq rabbitMq) declareExchangesAndQueues() error {
@@ -153,12 +153,6 @@ func (rmq rabbitMq) declareExchangesAndQueues() error {
 	))
 
 	errs = append(errs, rmq.declareAndBindQueue(
-		NotifyUserStateChangedQueue,
-		RoomExchange,
-		[]contracts.Contract{contracts.RoomEventUsersUpdated},
-	))
-
-	errs = append(errs, rmq.declareAndBindQueue(
 		ChangeYtVideoStateQueue,
 		RoomExchange,
 		[]contracts.Contract{
@@ -167,8 +161,14 @@ func (rmq rabbitMq) declareExchangesAndQueues() error {
 			contracts.RoomCmdPauseYtVideo,
 			contracts.RoomCmdEndYtVideo,
 			contracts.RoomCmdSeekYtVideo,
-			contracts.RoomInfoPlayerState,
+			contracts.RoomResponsePlayerState,
 		},
+	))
+
+	errs = append(errs, rmq.declareAndBindQueue(
+		NotifyUserStateChangedQueue,
+		RoomExchange,
+		[]contracts.Contract{contracts.RoomEventUsersUpdated},
 	))
 
 	errs = append(errs, rmq.declareAndBindQueue(
@@ -180,23 +180,30 @@ func (rmq rabbitMq) declareExchangesAndQueues() error {
 			contracts.RoomEventYtVideoPaused,
 			contracts.RoomEventYtVideoEnded,
 			contracts.RoomEventYtVideoSeeked,
-			contracts.RoomInfoPlayerState,
 		},
 	))
 
 	errs = append(errs, rmq.declareAndBindQueue(
 		NotifyMessageReceivedQueue,
 		RoomExchange,
+		[]contracts.Contract{contracts.RoomEventChatMessagesReceived},
+	))
+
+	errs = append(errs, rmq.declareAndBindQueue(
+		RequestQueue,
+		RoomExchange,
 		[]contracts.Contract{
-			contracts.RoomEventChatMessagesReceived,
+			contracts.RoomRequestPlayerState,
+			contracts.RoomRequestPing,
 		},
 	))
 
 	errs = append(errs, rmq.declareAndBindQueue(
-		QueryQueue,
+		ResponseQueue,
 		RoomExchange,
 		[]contracts.Contract{
-			contracts.RoomQueryPlayerState,
+			contracts.RoomResponsePlayerState,
+			contracts.RoomResponsePong,
 		},
 	))
 

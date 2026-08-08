@@ -6,17 +6,22 @@ import {
   RoomCmdSetYtVideo,
   RoomEventYtVideoPlayed,
   RoomEventUsersUpdated,
-  RoomQueryPlayerState,
-  RoomInfoPlayerState,
   RoomEventYtVideoEnded,
   RoomEventChatMessagesReceived,
+  RoomRequestPlayerState,
+  RoomResponsePlayerState,
+  RoomEventPlayerStateChanged,
+  RoomRequestPing,
+  RoomResponsePong,
 } from "../types/contracts";
 import type { WsMsgIncoming, WsMsgOutgoing } from "../types/ws";
 import { playerActions } from "../stores/playerStore";
-import { usersActions } from "../stores/usersStore";
+import { usersActions } from "../stores/userStore";
 import { chatActions } from "../stores/chatStore";
 
 const ROOMS_WS_ENDPOINT = "/rooms/";
+// TODO: figure out a cleaner way of managing this example video id
+// i.e. prevent unnecessary sending of this id to the server
 export const exampleVideoId = "8HBDE-msUjw";
 
 export function connectToRoomWs(roomId: string, userName: string, entryToken: string) {
@@ -43,7 +48,6 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
     setPlayerState,
     getPlayerState,
   } = playerActions();
-
   const { setUsers } = usersActions();
   const { setMessages } = chatActions();
 
@@ -73,10 +77,17 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
       case RoomEventChatMessagesReceived:
         setMessages((currentMessages) => [...currentMessages, ...msg.data.messages]);
         break;
-      case RoomQueryPlayerState:
+      case RoomEventPlayerStateChanged:
+        setPlayerState({
+          videoId: msg.data.yt_video_id,
+          playState: msg.data.play_state,
+          secondsElapsed: msg.data.seconds_elapsed,
+        });
+        break;
+      case RoomRequestPlayerState: {
         const state = getPlayerState();
         const msgOut: WsMsgOutgoing = {
-          type: "room.info.player_state",
+          type: RoomResponsePlayerState,
           data: {
             yt_video_id: state.videoId,
             play_state: state.playState,
@@ -85,13 +96,15 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
         };
         conn.send(JSON.stringify(msgOut));
         break;
-      case RoomInfoPlayerState:
-        setPlayerState({
-          videoId: msg.data.yt_video_id,
-          playState: msg.data.play_state,
-          secondsElapsed: msg.data.seconds_elapsed,
-        });
+      }
+      case RoomRequestPing: {
+        const msgOut: WsMsgOutgoing = {
+          type: RoomResponsePong,
+          data: msg.data,
+        };
+        conn.send(JSON.stringify(msgOut));
         break;
+      }
     }
   });
 

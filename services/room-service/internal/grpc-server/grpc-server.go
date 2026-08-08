@@ -92,6 +92,7 @@ func NewServer(svc service.Service, logger logging.Logger, msgBroker messaging.M
 	queues := []string{
 		messaging.ChangeUserStateQueue,
 		messaging.ChangeYtVideoStateQueue,
+		messaging.ResponseQueue,
 	}
 
 	for _, queue := range queues {
@@ -109,7 +110,7 @@ func NewServer(svc service.Service, logger logging.Logger, msgBroker messaging.M
 				err := srv.svc.HandleRoomMessage(ctx,
 					service.RoomMessage{
 						SenderId: msg.SenderId,
-						RoomId:   msg.Target.Ids[0],
+						RoomId:   msg.Targets[0],
 						Type:     msg.Type,
 						Data:     msg.Data,
 					},

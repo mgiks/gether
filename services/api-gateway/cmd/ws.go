@@ -28,7 +28,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 		messaging.NotifyUserStateChangedQueue,
 		messaging.NotifyYtVideoStateChangedQueue,
 		messaging.NotifyMessageReceivedQueue,
-		messaging.QueryQueue,
+		messaging.RequestQueue,
 	}
 
 	if err := h.consumeMessages(queues); err != nil {
@@ -95,18 +95,11 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 				return
 			}
 
-			err = h.msgBroker.PublishWithContext(context.Background(),
-				messaging.RoomExchange,
-				contracts.RoomEventUserDisconnected,
-				messaging.Message{
-					Type: contracts.RoomEventUserDisconnected,
-					Target: messaging.MessageTarget{
-						Type: "room",
-						Ids:  []string{roomId},
-					},
-					Data: data,
-				},
-			)
+			err = h.msgBroker.PublishToRoomExchangeWithContext(context.Background(), messaging.Message{
+				Targets: []string{roomId},
+				Type:    contracts.RoomEventUserDisconnected,
+				Data:    data,
+			})
 
 			h.logger.Infow("user disconnected from room", "userId", userId, "userName", userName, "roomId", roomId)
 
@@ -146,23 +139,17 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 				contracts.RoomCmdPauseYtVideo,
 				contracts.RoomCmdEndYtVideo,
 				contracts.RoomCmdSeekYtVideo,
-				contracts.RoomInfoPlayerState:
+				contracts.RoomResponsePong,
+				contracts.RoomResponsePlayerState:
 
 				h.logger.Debugw("ws message received", "msg", msg.Type, "data", string(msg.Data))
 
-				err := h.msgBroker.PublishWithContext(ctx,
-					messaging.RoomExchange,
-					msg.Type,
-					messaging.Message{
-						Target: messaging.MessageTarget{
-							Type: "room",
-							Ids:  []string{roomId},
-						},
-						Type:     msg.Type,
-						Data:     msg.Data,
-						SenderId: userId,
-					},
-				)
+				err := h.msgBroker.PublishToRoomExchangeWithContext(ctx, messaging.Message{
+					Targets:  []string{roomId},
+					Type:     msg.Type,
+					Data:     msg.Data,
+					SenderId: userId,
+				})
 
 				if err != nil {
 					continue
@@ -181,11 +168,8 @@ func (h transportHandler) consumeMessages(queues []string) error {
 
 		go func() {
 			for msg := range msgs {
-				for _, id := range msg.Target.Ids {
-					m, err := json.Marshal(wsMsg{
-						Type: msg.Type,
-						Data: msg.Data,
-					})
+				for _, id := range msg.Targets {
+					m, err := json.Marshal(wsMsg{Type: msg.Type, Data: msg.Data})
 
 					if err != nil {
 						continue

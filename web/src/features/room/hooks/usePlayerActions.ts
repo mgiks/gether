@@ -8,7 +8,7 @@ import {
 import { useRef } from "react";
 import { useDebounce } from "./useDebouncer.ts";
 import { PlayState } from "../types/player.ts";
-import { useUsers } from "../stores/usersStore.ts";
+import { useUsers } from "../stores/userStore.ts";
 import { useUserId } from "../../auth/stores/authStore.ts";
 import { playerActions } from "../stores/playerStore.ts";
 

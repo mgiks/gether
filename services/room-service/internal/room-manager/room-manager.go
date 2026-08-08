@@ -1,16 +1,14 @@
 package roommanager
 
 import (
-	"context"
 	"sync"
 
-	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/messaging"
 	videoplaystate "github.com/mgiks/gether/shared/video-play-state"
 )
 
 type RoomManager interface {
-	NewLiveRoom(roomId, ownerId string, maxViewers int, logger DebugLogger, msgPublisher MessagePublisher) *liveRoom
+	NewLiveRoom(roomId, ownerId string, maxViewers int, logger DebugLogger, msgPublisher messaging.MessagePublisher) *liveRoom
 	GetLiveRoom(roomId string) (room *liveRoom, exists bool)
 	DeleteLiveRoom(roomId string)
 }
@@ -25,11 +23,7 @@ type DebugLogger interface {
 	Debugw(msg string, keysAndVals ...any)
 }
 
-type MessagePublisher interface {
-	PublishWithContext(ctx context.Context, exchange string, routingKey contracts.Contract, msg messaging.Message) error
-}
-
-func (m *roomManager) NewLiveRoom(roomId, ownerId string, maxViewers int, logger DebugLogger, msgPublisher MessagePublisher) *liveRoom {
+func (m *roomManager) NewLiveRoom(roomId, ownerId string, maxViewers int, logger DebugLogger, msgPublisher messaging.MessagePublisher) *liveRoom {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 

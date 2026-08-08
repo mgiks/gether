@@ -19,13 +19,16 @@ const (
 	RoomEventYtVideoPaused        Contract = "room.event.yt_video_paused"
 	RoomEventYtVideoSeeked        Contract = "room.event.yt_video_seeked"
 	RoomEventYtVideoEnded         Contract = "room.event.yt_video_ended"
+	RoomEventPlayerStateChanged   Contract = "room.event.player_state_changed"
 	RoomEventChatMessagesReceived Contract = "room.event.chat_messages_received"
 	RoomEventUsersUpdated         Contract = "room.event.users_updated"
 	RoomEventUserDisconnected     Contract = "room.event.user_disconnected"
 
-	RoomQueryPlayerState Contract = "room.query.player_state"
+	RoomRequestPlayerState  Contract = "room.request.player_state"
+	RoomResponsePlayerState Contract = "room.response.player_state"
 
-	RoomInfoPlayerState Contract = "room.info.player_state"
+	RoomRequestPing  Contract = "room.request.ping"
+	RoomResponsePong Contract = "room.response.pong"
 )
 
 type RoomCmdSetYtVideoData struct {
@@ -80,7 +83,21 @@ type RoomEventUserDisconnectedData struct {
 	UserId string `json:"user_id"`
 }
 
-type RoomInfoPlayerStateData struct {
+type RoomEventPlayerStateChangedData struct {
+	YtVideoId      string                        `json:"yt_video_id"`
+	PlayState      videoplaystate.VideoPlayState `json:"play_state"`
+	SecondsElapsed float64                       `json:"seconds_elapsed"`
+}
+
+type RoomRequestPingData struct {
+	Timestamp string `json:"timestamp"`
+}
+
+type RoomResponsePongData struct {
+	Timestamp string `json:"timestamp"`
+}
+
+type RoomResponsePlayerStateData struct {
 	YtVideoId      string                        `json:"yt_video_id"`
 	PlayState      videoplaystate.VideoPlayState `json:"play_state"`
 	SecondsElapsed float64                       `json:"seconds_elapsed"`

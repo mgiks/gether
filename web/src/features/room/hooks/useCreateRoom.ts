@@ -10,7 +10,7 @@ export function useCreateRoom(maxViewers: number = 3) {
     try {
       const token = await getAuthToken();
       const resp = await createRoom({ maxViewers }, token.value);
-      navigateToRoom(resp.data.id, "owner");
+      navigateToRoom(resp.data.id);
     } catch (err) {
       console.log(err);
     }
