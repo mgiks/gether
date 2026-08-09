@@ -178,7 +178,7 @@ func (h transportHandler) handleRefreshAcessToken(w http.ResponseWriter, r *http
 
 	switch s.Code() {
 	case codes.FailedPrecondition:
-		h.unauthorizedResponse(w, s.String())
+		h.unauthorizedResponse(w, s.Message())
 	default:
 		h.internalServerError(w, r, fmt.Errorf("failed to refresh access token: %w", err))
 	}
