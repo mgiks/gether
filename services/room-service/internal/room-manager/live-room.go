@@ -36,8 +36,12 @@ type user struct {
 	id        string
 	name      string
 	role      userrole.UserRole
-	rttInMs   int64
+	rttInMs   float64
 	connected bool
+}
+
+func (u *user) RttInMs() float64 {
+	return u.rttInMs
 }
 
 func (r *liveRoom) AddUser(ctx context.Context, userId, userName string) error {
@@ -102,11 +106,34 @@ func (r *liveRoom) RemoveUser(ctx context.Context, userId string) error {
 	return nil
 }
 
-func (r *liveRoom) UserCount() int {
+func (r *liveRoom) Users() map[string]*user {
 	r.usersState.mu.RLock()
 	defer r.usersState.mu.RUnlock()
 
-	return len(r.usersState.users)
+	return r.usersState.users
+}
+
+func (r *liveRoom) Viewers() map[string]*user {
+	r.usersState.mu.RLock()
+	defer r.usersState.mu.RUnlock()
+
+	viewers := make(map[string]*user)
+
+	for id, user := range r.usersState.users {
+		if r.IsOwner(id) {
+			continue
+		}
+		viewers[id] = user
+	}
+
+	return viewers
+}
+
+func (r *liveRoom) Owner() *user {
+	r.usersState.mu.RLock()
+	defer r.usersState.mu.RUnlock()
+
+	return r.usersState.users[r.usersState.ownerUserId]
 }
 
 func (r *liveRoom) SetVideoPlayState(val videoplaystate.VideoPlayState, msgType contracts.Contract) {
@@ -133,7 +160,7 @@ func (r *liveRoom) SetVideoId(val string, msgType contracts.Contract) {
 	r.videoState.videoId = val
 }
 
-func (r *liveRoom) SetUserRttInMs(userId string, rtt int64) {
+func (r *liveRoom) SetUserRttInMs(userId string, rtt float64) {
 	r.usersState.mu.Lock()
 	defer r.usersState.mu.Unlock()
 
