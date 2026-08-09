@@ -9,3 +9,7 @@ generate-proto:
 		--go_out=$(GO_OUT) \
 		--go-grpc_out=$(GO_OUT) \
 		$(PROTO_SRC)
+
+.PHONY: dev
+dev:
+	minikube start && tilt up --host 0.0.0.0
