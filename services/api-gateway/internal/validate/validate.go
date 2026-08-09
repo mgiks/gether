@@ -114,7 +114,6 @@ func validateHasDigit(fl validator.FieldLevel) bool {
 func validateHasSpecialChar(fl validator.FieldLevel) bool {
 	for _, c := range fl.Field().String() {
 		if isSpecialChar(c) {
-			fmt.Println(c)
 			return true
 		}
 	}

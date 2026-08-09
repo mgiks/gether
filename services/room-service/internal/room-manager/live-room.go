@@ -140,8 +140,6 @@ func (r *liveRoom) SetUserRttInMs(userId string, rtt int64) {
 	if rtt > 0 {
 		r.usersState.users[userId].rttInMs = rtt
 	}
-
-	fmt.Println("RTT:", rtt)
 }
 
 func (r *liveRoom) PublishToUsers(ctx context.Context, msgType contracts.Contract, data []byte) error {

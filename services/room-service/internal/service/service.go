@@ -358,11 +358,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to parse pong timestamp")
 		}
 
-		fmt.Println(pingStart)
-		fmt.Println(time.Now())
-
 		rttDur := time.Now().UTC().Sub(pingStart)
-		fmt.Println(rttDur)
 		room.SetUserRttInMs(msg.SenderId, rttDur.Milliseconds())
 	}
 

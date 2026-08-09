@@ -256,7 +256,6 @@ func (h transportHandler) handleCreateRoomEntryToken(w http.ResponseWriter, r *h
 
 	_, err := h.roomService.GetRoomById(ctx, &room.GetRoomByIdRequest{Id: roomId})
 	if err != nil {
-		fmt.Println(err)
 		h.badRequestResponse(w, "no such room exists")
 		return
 	}
@@ -297,7 +296,6 @@ func (h transportHandler) handleCreateChatMessage(w http.ResponseWriter, r *http
 
 	_, err := h.roomService.GetRoomById(ctx, &room.GetRoomByIdRequest{Id: roomId})
 	if err != nil {
-		fmt.Println(err)
 		h.badRequestResponse(w, "no such room exists")
 		return
 	}
