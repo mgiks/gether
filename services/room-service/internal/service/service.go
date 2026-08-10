@@ -423,9 +423,19 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			return fmt.Errorf("failed to parse pong timestamp")
 		}
 
-		rttDur := time.Now().UTC().Sub(pingStart)
-		room.SetUserRttInMs(msg.SenderId, float64(rttDur.Milliseconds()))
-		room.PongUser(msg.SenderId)
+		user, err := room.User(msg.SenderId)
+		if err != nil {
+			return fmt.Errorf("failed to get user: %w", err)
+		}
+
+		// Formula from https://tcpcc.systemsapproach.org/algorithm.html#original-algorithm
+		a := 0.8
+		estimatedRtt := user.RttInMs()
+		sampleRtt := float64(time.Now().UTC().Sub(pingStart).Milliseconds())
+		newRtt := a*estimatedRtt + (1-a)*sampleRtt
+
+		user.SetRttInMs(newRtt)
+		user.Pong()
 	}
 
 	return nil

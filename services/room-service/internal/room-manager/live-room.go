@@ -47,6 +47,16 @@ func (u *user) RttInMs() float64 {
 	return u.rttInMs
 }
 
+func (u *user) SetRttInMs(rtt float64) {
+	if rtt > 0 {
+		u.rttInMs = rtt
+	}
+}
+
+func (u *user) Pong() {
+	u.pinged = false
+}
+
 func (u *user) Disconnected() <-chan struct{} {
 	return u.disconnected
 }
@@ -156,19 +166,6 @@ func (r *liveRoom) IsUserPinged(userId string) (bool, error) {
 	return user.pinged, nil
 }
 
-func (r *liveRoom) PongUser(userId string) error {
-	r.usersState.mu.Lock()
-	defer r.usersState.mu.Unlock()
-
-	user, exists := r.usersState.users[userId]
-	if !exists {
-		return fmt.Errorf("no user with userId '%v'", userId)
-	}
-
-	user.pinged = false
-	return nil
-}
-
 func (r *liveRoom) Users() map[string]*user {
 	r.usersState.mu.RLock()
 	defer r.usersState.mu.RUnlock()
@@ -233,15 +230,6 @@ func (r *liveRoom) SetVideoId(val string, msgType contracts.Contract) {
 
 	r.logger.Debugw("room 'videoId' updated", "msgType", msgType, "old", r.videoState.videoId, "new", val)
 	r.videoState.videoId = val
-}
-
-func (r *liveRoom) SetUserRttInMs(userId string, rtt float64) {
-	r.usersState.mu.Lock()
-	defer r.usersState.mu.Unlock()
-
-	if rtt > 0 {
-		r.usersState.users[userId].rttInMs = rtt
-	}
 }
 
 func (r *liveRoom) PublishToUsers(ctx context.Context, msgType contracts.Contract, data []byte) error {
