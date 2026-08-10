@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"sync"
+	"time"
 
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/messaging"
@@ -33,31 +34,38 @@ type usersState struct {
 }
 
 type user struct {
-	id        string
-	name      string
-	role      userrole.UserRole
-	rttInMs   float64
-	connected bool
+	id           string
+	name         string
+	role         userrole.UserRole
+	rttInMs      float64
+	pinged       bool
+	connected    bool
+	disconnected chan struct{}
 }
 
 func (u *user) RttInMs() float64 {
 	return u.rttInMs
 }
 
+func (u *user) Disconnected() <-chan struct{} {
+	return u.disconnected
+}
+
 func (r *liveRoom) AddUser(ctx context.Context, userId, userName string) error {
 	r.usersState.mu.Lock()
 
 	user := &user{
-		id:        userId,
-		name:      userName,
-		rttInMs:   0,
-		connected: true,
+		id:           userId,
+		name:         userName,
+		role:         userrole.Viewer,
+		rttInMs:      0,
+		pinged:       false,
+		connected:    true,
+		disconnected: make(chan struct{}, 1),
 	}
 
 	if userId == r.usersState.ownerUserId {
 		user.role = userrole.Owner
-	} else {
-		user.role = userrole.Viewer
 	}
 
 	r.usersState.users[userId] = user
@@ -92,6 +100,7 @@ func (r *liveRoom) RemoveUser(ctx context.Context, userId string) error {
 	}
 
 	user.connected = false
+	user.disconnected <- struct{}{}
 
 	// delete(r.usersState.users, user.id)
 
@@ -106,11 +115,77 @@ func (r *liveRoom) RemoveUser(ctx context.Context, userId string) error {
 	return nil
 }
 
+func (r *liveRoom) PingUser(ctx context.Context, userId string) error {
+	r.usersState.mu.Lock()
+	defer r.usersState.mu.Unlock()
+
+	user, exists := r.usersState.users[userId]
+	if !exists {
+		return fmt.Errorf("no user with userId '%v'", userId)
+	}
+
+	data, err := json.Marshal(contracts.RoomRequestPingData{Timestamp: time.Now().UTC().Format(time.RFC3339Nano)})
+	if err != nil {
+		return fmt.Errorf("failed to marshal json: %w", err)
+	}
+
+	msgType := contracts.RoomRequestPing
+	err = r.msgPublisher.PublishToRoomExchangeWithContext(ctx, messaging.Message{
+		Targets: []string{userId},
+		Type:    msgType,
+		Data:    data,
+	})
+
+	if err != nil {
+		return fmt.Errorf("failed to publish message: %w", err)
+	}
+
+	user.pinged = true
+	return nil
+}
+
+func (r *liveRoom) IsUserPinged(userId string) (bool, error) {
+	r.usersState.mu.RLock()
+	defer r.usersState.mu.RUnlock()
+
+	user, exists := r.usersState.users[userId]
+	if !exists {
+		return false, fmt.Errorf("no user with userId '%v'", userId)
+	}
+
+	return user.pinged, nil
+}
+
+func (r *liveRoom) PongUser(userId string) error {
+	r.usersState.mu.Lock()
+	defer r.usersState.mu.Unlock()
+
+	user, exists := r.usersState.users[userId]
+	if !exists {
+		return fmt.Errorf("no user with userId '%v'", userId)
+	}
+
+	user.pinged = false
+	return nil
+}
+
 func (r *liveRoom) Users() map[string]*user {
 	r.usersState.mu.RLock()
 	defer r.usersState.mu.RUnlock()
 
 	return r.usersState.users
+}
+
+func (r *liveRoom) User(userId string) (*user, error) {
+	r.usersState.mu.RLock()
+	defer r.usersState.mu.RUnlock()
+
+	user, exists := r.usersState.users[userId]
+	if !exists {
+		return nil, fmt.Errorf("no user with userId '%v'", userId)
+	}
+
+	return user, nil
 }
 
 func (r *liveRoom) Viewers() map[string]*user {

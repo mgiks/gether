@@ -4,11 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"time"
 
 	"net/http"
 
-	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/messaging"
@@ -119,14 +117,6 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			return
 		}
 
-		ctx, cancel := context.WithCancel(context.Background())
-
-		go func() {
-			if err := heartbeat(ctx, conn, time.Second*10); err != nil {
-				cancel()
-			}
-		}()
-
 		for {
 			var msg wsMsg
 			if err := wsjson.Read(ctx, conn, &msg); err != nil {
@@ -186,25 +176,4 @@ func (h transportHandler) consumeMessages(queues []string) error {
 	}
 
 	return nil
-}
-
-func heartbeat(ctx context.Context, conn *websocket.Conn, delay time.Duration) error {
-	t := time.NewTimer(delay)
-
-	for {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-t.C:
-		}
-
-		ctx, cancel := context.WithTimeout(ctx, delay)
-		defer cancel()
-
-		if err := conn.Ping(ctx); err != nil {
-			return fmt.Errorf("failed to receive pong from conn: %w", err)
-		}
-
-		t.Reset(delay)
-	}
 }

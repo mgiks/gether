@@ -89,22 +89,43 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 		return fmt.Errorf("failed to add user to room: %w", err)
 	}
 
-	data, err := json.Marshal(contracts.RoomRequestPingData{Timestamp: time.Now().UTC().Format(time.RFC3339Nano)})
-	if err != nil {
-		return fmt.Errorf("failed to marshal message: %w", err)
-	}
+	go func() {
+		ctx := context.Background()
 
-	msgType := contracts.RoomRequestPing
+		if err := room.PingUser(ctx, userId); err != nil {
+			fmt.Printf("failed to ping user: %v\n", err.Error())
+			return
+		}
 
-	err = s.msgBroker.PublishToRoomExchangeWithContext(ctx, messaging.Message{
-		Targets: []string{userId},
-		Type:    msgType,
-		Data:    data,
-	})
+		dur := time.Second * 10
+		t := time.NewTimer(dur)
 
-	if err != nil {
-		return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
-	}
+		user, err := room.User(userId)
+		if err != nil {
+			return
+		}
+
+		defer room.RemoveUser(ctx, userId)
+
+		for {
+			select {
+			case <-t.C:
+			case <-user.Disconnected():
+				return
+			}
+
+			if pinged, err := room.IsUserPinged(userId); err != nil || pinged {
+				return
+			}
+
+			if err := room.PingUser(ctx, userId); err != nil {
+				fmt.Printf("failed to ping user: %v\n", err.Error())
+				return
+			}
+
+			t.Reset(dur)
+		}
+	}()
 
 	msgs, err := s.store.ChatMessage().GetByRoomId(ctx, roomId)
 	if err != nil {
@@ -120,12 +141,12 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 		}
 	}
 
-	data, err = json.Marshal(contracts.RoomEventChatMessagesReceivedData{Messages: msgsToSend})
+	data, err := json.Marshal(contracts.RoomEventChatMessagesReceivedData{Messages: msgsToSend})
 	if err != nil {
 		return fmt.Errorf("failed to marshal message: %w", err)
 	}
 
-	msgType = contracts.RoomEventChatMessagesReceived
+	msgType := contracts.RoomEventChatMessagesReceived
 
 	err = s.msgBroker.PublishToRoomExchangeWithContext(ctx, messaging.Message{
 		Targets: []string{userId},
@@ -354,6 +375,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 			s.roomMngr.DeleteLiveRoom(msg.RoomId)
 		}
 
+	// TODO: remove in the future,
 	case contracts.RoomResponsePlayerState:
 		var payload contracts.RoomResponsePlayerStateData
 		if err := json.Unmarshal(msg.Data, &payload); err != nil {
@@ -403,6 +425,7 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 
 		rttDur := time.Now().UTC().Sub(pingStart)
 		room.SetUserRttInMs(msg.SenderId, float64(rttDur.Milliseconds()))
+		room.PongUser(msg.SenderId)
 	}
 
 	return nil
