@@ -208,6 +208,13 @@ func (r *liveRoom) Owner() *user {
 	return r.usersState.users[r.usersState.ownerUserId]
 }
 
+func (r *liveRoom) VideoPlayState() videoplaystate.VideoPlayState {
+	r.videoState.mu.RLock()
+	defer r.videoState.mu.RUnlock()
+
+	return r.videoState.videoPlayState
+}
+
 func (r *liveRoom) SetVideoPlayState(val videoplaystate.VideoPlayState, msgType contracts.Contract) {
 	r.videoState.mu.Lock()
 	defer r.videoState.mu.Unlock()
