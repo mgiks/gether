@@ -9,6 +9,7 @@ import type YouTube from "react-youtube";
 import { ytPlayer } from "../../features/room/utils/ytPlayer";
 import { useWs } from "../../features/room/hooks/useWs";
 import Chat from "../../features/room/components/Chat";
+import { clearRoomState } from "../../features/room/utils/clearRoomStates";
 
 function RoomPage() {
   const { roomId } = useParams();
@@ -18,7 +19,10 @@ function RoomPage() {
 
   usePlayerSync(ytPlayer(ytPlayerRef));
 
-  useEffect(() => closeWsConn, []);
+  useEffect(() => {
+    clearRoomState();
+    closeWsConn();
+  }, []);
 
   return (
     roomId && (

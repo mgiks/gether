@@ -8,20 +8,28 @@ type UserStoreState = {
 
 type UserStoreActions = {
   setUsers: (nextUsers: User[]) => void;
+  clearUserState: () => void;
 };
 
-type UsersStore = UserStoreState & { actions: UserStoreActions };
+type UserStore = UserStoreState & { actions: UserStoreActions };
 
-export const usersStore = createStore<UsersStore>()((set) => ({
+const userStoreInitialState: UserStoreState = {
   users: [],
+};
+
+export const userStore = createStore<UserStore>()((set) => ({
+  ...userStoreInitialState,
   actions: {
     setUsers: (nextUsers) =>
       set(() => ({
         users: nextUsers,
       })),
+    clearUserState: () => {
+      set(() => userStoreInitialState);
+    },
   },
 }));
 
-export const useUsers = () => useStore(usersStore, (state) => state.users);
+export const useUsers = () => useStore(userStore, (state) => state.users);
 
-export const usersActions = () => usersStore.getState().actions;
+export const userActions = () => userStore.getState().actions;

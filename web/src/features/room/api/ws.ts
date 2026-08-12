@@ -16,7 +16,7 @@ import {
 } from "../types/contracts";
 import type { WsMsgIncoming, WsMsgOutgoing } from "../types/ws";
 import { playerActions } from "../stores/playerStore";
-import { usersActions } from "../stores/userStore";
+import { userActions } from "../stores/userStore";
 import { chatActions } from "../stores/chatStore";
 
 const ROOMS_WS_ENDPOINT = "/rooms/";
@@ -48,7 +48,7 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
     setPlayerState,
     getPlayerState,
   } = playerActions();
-  const { setUsers } = usersActions();
+  const { setUsers } = userActions();
   const { setMessages } = chatActions();
 
   conn.addEventListener("message", async (ev) => {

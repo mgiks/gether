@@ -92,18 +92,17 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 	go func() {
 		ctx := context.Background()
 
+		user, err := room.User(userId)
+		if err != nil {
+			return
+		}
+
 		if err := room.PingUser(ctx, userId); err != nil {
-			fmt.Printf("failed to ping user: %v\n", err.Error())
 			return
 		}
 
 		dur := time.Second * 10
 		t := time.NewTimer(dur)
-
-		user, err := room.User(userId)
-		if err != nil {
-			return
-		}
 
 		defer room.RemoveUser(ctx, userId)
 
@@ -119,7 +118,6 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 			}
 
 			if err := room.PingUser(ctx, userId); err != nil {
-				fmt.Printf("failed to ping user: %v\n", err.Error())
 				return
 			}
 

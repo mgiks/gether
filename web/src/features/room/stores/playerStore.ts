@@ -22,14 +22,19 @@ type PlayerStoreActions = {
 
   setPlayerState: (nextPlayerState: PlayerStoreState) => void;
   getPlayerState: () => PlayerStoreState;
+  clearPlayerState: () => void;
 };
 
 type PlayerStore = PlayerStoreState & { actions: PlayerStoreActions };
 
-export const playerStore = createStore<PlayerStore>()((set, get) => ({
+const playerStoreInitialState: PlayerStoreState = {
   videoId: exampleVideoId,
   playState: PlayState.UNSTARTED,
   secondsElapsed: -1,
+};
+
+export const playerStore = createStore<PlayerStore>()((set, get) => ({
+  ...playerStoreInitialState,
   actions: {
     setVideoId: (nextVideoId) =>
       set(() => ({
@@ -67,6 +72,9 @@ export const playerStore = createStore<PlayerStore>()((set, get) => ({
     getPlayerState: () => {
       const { actions, ...playerState } = get();
       return playerState;
+    },
+    clearPlayerState: () => {
+      set(() => playerStoreInitialState);
     },
   },
 }));

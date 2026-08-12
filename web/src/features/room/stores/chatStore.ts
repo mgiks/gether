@@ -12,17 +12,25 @@ type ChatStoreActions = {
       | ChatStoreState["messages"]
       | ((currentMessages: ChatStoreState["messages"]) => ChatStoreState["messages"]),
   ) => void;
+  clearChatState: () => void;
 };
 
 type ChatStore = ChatStoreState & { actions: ChatStoreActions };
 
-export const chatStore = createStore<ChatStore>()((set) => ({
+const chatStoreInitialState: ChatStoreState = {
   messages: [],
+};
+
+export const chatStore = createStore<ChatStore>()((set) => ({
+  ...chatStoreInitialState,
   actions: {
     setMessages: (nextMessages) => {
       set((state) => ({
         messages: typeof nextMessages === "function" ? nextMessages(state.messages) : nextMessages,
       }));
+    },
+    clearChatState: () => {
+      set(() => chatStoreInitialState);
     },
   },
 }));
