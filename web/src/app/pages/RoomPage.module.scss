@@ -8,9 +8,11 @@
 
 .main {
   width: 100%;
+  padding: 1rem 1.5rem;
   display: grid;
   grid-template-columns: 5fr;
-  grid-template-rows: 5fr 1fr;
+  gap: 1rem;
+  grid-template-rows: 0.25fr 5fr 1fr;
 }
 
 .player {

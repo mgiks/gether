@@ -10,6 +10,7 @@ import { ytPlayer } from "../../features/room/utils/ytPlayer";
 import { useWs } from "../../features/room/hooks/useWs";
 import Chat from "../../features/room/components/Chat";
 import { clearRoomState } from "../../features/room/utils/clearRoomStates";
+import SearchBar from "../../features/room/components/SearchBar";
 
 function RoomPage() {
   const { roomId } = useParams();
@@ -28,6 +29,7 @@ function RoomPage() {
     roomId && (
       <div className={styles.page}>
         <main className={styles.main}>
+          <SearchBar />
           <div className={styles.player}>
             <YtPlayer ref={ytPlayerRef} shown={roomComponentsShown} />
           </div>
