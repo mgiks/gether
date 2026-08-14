@@ -11,6 +11,7 @@ import (
 	"github.com/mgiks/gether/services/api-gateway/internal/validate"
 	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
+	"github.com/mgiks/gether/shared/proto/yt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -329,6 +330,26 @@ func (h transportHandler) handleCreateChatMessage(w http.ResponseWriter, r *http
 	}
 
 	if err := jsonResponse(w, http.StatusCreated, resp); err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
+	}
+}
+
+func (h transportHandler) handleGetYtSearchSuggesions(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query().Get("query")
+	if query == "" {
+		h.badRequestResponse(w, "empty 'query' url parameter")
+		return
+	}
+
+	ctx := r.Context()
+
+	resp, err := h.ytService.GetSearchSuggestions(ctx, &yt.GetSearchSuggestionsRequest{Query: query})
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to get yt search suggestions: %w", err))
+		return
+	}
+
+	if err := jsonResponse(w, http.StatusOK, resp); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }

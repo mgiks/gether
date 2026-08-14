@@ -54,8 +54,16 @@ func main() {
 	defer authService.CloseConn()
 	logger.Info("successfully connected to auth service")
 
+	logger.Info("connecting to auth service...")
+	ytService, err := grpcclients.NewYtServiceClient()
+	if err != nil {
+		logger.Fatalw("failed to connect to yt service", "err", err)
+	}
+	defer ytService.CloseConn()
+	logger.Info("successfully connected to yt service")
+
 	wsMngr := wsmanager.NewWsManager()
-	transportHandler := newTransportHandler(roomService, authService, wsMngr, rmq, logger)
+	transportHandler := newTransportHandler(roomService, authService, ytService, wsMngr, rmq, logger)
 
 	handleRoomWebsocket, err := transportHandler.newRoomWebsocketHandler()
 	if err != nil {
@@ -72,6 +80,8 @@ func main() {
 
 	mux.HandleFunc("POST /api/tokens/guest-token", transportHandler.handleCreateGuestToken)
 	mux.HandleFunc("POST /api/tokens/refresh", transportHandler.handleRefreshAcessToken)
+
+	mux.HandleFunc("GET /api/yt/search/suggestions", transportHandler.handleGetYtSearchSuggesions)
 
 	mux.HandleFunc("GET /ws/rooms/{roomId}", handleRoomWebsocket)
 

@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yt-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: yt-service
+  template:
+    metadata:
+      labels:
+        app: yt-service
+    spec:
+      containers:
+        - name: yt-service
+          image: gether/yt-service
+          ports:
+            - containerPort: 9092
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "125m"
+            limits:
+              memory: "128Mi"
+              cpu: "125m"
+          env:
+            - name: GATEWAY_HTTP_ADDR
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: GATEWAY_HTTP_ADDR
+
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: ENVIRONMENT
+
+            - name: DEBUG
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: DEBUG
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: yt-service
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9092
+      name: grpc
+      targetPort: 9092
+  selector:
+    app: yt-service

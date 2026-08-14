@@ -12,6 +12,7 @@ import (
 type transportHandler struct {
 	roomService grpcclients.RoomServiceClient
 	authService grpcclients.AuthServiceClient
+	ytService   grpcclients.YtServiceClient
 	wsManager   *wsmanager.WsManager
 	msgBroker   messaging.MessageBroker
 	logger      logging.Logger
@@ -33,12 +34,14 @@ func (h transportHandler) unauthorizedResponse(w http.ResponseWriter, msg string
 func newTransportHandler(
 	roomService grpcclients.RoomServiceClient,
 	authService grpcclients.AuthServiceClient,
+	ytService grpcclients.YtServiceClient,
 	wsManager *wsmanager.WsManager,
 	msgBroker messaging.MessageBroker, logger logging.Logger,
 ) transportHandler {
 	return transportHandler{
 		roomService: roomService,
 		authService: authService,
+		ytService:   ytService,
 		wsManager:   wsManager,
 		msgBroker:   msgBroker,
 		logger:      logger,

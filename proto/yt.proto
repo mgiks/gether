@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package yt;
+
+option go_package = "shared/proto/yt";
+
+service YtService {
+  rpc GetSearchSuggestions(GetSearchSuggestionsRequest) returns (GetSearchSuggestionsResponse);
+}
+
+message GetSearchSuggestionsRequest {
+  string query = 1;
+}
+
+message GetSearchSuggestionsResponse {
+  repeated string suggestions = 1;
+}

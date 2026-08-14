@@ -106,6 +106,40 @@ k8s_resource(
 ### Auth Service End ###
 
 
+### YT Service ###
+yt_service_cmd = "./infra/development/docker/yt-service-build.sh"
+if os.name == "nt":
+    yt_service_cmd = "./infra/development/docker/yt-service-build.bat"
+
+local_resource(
+    name="yt-service-build",
+    cmd=yt_service_cmd,
+    deps=["./services/yt-service/", "./shared/"],
+    labels="build",
+)
+
+docker_build_with_restart(
+    ref="gether/yt-service",
+    dockerfile="./infra/development/docker/yt-service.Dockerfile",
+    entrypoint=["/app/build/yt-service"],
+    live_update=[
+        sync("build/yt-service", "/app/build/yt-service"),
+    ],
+    context=".",
+    only="./build/yt-service",
+)
+
+k8s_yaml("./infra/development/k8s/yt-service.yaml")
+
+k8s_resource(
+    workload="yt-service",
+    port_forwards="9092",
+    resource_deps=["yt-service-build"],
+    labels="services",
+)
+### YT Service End ###
+
+
 ### RabbitMQ ###
 k8s_yaml("./infra/development/k8s/rabbitmq.yaml")
 
