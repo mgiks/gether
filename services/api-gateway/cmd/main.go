@@ -81,7 +81,7 @@ func main() {
 	mux.HandleFunc("POST /api/tokens/guest-token", transportHandler.handleCreateGuestToken)
 	mux.HandleFunc("POST /api/tokens/refresh", transportHandler.handleRefreshAcessToken)
 
-	mux.HandleFunc("GET /api/yt/search/suggestions", transportHandler.handleGetYtSearchSuggesions)
+	mux.HandleFunc("GET /api/yt/search/suggestions", transportHandler.handleGetYtSearchSuggestions)
 
 	mux.HandleFunc("GET /ws/rooms/{roomId}", handleRoomWebsocket)
 

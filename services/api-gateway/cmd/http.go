@@ -334,7 +334,7 @@ func (h transportHandler) handleCreateChatMessage(w http.ResponseWriter, r *http
 	}
 }
 
-func (h transportHandler) handleGetYtSearchSuggesions(w http.ResponseWriter, r *http.Request) {
+func (h transportHandler) handleGetYtSearchSuggestions(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query().Get("query")
 	if query == "" {
 		h.badRequestResponse(w, "empty 'query' url parameter")

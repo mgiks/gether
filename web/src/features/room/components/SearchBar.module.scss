@@ -1,19 +1,22 @@
-.search-bar-container {
+.search-bar {
   height: 2rem;
-  border-radius: 25px;
+  border-radius: 20px;
   padding: 0.25rem 0.5rem;
   border: 1px solid black;
   position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
-}
 
-.search-bar {
-  border: none;
-  outline: none;
-  width: 100%;
+  &__input {
+    flex: 1;
+    border: none;
+    outline: none;
+  }
+
+  &__controls {
+    flex: 0;
+  }
 }
 
 .clear-button {
@@ -30,4 +33,12 @@
     cursor: pointer;
     background-color: red;
   }
+}
+
+.search-suggestions {
+  padding: 0.5rem;
+  position: absolute;
+  background: black;
+  border-radius: 10px;
+  color: white;
 }

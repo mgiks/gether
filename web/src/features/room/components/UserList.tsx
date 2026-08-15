@@ -7,11 +7,11 @@ function UserList() {
   const userId = useUserId();
 
   return (
-    <div>
+    <ul>
       {sortUsers(userId, users).map((user) => {
-        return user.connected && <div key={user.id}>{user.name}</div>;
+        return user.connected && <li key={user.id}>{user.name}</li>;
       })}
-    </div>
+    </ul>
   );
 }
 
