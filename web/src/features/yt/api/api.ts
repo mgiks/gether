@@ -4,11 +4,15 @@ import type { GetYtSearchSuggestionsRequest, GetYtSearchSuggestionsResponse } fr
 
 const YT_API_ENDPOINT = "yt";
 
-export async function getYtSearchSuggestions(request: GetYtSearchSuggestionsRequest) {
+export async function getYtSearchSuggestions(
+  request: GetYtSearchSuggestionsRequest,
+  signal: AbortSignal,
+) {
   return apiCall<GetYtSearchSuggestionsResponse>(
-    `${BACKEND_API_URL}/${YT_API_ENDPOINT}/search/suggestions?query=${request.searchQuery}}`,
+    `${BACKEND_API_URL}/${YT_API_ENDPOINT}/search/suggestions?query=${request.searchQuery}`,
     {
       method: "GET",
+      signal,
     },
   );
 }

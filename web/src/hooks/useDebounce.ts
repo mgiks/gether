@@ -3,7 +3,7 @@ import { useRef } from "react";
 export function useDebounce(waitInMs: number, debounceFirstTime: boolean = false) {
   const timeoutId = useRef(-1);
 
-  return (func: () => void) => {
+  const debounce = (func: () => void) => {
     if (!debounceFirstTime && timeoutId.current === -1) {
       func();
       timeoutId.current = 0;
@@ -16,4 +16,10 @@ export function useDebounce(waitInMs: number, debounceFirstTime: boolean = false
       timeoutId.current = -1;
     }, waitInMs);
   };
+
+  const clearDebounce = () => {
+    clearTimeout(timeoutId.current);
+  };
+
+  return { debounce, clearDebounce };
 }

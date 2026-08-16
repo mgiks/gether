@@ -334,6 +334,12 @@ func (h transportHandler) handleCreateChatMessage(w http.ResponseWriter, r *http
 	}
 }
 
+// Needed since there is a possibility of a valid
+// empty "suggestions" field in protobuf-generated response
+type getYtSearchSuggestionsResponse struct {
+	Suggestions []string `json:"suggestions"`
+}
+
 func (h transportHandler) handleGetYtSearchSuggestions(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query().Get("query")
 	if query == "" {
@@ -349,7 +355,14 @@ func (h transportHandler) handleGetYtSearchSuggestions(w http.ResponseWriter, r 
 		return
 	}
 
-	if err := jsonResponse(w, http.StatusOK, resp); err != nil {
+	var data getYtSearchSuggestionsResponse
+	if len(resp.Suggestions) == 0 {
+		data = getYtSearchSuggestionsResponse{Suggestions: []string{}}
+	} else {
+		data = getYtSearchSuggestionsResponse{Suggestions: resp.Suggestions}
+	}
+
+	if err := jsonResponse(w, http.StatusOK, data); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }

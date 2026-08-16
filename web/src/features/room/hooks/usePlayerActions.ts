@@ -25,7 +25,7 @@ export function usePlayerActions() {
   } = playerActions();
 
   const { sendWsMsg } = useWs();
-  const debounce = useDebounce(1000);
+  const { debounce } = useDebounce(1000);
 
   const seekIntervalIdRef = useRef(-1);
   const playerLastTimeInSecondsRef = useRef(0);
