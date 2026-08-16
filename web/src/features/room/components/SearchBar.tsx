@@ -37,14 +37,14 @@ function SearchBar() {
   };
 
   const onKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (ev) => {
-    if (ev.key === "ArrowDown") {
+    if (ev.key === "ArrowDown" || (ev.altKey && ev.key === "j")) {
       ev.preventDefault();
       if (selectedSuggestionIndex < suggestions.length - 1) {
         setSelectedSuggestionIndex((i) => i + 1);
       } else {
         setSelectedSuggestionIndex(-1);
       }
-    } else if (ev.key === "ArrowUp") {
+    } else if (ev.key === "ArrowUp" || (ev.altKey && ev.key === "k")) {
       ev.preventDefault();
       if (selectedSuggestionIndex > -1) {
         setSelectedSuggestionIndex((i) => i - 1);
