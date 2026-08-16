@@ -38,7 +38,13 @@
 .search-suggestions {
   padding: 0.5rem;
   position: absolute;
-  background: black;
-  border-radius: 10px;
   color: white;
+  background-color: black;
+  border-radius: 10px;
+}
+
+.search-suggestion {
+  &--selected {
+    background-color: gray;
+  }
 }
