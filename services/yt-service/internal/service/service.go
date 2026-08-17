@@ -7,6 +7,8 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strings"
+	"time"
 )
 
 type Service interface {
@@ -18,19 +20,37 @@ type service struct{}
 func (s service) GetSearchSuggestions(ctx context.Context, query string) ([]string, error) {
 	const ytSearchSuggestionsUrl = "https://suggestqueries-clients6.youtube.com/complete/search"
 
-	resp, err := http.Get(ytSearchSuggestionsUrl +
-		"?client=" + "youtube" +
-		"&ds=" + "yt" +
-		"&gl=" + "us" +
-		"&q=" + url.QueryEscape(query) +
-		"&xhr=t",
+	ctx, cancel := context.WithTimeout(ctx, time.Second*10)
+	defer cancel()
+
+	r, err := http.NewRequestWithContext(ctx, "GET", ytSearchSuggestionsUrl+
+		"?client="+"youtube"+
+		"&ds="+"yt"+
+		"&gl="+"us"+
+		"&q="+url.QueryEscape(query)+
+		"&xhr="+"t",
+		nil,
 	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create request: %w", err)
+	}
+
+	r.Header.Add("Origin", "https://www.youtube.com")
+	r.Header.Add("Referer", "https://www.youtube.com")
+
+	resp, err := http.DefaultClient.Do(r)
 	if err != nil {
 		return nil, fmt.Errorf("failed get response: %w", err)
 	}
 
 	if !(200 <= resp.StatusCode && resp.StatusCode <= 299) {
 		return nil, fmt.Errorf("failed to get ok response")
+	}
+
+	contentTypeHeader := resp.Header.Get("Content-Type")
+	contentType, _, _ := strings.Cut(contentTypeHeader, "; ")
+	if contentType == "" || contentType != "application/json" {
+		return nil, fmt.Errorf("got non json response: 'Content-Type' header is %v", contentTypeHeader)
 	}
 
 	body, err := io.ReadAll(resp.Body)
