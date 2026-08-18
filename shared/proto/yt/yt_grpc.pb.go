@@ -20,6 +20,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	YtService_GetSearchSuggestions_FullMethodName = "/yt.YtService/GetSearchSuggestions"
+	YtService_GetSearchResults_FullMethodName     = "/yt.YtService/GetSearchResults"
 )
 
 // YtServiceClient is the client API for YtService service.
@@ -27,6 +28,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type YtServiceClient interface {
 	GetSearchSuggestions(ctx context.Context, in *GetSearchSuggestionsRequest, opts ...grpc.CallOption) (*GetSearchSuggestionsResponse, error)
+	GetSearchResults(ctx context.Context, in *GetSearchResultsRequest, opts ...grpc.CallOption) (*GetSearchResultsResponse, error)
 }
 
 type ytServiceClient struct {
@@ -47,11 +49,22 @@ func (c *ytServiceClient) GetSearchSuggestions(ctx context.Context, in *GetSearc
 	return out, nil
 }
 
+func (c *ytServiceClient) GetSearchResults(ctx context.Context, in *GetSearchResultsRequest, opts ...grpc.CallOption) (*GetSearchResultsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetSearchResultsResponse)
+	err := c.cc.Invoke(ctx, YtService_GetSearchResults_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // YtServiceServer is the server API for YtService service.
 // All implementations must embed UnimplementedYtServiceServer
 // for forward compatibility.
 type YtServiceServer interface {
 	GetSearchSuggestions(context.Context, *GetSearchSuggestionsRequest) (*GetSearchSuggestionsResponse, error)
+	GetSearchResults(context.Context, *GetSearchResultsRequest) (*GetSearchResultsResponse, error)
 	mustEmbedUnimplementedYtServiceServer()
 }
 
@@ -64,6 +77,9 @@ type UnimplementedYtServiceServer struct{}
 
 func (UnimplementedYtServiceServer) GetSearchSuggestions(context.Context, *GetSearchSuggestionsRequest) (*GetSearchSuggestionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetSearchSuggestions not implemented")
+}
+func (UnimplementedYtServiceServer) GetSearchResults(context.Context, *GetSearchResultsRequest) (*GetSearchResultsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSearchResults not implemented")
 }
 func (UnimplementedYtServiceServer) mustEmbedUnimplementedYtServiceServer() {}
 func (UnimplementedYtServiceServer) testEmbeddedByValue()                   {}
@@ -104,6 +120,24 @@ func _YtService_GetSearchSuggestions_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _YtService_GetSearchResults_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSearchResultsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(YtServiceServer).GetSearchResults(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: YtService_GetSearchResults_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(YtServiceServer).GetSearchResults(ctx, req.(*GetSearchResultsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // YtService_ServiceDesc is the grpc.ServiceDesc for YtService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -114,6 +148,10 @@ var YtService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetSearchSuggestions",
 			Handler:    _YtService_GetSearchSuggestions_Handler,
+		},
+		{
+			MethodName: "GetSearchResults",
+			Handler:    _YtService_GetSearchResults_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

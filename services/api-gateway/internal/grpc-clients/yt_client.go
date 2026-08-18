@@ -26,6 +26,10 @@ func (c ytServiceClient) GetSearchSuggestions(ctx context.Context, in *pb.GetSea
 	return c.ysc.GetSearchSuggestions(ctx, in, opts...)
 }
 
+func (c ytServiceClient) GetSearchResults(ctx context.Context, in *pb.GetSearchResultsRequest, opts ...grpc.CallOption) (*pb.GetSearchResultsResponse, error) {
+	return c.ysc.GetSearchResults(ctx, in, opts...)
+}
+
 func (c ytServiceClient) CloseConn() error {
 	return c.conn.Close()
 }

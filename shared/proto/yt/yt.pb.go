@@ -109,6 +109,138 @@ func (x *GetSearchSuggestionsResponse) GetSuggestions() []string {
 	return nil
 }
 
+type GetSearchResultsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Query         string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSearchResultsRequest) Reset() {
+	*x = GetSearchResultsRequest{}
+	mi := &file_yt_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSearchResultsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSearchResultsRequest) ProtoMessage() {}
+
+func (x *GetSearchResultsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_yt_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSearchResultsRequest.ProtoReflect.Descriptor instead.
+func (*GetSearchResultsRequest) Descriptor() ([]byte, []int) {
+	return file_yt_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GetSearchResultsRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+type GetSearchResultsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Videos        []*Video               `protobuf:"bytes,1,rep,name=videos,proto3" json:"videos,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSearchResultsResponse) Reset() {
+	*x = GetSearchResultsResponse{}
+	mi := &file_yt_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSearchResultsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSearchResultsResponse) ProtoMessage() {}
+
+func (x *GetSearchResultsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_yt_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSearchResultsResponse.ProtoReflect.Descriptor instead.
+func (*GetSearchResultsResponse) Descriptor() ([]byte, []int) {
+	return file_yt_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *GetSearchResultsResponse) GetVideos() []*Video {
+	if x != nil {
+		return x.Videos
+	}
+	return nil
+}
+
+type Video struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Video) Reset() {
+	*x = Video{}
+	mi := &file_yt_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Video) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Video) ProtoMessage() {}
+
+func (x *Video) ProtoReflect() protoreflect.Message {
+	mi := &file_yt_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Video.ProtoReflect.Descriptor instead.
+func (*Video) Descriptor() ([]byte, []int) {
+	return file_yt_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *Video) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
 var File_yt_proto protoreflect.FileDescriptor
 
 const file_yt_proto_rawDesc = "" +
@@ -117,9 +249,16 @@ const file_yt_proto_rawDesc = "" +
 	"\x1bGetSearchSuggestionsRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\"@\n" +
 	"\x1cGetSearchSuggestionsResponse\x12 \n" +
-	"\vsuggestions\x18\x01 \x03(\tR\vsuggestions2f\n" +
+	"\vsuggestions\x18\x01 \x03(\tR\vsuggestions\"/\n" +
+	"\x17GetSearchResultsRequest\x12\x14\n" +
+	"\x05query\x18\x01 \x01(\tR\x05query\"=\n" +
+	"\x18GetSearchResultsResponse\x12!\n" +
+	"\x06videos\x18\x01 \x03(\v2\t.yt.VideoR\x06videos\"\x1d\n" +
+	"\x05Video\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title2\xb5\x01\n" +
 	"\tYtService\x12Y\n" +
-	"\x14GetSearchSuggestions\x12\x1f.yt.GetSearchSuggestionsRequest\x1a .yt.GetSearchSuggestionsResponseB\x11Z\x0fshared/proto/ytb\x06proto3"
+	"\x14GetSearchSuggestions\x12\x1f.yt.GetSearchSuggestionsRequest\x1a .yt.GetSearchSuggestionsResponse\x12M\n" +
+	"\x10GetSearchResults\x12\x1b.yt.GetSearchResultsRequest\x1a\x1c.yt.GetSearchResultsResponseB\x11Z\x0fshared/proto/ytb\x06proto3"
 
 var (
 	file_yt_proto_rawDescOnce sync.Once
@@ -133,19 +272,25 @@ func file_yt_proto_rawDescGZIP() []byte {
 	return file_yt_proto_rawDescData
 }
 
-var file_yt_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_yt_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_yt_proto_goTypes = []any{
 	(*GetSearchSuggestionsRequest)(nil),  // 0: yt.GetSearchSuggestionsRequest
 	(*GetSearchSuggestionsResponse)(nil), // 1: yt.GetSearchSuggestionsResponse
+	(*GetSearchResultsRequest)(nil),      // 2: yt.GetSearchResultsRequest
+	(*GetSearchResultsResponse)(nil),     // 3: yt.GetSearchResultsResponse
+	(*Video)(nil),                        // 4: yt.Video
 }
 var file_yt_proto_depIdxs = []int32{
-	0, // 0: yt.YtService.GetSearchSuggestions:input_type -> yt.GetSearchSuggestionsRequest
-	1, // 1: yt.YtService.GetSearchSuggestions:output_type -> yt.GetSearchSuggestionsResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	4, // 0: yt.GetSearchResultsResponse.videos:type_name -> yt.Video
+	0, // 1: yt.YtService.GetSearchSuggestions:input_type -> yt.GetSearchSuggestionsRequest
+	2, // 2: yt.YtService.GetSearchResults:input_type -> yt.GetSearchResultsRequest
+	1, // 3: yt.YtService.GetSearchSuggestions:output_type -> yt.GetSearchSuggestionsResponse
+	3, // 4: yt.YtService.GetSearchResults:output_type -> yt.GetSearchResultsResponse
+	3, // [3:5] is the sub-list for method output_type
+	1, // [1:3] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_yt_proto_init() }
@@ -159,7 +304,7 @@ func file_yt_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yt_proto_rawDesc), len(file_yt_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

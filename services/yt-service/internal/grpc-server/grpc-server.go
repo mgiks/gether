@@ -23,6 +23,15 @@ func (s ytServiceServer) GetSearchSuggestions(ctx context.Context, r *ytPb.GetSe
 	return &ytPb.GetSearchSuggestionsResponse{Suggestions: suggestions}, nil
 }
 
+func (s ytServiceServer) GetSearchResults(ctx context.Context, r *ytPb.GetSearchResultsRequest) (*ytPb.GetSearchResultsResponse, error) {
+	videos, err := s.svc.GetSearchResults(ctx, r.GetQuery())
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	return &ytPb.GetSearchResultsResponse{Videos: videos.ToProto()}, nil
+}
+
 func NewServer(svc service.Service) (ytServiceServer, error) {
 	srv := ytServiceServer{svc: svc}
 	return srv, nil

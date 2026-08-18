@@ -12,6 +12,7 @@ import (
 	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
 	"github.com/mgiks/gether/shared/proto/yt"
+	"github.com/mgiks/gether/shared/types"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -360,6 +361,45 @@ func (h transportHandler) handleGetYtSearchSuggestions(w http.ResponseWriter, r 
 		data = getYtSearchSuggestionsResponse{Suggestions: []string{}}
 	} else {
 		data = getYtSearchSuggestionsResponse{Suggestions: resp.Suggestions}
+	}
+
+	if err := jsonResponse(w, http.StatusOK, data); err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
+	}
+}
+
+// Needed since there is a possibility of a valid
+// empty "videos" field in protobuf-generated response
+type getYtSearchResultsResponse struct {
+	Videos types.Videos `json:"videos"`
+}
+
+func (h transportHandler) handleGetYtSearchResults(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query().Get("query")
+	if query == "" {
+		h.badRequestResponse(w, "empty 'query' url parameter")
+		return
+	}
+
+	ctx := r.Context()
+
+	resp, err := h.ytService.GetSearchResults(ctx, &yt.GetSearchResultsRequest{Query: query})
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to get yt search suggestions: %w", err))
+		return
+	}
+
+	var data getYtSearchResultsResponse
+	if len(resp.Videos) == 0 {
+		data = getYtSearchResultsResponse{Videos: types.Videos{}}
+	} else {
+		vids := types.Videos{}
+		for _, vid := range resp.Videos {
+			vids = append(vids, types.Video{
+				Title: vid.Title,
+			})
+		}
+		data = getYtSearchResultsResponse{Videos: vids}
 	}
 
 	if err := jsonResponse(w, http.StatusOK, data); err != nil {
