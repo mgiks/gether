@@ -27,4 +27,5 @@ message GetSearchResultsResponse {
 
 message Video {
   string title = 1;
+  string video_id = 2;
 }

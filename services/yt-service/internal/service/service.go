@@ -11,13 +11,35 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mgiks/gether/shared/types"
+	"github.com/mgiks/gether/shared/proto/yt"
 	"github.com/tidwall/gjson"
 )
 
 type Service interface {
 	GetSearchSuggestions(ctx context.Context, query string) ([]string, error)
-	GetSearchResults(ctx context.Context, query string) (types.Videos, error)
+	GetSearchResults(ctx context.Context, query string) (Videos, error)
+}
+
+type Videos []Video
+
+func (v Videos) ToProto() []*yt.Video {
+	vids := make([]*yt.Video, len(v))
+	for i, vid := range v {
+		vids[i] = vid.ToProto()
+	}
+	return vids
+}
+
+type Video struct {
+	Title   string `json:"title"`
+	VideoId string `json:"videoId"`
+}
+
+func (v Video) ToProto() *yt.Video {
+	return &yt.Video{
+		Title:   v.Title,
+		VideoId: v.VideoId,
+	}
 }
 
 type service struct{}
@@ -91,7 +113,7 @@ func (s service) GetSearchSuggestions(ctx context.Context, query string) ([]stri
 	return suggestions, nil
 }
 
-func (s service) GetSearchResults(ctx context.Context, query string) (types.Videos, error) {
+func (s service) GetSearchResults(ctx context.Context, query string) (Videos, error) {
 	const ytSearchResultsUrl = "https://www.youtube.com/youtubei/v1/search?prettyPrint=false"
 
 	body := ytSearchReqBody{
@@ -135,13 +157,21 @@ func (s service) GetSearchResults(ctx context.Context, query string) (types.Vide
 		".contents",
 	).Array()
 
-	vids := []types.Video{}
+	vids := []Video{}
 	for _, c := range contents {
+		var vid = Video{}
+
 		titleData := gjson.Get(c.Raw, "videoRenderer.title.runs").Array()
 		for _, t := range titleData {
-			title := gjson.Get(t.Raw, "text").String()
-			vids = append(vids, types.Video{Title: title})
+			vid.Title = gjson.Get(t.Raw, "text").String()
 		}
+
+		vid.VideoId = gjson.Get(c.Raw, "videoRenderer.videoId").String()
+
+		if vid == (Video{}) {
+			continue
+		}
+		vids = append(vids, vid)
 	}
 
 	return vids, nil

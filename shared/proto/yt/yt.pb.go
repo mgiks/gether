@@ -200,6 +200,7 @@ func (x *GetSearchResultsResponse) GetVideos() []*Video {
 type Video struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	VideoId       string                 `protobuf:"bytes,2,opt,name=video_id,json=videoId,proto3" json:"video_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -241,6 +242,13 @@ func (x *Video) GetTitle() string {
 	return ""
 }
 
+func (x *Video) GetVideoId() string {
+	if x != nil {
+		return x.VideoId
+	}
+	return ""
+}
+
 var File_yt_proto protoreflect.FileDescriptor
 
 const file_yt_proto_rawDesc = "" +
@@ -253,9 +261,10 @@ const file_yt_proto_rawDesc = "" +
 	"\x17GetSearchResultsRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\"=\n" +
 	"\x18GetSearchResultsResponse\x12!\n" +
-	"\x06videos\x18\x01 \x03(\v2\t.yt.VideoR\x06videos\"\x1d\n" +
+	"\x06videos\x18\x01 \x03(\v2\t.yt.VideoR\x06videos\"8\n" +
 	"\x05Video\x12\x14\n" +
-	"\x05title\x18\x01 \x01(\tR\x05title2\xb5\x01\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x12\x19\n" +
+	"\bvideo_id\x18\x02 \x01(\tR\avideoId2\xb5\x01\n" +
 	"\tYtService\x12Y\n" +
 	"\x14GetSearchSuggestions\x12\x1f.yt.GetSearchSuggestionsRequest\x1a .yt.GetSearchSuggestionsResponse\x12M\n" +
 	"\x10GetSearchResults\x12\x1b.yt.GetSearchResultsRequest\x1a\x1c.yt.GetSearchResultsResponseB\x11Z\x0fshared/proto/ytb\x06proto3"

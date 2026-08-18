@@ -1,8 +1,6 @@
 package types
 
 import (
-	"fmt"
-
 	"github.com/mgiks/gether/shared/proto/yt"
 )
 
@@ -14,7 +12,6 @@ type Videos []Video
 
 func (v Videos) ToProto() []*yt.Video {
 	vids := make([]*yt.Video, len(v))
-	fmt.Println(v)
 	for i, vid := range v {
 		vids[i] = vid.ToProto()
 	}
@@ -22,11 +19,13 @@ func (v Videos) ToProto() []*yt.Video {
 }
 
 type Video struct {
-	Title string `json:"title"`
+	Title   string `json:"title"`
+	VideoId string `json:"videoId"`
 }
 
 func (v Video) ToProto() *yt.Video {
 	return &yt.Video{
-		Title: v.Title,
+		Title:   v.Title,
+		VideoId: v.VideoId,
 	}
 }

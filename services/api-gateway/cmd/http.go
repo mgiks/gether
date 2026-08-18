@@ -12,7 +12,6 @@ import (
 	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
 	"github.com/mgiks/gether/shared/proto/yt"
-	"github.com/mgiks/gether/shared/types"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -335,12 +334,6 @@ func (h transportHandler) handleCreateChatMessage(w http.ResponseWriter, r *http
 	}
 }
 
-// Needed since there is a possibility of a valid
-// empty "suggestions" field in protobuf-generated response
-type getYtSearchSuggestionsResponse struct {
-	Suggestions []string `json:"suggestions"`
-}
-
 func (h transportHandler) handleGetYtSearchSuggestions(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query().Get("query")
 	if query == "" {
@@ -356,22 +349,13 @@ func (h transportHandler) handleGetYtSearchSuggestions(w http.ResponseWriter, r 
 		return
 	}
 
-	var data getYtSearchSuggestionsResponse
 	if len(resp.Suggestions) == 0 {
-		data = getYtSearchSuggestionsResponse{Suggestions: []string{}}
-	} else {
-		data = getYtSearchSuggestionsResponse{Suggestions: resp.Suggestions}
+		resp.Suggestions = []string{}
 	}
 
-	if err := jsonResponse(w, http.StatusOK, data); err != nil {
+	if err := jsonResponse(w, http.StatusOK, resp); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
-}
-
-// Needed since there is a possibility of a valid
-// empty "videos" field in protobuf-generated response
-type getYtSearchResultsResponse struct {
-	Videos types.Videos `json:"videos"`
 }
 
 func (h transportHandler) handleGetYtSearchResults(w http.ResponseWriter, r *http.Request) {
@@ -389,20 +373,11 @@ func (h transportHandler) handleGetYtSearchResults(w http.ResponseWriter, r *htt
 		return
 	}
 
-	var data getYtSearchResultsResponse
 	if len(resp.Videos) == 0 {
-		data = getYtSearchResultsResponse{Videos: types.Videos{}}
-	} else {
-		vids := types.Videos{}
-		for _, vid := range resp.Videos {
-			vids = append(vids, types.Video{
-				Title: vid.Title,
-			})
-		}
-		data = getYtSearchResultsResponse{Videos: vids}
+		resp.Videos = []*yt.Video{}
 	}
 
-	if err := jsonResponse(w, http.StatusOK, data); err != nil {
+	if err := jsonResponse(w, http.StatusOK, resp); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }
