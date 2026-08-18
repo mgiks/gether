@@ -28,4 +28,11 @@ message GetSearchResultsResponse {
 message Video {
   string title = 1;
   string video_id = 2;
+  Thumbnail thumbnail = 3;
+}
+
+message Thumbnail {
+  string url = 1;
+  double width = 2;
+  double height = 3;
 }

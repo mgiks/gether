@@ -31,14 +31,26 @@ func (v Videos) ToProto() []*yt.Video {
 }
 
 type Video struct {
-	Title   string `json:"title"`
-	VideoId string `json:"videoId"`
+	Title     string    `json:"title"`
+	VideoId   string    `json:"videoId"`
+	Thumbnail Thumbnail `json:"thumbnail"`
+}
+
+type Thumbnail struct {
+	Url    string  `json:"url"`
+	Width  float64 `json:"width"`
+	Height float64 `json:"height"`
 }
 
 func (v Video) ToProto() *yt.Video {
 	return &yt.Video{
 		Title:   v.Title,
 		VideoId: v.VideoId,
+		Thumbnail: &yt.Thumbnail{
+			Url:    v.Thumbnail.Url,
+			Width:  v.Thumbnail.Width,
+			Height: v.Thumbnail.Height,
+		},
 	}
 }
 
@@ -167,6 +179,13 @@ func (s service) GetSearchResults(ctx context.Context, query string) (Videos, er
 		}
 
 		vid.VideoId = gjson.Get(c.Raw, "videoRenderer.videoId").String()
+
+		thumbNail := gjson.Get(c.Raw, "videoRenderer.thumbnail.thumbnails.0")
+		vid.Thumbnail = Thumbnail{
+			Url:    gjson.Get(thumbNail.Raw, "url").String(),
+			Width:  gjson.Get(thumbNail.Raw, "width").Float(),
+			Height: gjson.Get(thumbNail.Raw, "height").Float(),
+		}
 
 		if vid == (Video{}) {
 			continue
