@@ -36,6 +36,7 @@ type Video struct {
 	Thumbnail Thumbnail `json:"thumbnail"`
 	Published string    `json:"published"`
 	ViewCount string    `json:"viewCount"`
+	Length    string    `json:"length"`
 }
 
 type Thumbnail struct {
@@ -55,6 +56,7 @@ func (v Video) ToProto() *yt.Video {
 		},
 		Published: v.Published,
 		ViewCount: v.ViewCount,
+		Length:    v.Length,
 	}
 }
 
@@ -181,12 +183,14 @@ func (s service) GetSearchResults(ctx context.Context, query string) (Videos, er
 		if len(titleData) == 0 {
 			continue
 		}
-
 		for _, t := range titleData {
 			vid.Title = gjson.Get(t.Raw, "text").String()
 		}
 
 		vid.VideoId = gjson.Get(c.Raw, "videoRenderer.videoId").String()
+		vid.Published = gjson.Get(c.Raw, "videoRenderer.publishedTimeText.simpleText").String()
+		vid.ViewCount = gjson.Get(c.Raw, "videoRenderer.viewCountText.simpleText").String()
+		vid.Length = gjson.Get(c.Raw, "videoRenderer.lengthText.simpleText").String()
 
 		thumbNail := gjson.Get(c.Raw, "videoRenderer.thumbnail.thumbnails.0")
 		vid.Thumbnail = Thumbnail{
@@ -194,10 +198,6 @@ func (s service) GetSearchResults(ctx context.Context, query string) (Videos, er
 			Width:  gjson.Get(thumbNail.Raw, "width").Float(),
 			Height: gjson.Get(thumbNail.Raw, "height").Float(),
 		}
-
-		vid.Published = gjson.Get(c.Raw, "videoRenderer.publishedTimeText.simpleText").String()
-
-		vid.ViewCount = gjson.Get(c.Raw, "videoRenderer.viewCountText.simpleText").String()
 
 		vids = append(vids, vid)
 	}

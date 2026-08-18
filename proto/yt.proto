@@ -31,6 +31,7 @@ message Video {
   Thumbnail thumbnail = 3;
   string published = 4;
   string view_count = 5;
+  string length = 6;
 }
 
 message Thumbnail {
