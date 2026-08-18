@@ -203,6 +203,7 @@ type Video struct {
 	VideoId       string                 `protobuf:"bytes,2,opt,name=video_id,json=videoId,proto3" json:"video_id,omitempty"`
 	Thumbnail     *Thumbnail             `protobuf:"bytes,3,opt,name=thumbnail,proto3" json:"thumbnail,omitempty"`
 	Published     string                 `protobuf:"bytes,4,opt,name=published,proto3" json:"published,omitempty"`
+	ViewCount     string                 `protobuf:"bytes,5,opt,name=view_count,json=viewCount,proto3" json:"view_count,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -261,6 +262,13 @@ func (x *Video) GetThumbnail() *Thumbnail {
 func (x *Video) GetPublished() string {
 	if x != nil {
 		return x.Published
+	}
+	return ""
+}
+
+func (x *Video) GetViewCount() string {
+	if x != nil {
+		return x.ViewCount
 	}
 	return ""
 }
@@ -337,12 +345,14 @@ const file_yt_proto_rawDesc = "" +
 	"\x17GetSearchResultsRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\"=\n" +
 	"\x18GetSearchResultsResponse\x12!\n" +
-	"\x06videos\x18\x01 \x03(\v2\t.yt.VideoR\x06videos\"\x83\x01\n" +
+	"\x06videos\x18\x01 \x03(\v2\t.yt.VideoR\x06videos\"\xa2\x01\n" +
 	"\x05Video\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x19\n" +
 	"\bvideo_id\x18\x02 \x01(\tR\avideoId\x12+\n" +
 	"\tthumbnail\x18\x03 \x01(\v2\r.yt.ThumbnailR\tthumbnail\x12\x1c\n" +
-	"\tpublished\x18\x04 \x01(\tR\tpublished\"K\n" +
+	"\tpublished\x18\x04 \x01(\tR\tpublished\x12\x1d\n" +
+	"\n" +
+	"view_count\x18\x05 \x01(\tR\tviewCount\"K\n" +
 	"\tThumbnail\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x14\n" +
 	"\x05width\x18\x02 \x01(\x01R\x05width\x12\x16\n" +

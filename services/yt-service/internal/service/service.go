@@ -35,6 +35,7 @@ type Video struct {
 	VideoId   string    `json:"videoId"`
 	Thumbnail Thumbnail `json:"thumbnail"`
 	Published string    `json:"published"`
+	ViewCount string    `json:"viewCount"`
 }
 
 type Thumbnail struct {
@@ -53,6 +54,7 @@ func (v Video) ToProto() *yt.Video {
 			Height: v.Thumbnail.Height,
 		},
 		Published: v.Published,
+		ViewCount: v.ViewCount,
 	}
 }
 
@@ -194,6 +196,9 @@ func (s service) GetSearchResults(ctx context.Context, query string) (Videos, er
 		}
 
 		vid.Published = gjson.Get(c.Raw, "videoRenderer.publishedTimeText.simpleText").String()
+
+		vid.ViewCount = gjson.Get(c.Raw, "videoRenderer.viewCountText.simpleText").String()
+
 		vids = append(vids, vid)
 	}
 

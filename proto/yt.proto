@@ -30,6 +30,7 @@ message Video {
   string video_id = 2;
   Thumbnail thumbnail = 3;
   string published = 4;
+  string view_count = 5;
 }
 
 message Thumbnail {
