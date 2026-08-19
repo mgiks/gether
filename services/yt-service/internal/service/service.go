@@ -189,7 +189,7 @@ func (s service) GetSearchResults(ctx context.Context, query string) (Videos, er
 
 		vid.VideoId = gjson.Get(c.Raw, "videoRenderer.videoId").String()
 		vid.Published = gjson.Get(c.Raw, "videoRenderer.publishedTimeText.simpleText").String()
-		vid.ViewCount = gjson.Get(c.Raw, "videoRenderer.viewCountText.simpleText").String()
+		vid.ViewCount = gjson.Get(c.Raw, "videoRenderer.shortViewCountText.simpleText").String()
 		vid.Length = gjson.Get(c.Raw, "videoRenderer.lengthText.simpleText").String()
 
 		thumbNail := gjson.Get(c.Raw, "videoRenderer.thumbnail.thumbnails.0")
