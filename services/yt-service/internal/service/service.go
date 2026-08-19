@@ -17,7 +17,7 @@ import (
 
 type Service interface {
 	GetSearchSuggestions(ctx context.Context, query string) ([]string, error)
-	GetSearchResults(ctx context.Context, query string) (Videos, error)
+	GetSearchResults(ctx context.Context, query, pageToken string) (videos Videos, nextPageToken string, err error)
 }
 
 type Videos []Video
@@ -131,22 +131,25 @@ func (s service) GetSearchSuggestions(ctx context.Context, query string) ([]stri
 	return suggestions, nil
 }
 
-func (s service) GetSearchResults(ctx context.Context, query string) (Videos, error) {
+func (s service) GetSearchResults(ctx context.Context, query, pageToken string) (vids Videos, nextPageToken string, err error) {
 	const ytSearchResultsUrl = "https://www.youtube.com/youtubei/v1/search?prettyPrint=false"
 
-	body := ytSearchReqBody{
-		Query: query,
+	body := ytSearchReqBody{}
+	if pageToken == "" {
+		body.Query = query
+	} else {
+		body.Continuation = pageToken
 	}
 	body.prepare()
 
 	b, err := json.Marshal(body)
 	if err != nil {
-		return nil, fmt.Errorf("failed to marshal json: %w", err)
+		return nil, "", fmt.Errorf("failed to marshal json: %w", err)
 	}
 
 	r, err := http.NewRequest("POST", ytSearchResultsUrl, bytes.NewReader(b))
 	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
+		return nil, "", fmt.Errorf("failed to create request: %w", err)
 	}
 
 	r.Header.Add("Origin", "https://www.youtube.com")
@@ -157,52 +160,20 @@ func (s service) GetSearchResults(ctx context.Context, query string) (Videos, er
 
 	resp, err := http.DefaultClient.Do(r)
 	if err != nil {
-		return nil, fmt.Errorf("failed to make request: %w", err)
+		return nil, "", fmt.Errorf("failed to make request: %w", err)
 	}
 
 	defer resp.Body.Close()
 	payload, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read response body: %w", err)
+		return nil, "", fmt.Errorf("failed to read response body: %w", err)
 	}
 
-	contents := gjson.Get(string(payload), "contents"+
-		".twoColumnSearchResultsRenderer"+
-		".primaryContents"+
-		".sectionListRenderer"+
-		".contents.0"+
-		".itemSectionRenderer"+
-		".contents",
-	).Array()
-
-	vids := []Video{}
-	for _, c := range contents {
-		var vid = Video{}
-
-		titleData := gjson.Get(c.Raw, "videoRenderer.title.runs").Array()
-		if len(titleData) == 0 {
-			continue
-		}
-		for _, t := range titleData {
-			vid.Title = gjson.Get(t.Raw, "text").String()
-		}
-
-		vid.VideoId = gjson.Get(c.Raw, "videoRenderer.videoId").String()
-		vid.Published = gjson.Get(c.Raw, "videoRenderer.publishedTimeText.simpleText").String()
-		vid.ViewCount = gjson.Get(c.Raw, "videoRenderer.shortViewCountText.simpleText").String()
-		vid.Length = gjson.Get(c.Raw, "videoRenderer.lengthText.simpleText").String()
-
-		thumbNail := gjson.Get(c.Raw, "videoRenderer.thumbnail.thumbnails.0")
-		vid.Thumbnail = Thumbnail{
-			Url:    gjson.Get(thumbNail.Raw, "url").String(),
-			Width:  gjson.Get(thumbNail.Raw, "width").Float(),
-			Height: gjson.Get(thumbNail.Raw, "height").Float(),
-		}
-
-		vids = append(vids, vid)
+	if pageToken == "" {
+		return parseRespWithoutToken(string(payload))
+	} else {
+		return parseRespWithToken(string(payload))
 	}
-
-	return vids, nil
 }
 
 func NewService() service {
@@ -210,8 +181,9 @@ func NewService() service {
 }
 
 type ytSearchReqBody struct {
-	Context ctx    `json:"context"`
-	Query   string `json:"query"`
+	Context      ctx    `json:"context"`
+	Query        string `json:"query,omitempty"`
+	Continuation string `json:"continuation,omitempty"`
 }
 
 type ctx struct {
@@ -258,4 +230,60 @@ func (b *ytSearchReqBody) prepare() {
 			LockedSafetyMode: false,
 		},
 	}
+}
+
+func parseRespWithoutToken(jsonResp string) (vids Videos, nextPageToken string, err error) {
+	contents := gjson.Get(jsonResp, "contents"+
+		".twoColumnSearchResultsRenderer"+
+		".primaryContents"+
+		".sectionListRenderer"+
+		".contents",
+	)
+
+	return parseContents(contents.Raw)
+}
+
+func parseRespWithToken(jsonResp string) (vids Videos, nextPageToken string, err error) {
+	contents := gjson.Get(jsonResp, "onResponseReceivedCommands"+
+		".#(appendContinuationItemsAction)"+
+		".appendContinuationItemsAction"+
+		".continuationItems",
+	)
+
+	return parseContents(contents.Raw)
+}
+
+func parseContents(jsonContents string) (vids Videos, nextPageToken string, err error) {
+	vidContents := gjson.Get(jsonContents, "#(itemSectionRenderer).itemSectionRenderer.contents").Array()
+
+	vids = []Video{}
+	for _, c := range vidContents {
+		var vid = Video{}
+
+		titleData := gjson.Get(c.Raw, "videoRenderer.title.runs").Array()
+		if len(titleData) == 0 {
+			continue
+		}
+		for _, t := range titleData {
+			vid.Title = gjson.Get(t.Raw, "text").String()
+		}
+
+		vid.VideoId = gjson.Get(c.Raw, "videoRenderer.videoId").String()
+		vid.Published = gjson.Get(c.Raw, "videoRenderer.publishedTimeText.simpleText").String()
+		vid.ViewCount = gjson.Get(c.Raw, "videoRenderer.shortViewCountText.simpleText").String()
+		vid.Length = gjson.Get(c.Raw, "videoRenderer.lengthText.simpleText").String()
+
+		thumbNail := gjson.Get(c.Raw, "videoRenderer.thumbnail.thumbnails.0")
+		vid.Thumbnail = Thumbnail{
+			Url:    gjson.Get(thumbNail.Raw, "url").String(),
+			Width:  gjson.Get(thumbNail.Raw, "width").Float(),
+			Height: gjson.Get(thumbNail.Raw, "height").Float(),
+		}
+
+		vids = append(vids, vid)
+	}
+
+	nextPageToken = gjson.Get(jsonContents, "#(continuationItemRenderer).continuationItemRenderer.continuationEndpoint.continuationCommand.token").String()
+
+	return
 }

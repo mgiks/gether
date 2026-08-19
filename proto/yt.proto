@@ -19,10 +19,12 @@ message GetSearchSuggestionsResponse {
 
 message GetSearchResultsRequest {
   string query = 1;
+  string page_token = 2;
 }
 
 message GetSearchResultsResponse {
   repeated Video videos = 1;
+  string next_page_token = 2;
 }
 
 message Video {

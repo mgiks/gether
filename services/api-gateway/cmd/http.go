@@ -365,9 +365,10 @@ func (h transportHandler) handleGetYtSearchResults(w http.ResponseWriter, r *htt
 		return
 	}
 
-	ctx := r.Context()
+	pageToken := r.URL.Query().Get("page_token")
 
-	resp, err := h.ytService.GetSearchResults(ctx, &yt.GetSearchResultsRequest{Query: query})
+	ctx := r.Context()
+	resp, err := h.ytService.GetSearchResults(ctx, &yt.GetSearchResultsRequest{Query: query, PageToken: pageToken})
 	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to get yt search suggestions: %w", err))
 		return

@@ -24,12 +24,12 @@ func (s ytServiceServer) GetSearchSuggestions(ctx context.Context, r *ytPb.GetSe
 }
 
 func (s ytServiceServer) GetSearchResults(ctx context.Context, r *ytPb.GetSearchResultsRequest) (*ytPb.GetSearchResultsResponse, error) {
-	videos, err := s.svc.GetSearchResults(ctx, r.GetQuery())
+	videos, nextPageToken, err := s.svc.GetSearchResults(ctx, r.GetQuery(), r.PageToken)
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
-	return &ytPb.GetSearchResultsResponse{Videos: videos.ToProto()}, nil
+	return &ytPb.GetSearchResultsResponse{Videos: videos.ToProto(), NextPageToken: nextPageToken}, nil
 }
 
 func NewServer(svc service.Service) (ytServiceServer, error) {

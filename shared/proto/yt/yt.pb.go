@@ -112,6 +112,7 @@ func (x *GetSearchSuggestionsResponse) GetSuggestions() []string {
 type GetSearchResultsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Query         string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	PageToken     string                 `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -153,9 +154,17 @@ func (x *GetSearchResultsRequest) GetQuery() string {
 	return ""
 }
 
+func (x *GetSearchResultsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
 type GetSearchResultsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Videos        []*Video               `protobuf:"bytes,1,rep,name=videos,proto3" json:"videos,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -195,6 +204,13 @@ func (x *GetSearchResultsResponse) GetVideos() []*Video {
 		return x.Videos
 	}
 	return nil
+}
+
+func (x *GetSearchResultsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
 }
 
 type Video struct {
@@ -349,11 +365,14 @@ const file_yt_proto_rawDesc = "" +
 	"\x1bGetSearchSuggestionsRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\"@\n" +
 	"\x1cGetSearchSuggestionsResponse\x12 \n" +
-	"\vsuggestions\x18\x01 \x03(\tR\vsuggestions\"/\n" +
+	"\vsuggestions\x18\x01 \x03(\tR\vsuggestions\"N\n" +
 	"\x17GetSearchResultsRequest\x12\x14\n" +
-	"\x05query\x18\x01 \x01(\tR\x05query\"=\n" +
+	"\x05query\x18\x01 \x01(\tR\x05query\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x02 \x01(\tR\tpageToken\"e\n" +
 	"\x18GetSearchResultsResponse\x12!\n" +
-	"\x06videos\x18\x01 \x03(\v2\t.yt.VideoR\x06videos\"\xba\x01\n" +
+	"\x06videos\x18\x01 \x03(\v2\t.yt.VideoR\x06videos\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xba\x01\n" +
 	"\x05Video\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x19\n" +
 	"\bvideo_id\x18\x02 \x01(\tR\avideoId\x12+\n" +
