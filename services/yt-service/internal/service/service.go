@@ -105,27 +105,9 @@ func (s service) GetSearchSuggestions(ctx context.Context, query string) ([]stri
 		return nil, fmt.Errorf("failed to read body of the response: %w", err)
 	}
 
-	var parsedBody []any
-	if err := json.Unmarshal(body, &parsedBody); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal response body: %w", err)
-	}
-
-	rawSuggestions, ok := parsedBody[1].([]any)
-	if !ok {
-		return nil, fmt.Errorf("failed to type assert raw suggestions")
-	}
-
 	suggestions := []string{}
-	for _, val := range rawSuggestions {
-		rawSuggestion, ok := val.([]any)
-		if !ok {
-			continue
-		}
-		suggestion, ok := rawSuggestion[0].(string)
-		if !ok {
-			continue
-		}
-		suggestions = append(suggestions, suggestion)
+	for _, sug := range gjson.Get(string(body), "1.#.0").Array() {
+		suggestions = append(suggestions, sug.String())
 	}
 
 	return suggestions, nil
@@ -163,8 +145,9 @@ func (s service) GetSearchResults(ctx context.Context, query, pageToken string) 
 		return nil, "", fmt.Errorf("failed to make request: %w", err)
 	}
 
-	defer resp.Body.Close()
 	payload, err := io.ReadAll(resp.Body)
+	defer resp.Body.Close()
+
 	if err != nil {
 		return nil, "", fmt.Errorf("failed to read response body: %w", err)
 	}
