@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"net/url"
@@ -107,7 +108,7 @@ func (s service) GetSearchSuggestions(ctx context.Context, query string) ([]stri
 
 	suggestions := []string{}
 	for _, sug := range gjson.Get(string(body), "1.#.0").Array() {
-		suggestions = append(suggestions, sug.String())
+		suggestions = append(suggestions, html.UnescapeString(sug.String()))
 	}
 
 	return suggestions, nil
