@@ -44,6 +44,8 @@
 }
 
 .search-suggestion {
+  cursor: pointer;
+
   &--selected {
     background-color: gray;
   }

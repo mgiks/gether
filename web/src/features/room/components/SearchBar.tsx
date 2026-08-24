@@ -103,6 +103,10 @@ function SearchBar() {
                 "search-suggestion " +
                 (i == selectedSuggestionIndex && styles["search-suggestion--selected"])
               }
+              onMouseEnter={() => {
+                setSelectedSuggestionIndex(i);
+                console.log("entered");
+              }}
             >
               {suggestion}
             </li>
