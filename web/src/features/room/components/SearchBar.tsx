@@ -56,11 +56,15 @@ function SearchBar() {
   };
 
   const onClick: React.MouseEventHandler<HTMLButtonElement> = () => {
+    if (inputRef.current) {
+      const input = inputRef.current;
+      input.value = "";
+      input.focus();
+    }
+
+    setTypedQuery("");
     setSelectedSuggestionIndex(-1);
     setSuggestions([]);
-    const input = inputRef.current!;
-    input.focus();
-    input.value = "";
   };
 
   useEffect(() => {
@@ -85,7 +89,7 @@ function SearchBar() {
           onBlur={() => setIsInputFocused(false)}
         ></input>
         <div className={styles["search-bar__controls"]}>
-          {inputRef.current?.value !== "" && (
+          {inputRef.current && inputRef.current.value !== "" && (
             <button className={styles["clear-button"]} onClick={onClick}>
               <i className="fas fa-xmark"></i>
             </button>
@@ -100,12 +104,11 @@ function SearchBar() {
           {suggestions.map((suggestion, i) => (
             <li
               className={
-                "search-suggestion " +
-                (i == selectedSuggestionIndex && styles["search-suggestion--selected"])
+                styles["search-suggestion"] +
+                (i == selectedSuggestionIndex ? " " + styles["search-suggestion--selected"] : "")
               }
               onMouseEnter={() => {
                 setSelectedSuggestionIndex(i);
-                console.log("entered");
               }}
             >
               {suggestion}
