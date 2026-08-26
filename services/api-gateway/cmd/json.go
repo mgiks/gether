@@ -5,10 +5,13 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 )
 
 type apiResponse struct {
-	Data any `json:"data"`
+	Data json.RawMessage `json:"data"`
 }
 
 type apiError struct {
@@ -16,8 +19,25 @@ type apiError struct {
 }
 
 func jsonResponse(w http.ResponseWriter, status int, data any) error {
+	var (
+		payload []byte
+		err     error
+	)
+
+	msg, ok := data.(proto.Message)
+	if ok {
+		m := protojson.MarshalOptions{EmitUnpopulated: true, EmitDefaultValues: true}
+		payload, err = m.Marshal(msg)
+	} else {
+		payload, err = json.Marshal(data)
+	}
+
+	if err != nil {
+		return fmt.Errorf("failed to marshal json")
+	}
+
 	return writeJson(w, status, apiResponse{
-		Data: data,
+		Data: payload,
 	})
 }
 
@@ -33,7 +53,7 @@ func writeJson(w http.ResponseWriter, status int, data any) error {
 
 	payload, err := json.Marshal(data)
 	if err != nil {
-		return fmt.Errorf("failed to marshal json: %w", err)
+		return fmt.Errorf("failed to marshal data")
 	}
 
 	if _, err := w.Write(payload); err != nil {
