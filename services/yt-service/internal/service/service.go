@@ -14,6 +14,7 @@ import (
 
 	"github.com/mgiks/gether/shared/proto/yt"
 	"github.com/tidwall/gjson"
+	"golang.org/x/text/encoding/charmap"
 )
 
 type Service interface {
@@ -94,7 +95,7 @@ func (s service) GetSearchSuggestions(ctx context.Context, query string) ([]stri
 	}
 
 	contentTypeHeader := resp.Header.Get("Content-Type")
-	contentType, _, _ := strings.Cut(contentTypeHeader, "; ")
+	contentType, charEncoding, _ := strings.Cut(contentTypeHeader, "; ")
 	if contentType == "" || contentType != "application/json" {
 		return nil, fmt.Errorf("got non json response: 'Content-Type' header is %v", contentTypeHeader)
 	}
@@ -106,8 +107,19 @@ func (s service) GetSearchSuggestions(ctx context.Context, query string) ([]stri
 		return nil, fmt.Errorf("failed to read body of the response: %w", err)
 	}
 
+	var bodyString string
+	switch charEncoding {
+	case "charset=ISO-8859-1":
+		bodyString, err = charmap.ISO8859_1.NewDecoder().String(string(body))
+		if err != nil {
+			return nil, fmt.Errorf("failed to decode ISO-8859-1 to utf-8 response")
+		}
+	default:
+		bodyString = string(body)
+	}
+
 	suggestions := []string{}
-	for _, sug := range gjson.Get(string(body), "1.#.0").Array() {
+	for _, sug := range gjson.Get(bodyString, "1.#.0").Array() {
 		suggestions = append(suggestions, html.UnescapeString(sug.String()))
 	}
 
