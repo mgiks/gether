@@ -11,11 +11,15 @@ import { useWs } from "../../features/room/hooks/useWs";
 import Chat from "../../features/room/components/Chat";
 import { clearRoomState } from "../../features/room/utils/clearRoomStates";
 import SearchBar from "../../features/room/components/SearchBar";
+import YtSearchResults from "../../features/yt/components/YtSearchResults";
 
 function RoomPage() {
-  const { roomId } = useParams();
-  const ytPlayerRef = useRef<YouTube | null>(null);
   const [roomComponentsShown, setRoomComponentsShown] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const ytPlayerRef = useRef<YouTube | null>(null);
+
+  const { roomId } = useParams();
   const { closeWsConn } = useWs();
 
   usePlayerSync(ytPlayer(ytPlayerRef));
@@ -29,7 +33,10 @@ function RoomPage() {
     roomId && (
       <div className={styles.page}>
         <main className={styles.main}>
-          <SearchBar />
+          <section className={styles["search-section"]}>
+            <SearchBar setSearchQuery={setSearchQuery} />
+            <YtSearchResults searchQuery={searchQuery} />
+          </section>
           <div className={styles.player}>
             <YtPlayer ref={ytPlayerRef} shown={roomComponentsShown} />
           </div>

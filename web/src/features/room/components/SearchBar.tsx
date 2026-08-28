@@ -3,16 +3,20 @@ import styles from "./SearchBar.module.scss";
 import { useYtSearchSuggestions } from "../../yt/hooks/useYtSearchSuggestions";
 import { useDebounce } from "../../../hooks/useDebounce";
 
-function SearchBar() {
-  const { debounce, clearDebounce } = useDebounce(200, true);
+export type SearchBarProps = {
+  setSearchQuery: (val: string) => void;
+};
 
-  const inputRef = useRef<HTMLInputElement>(null);
+function SearchBar({ setSearchQuery }: SearchBarProps) {
   const [typedQuery, setTypedQuery] = useState("");
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
   const [isInputFocused, setIsInputFocused] = useState(false);
 
+  const inputRef = useRef<HTMLInputElement>(null);
   const controllerRef = useRef(new AbortController());
+
+  const { debounce } = useDebounce(200, true);
   const { getSuggestions } = useYtSearchSuggestions();
 
   const onInput: React.InputEventHandler<HTMLInputElement> = async (ev) => {
@@ -22,42 +26,47 @@ function SearchBar() {
     if (!query) {
       setSuggestions([]);
       setSelectedSuggestionIndex(-1);
-      clearDebounce();
       controllerRef.current.abort();
       controllerRef.current = new AbortController();
+      return;
     }
 
-    debounce(
-      () =>
-        query &&
-        getSuggestions(query, controllerRef.current.signal).then(
-          (suggestions) => suggestions && setSuggestions(suggestions),
-        ),
+    debounce(() =>
+      getSuggestions(query, controllerRef.current.signal).then((suggestions) =>
+        setSuggestions(suggestions),
+      ),
     );
   };
 
   const onKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (ev) => {
-    if (ev.key === "ArrowDown" || (ev.altKey && ev.key === "j")) {
+    const isNext = ev.key === "ArrowDown" || (ev.altKey && ev.key === "j");
+    const isPrev = ev.key === "ArrowUp" || (ev.altKey && ev.key === "k");
+
+    if (isNext || isPrev) {
       ev.preventDefault();
-      if (selectedSuggestionIndex < suggestions.length - 1) {
-        setSelectedSuggestionIndex((i) => i + 1);
-      } else {
-        setSelectedSuggestionIndex(-1);
-      }
-    } else if (ev.key === "ArrowUp" || (ev.altKey && ev.key === "k")) {
-      ev.preventDefault();
-      if (selectedSuggestionIndex > -1) {
-        setSelectedSuggestionIndex((i) => i - 1);
-      } else {
-        const i = suggestions.length - 1;
-        setSelectedSuggestionIndex(i);
+      setSelectedSuggestionIndex((i) => {
+        if (isNext) {
+          return selectedSuggestionIndex < suggestions.length - 1 ? i + 1 : -1;
+        }
+        return selectedSuggestionIndex > -1 ? i - 1 : suggestions.length - 1;
+      });
+      return;
+    }
+
+    const isSearch = ev.key === "Enter";
+
+    if (isSearch) {
+      const input = inputRef.current;
+      if (input) {
+        input.blur();
+        setSearchQuery(input.value);
       }
     }
   };
 
   const onClick: React.MouseEventHandler<HTMLButtonElement> = () => {
-    if (inputRef.current) {
-      const input = inputRef.current;
+    const input = inputRef.current;
+    if (input) {
       input.value = "";
       input.focus();
     }
@@ -69,11 +78,8 @@ function SearchBar() {
 
   useEffect(() => {
     const input = inputRef.current!;
-    if (selectedSuggestionIndex === -1) {
-      input.value = typedQuery;
-    } else {
-      input.value = suggestions[selectedSuggestionIndex];
-    }
+    input.value =
+      selectedSuggestionIndex === -1 ? typedQuery : suggestions[selectedSuggestionIndex];
   }, [selectedSuggestionIndex]);
 
   return (
@@ -103,6 +109,7 @@ function SearchBar() {
         <ul className={styles["search-suggestions"]}>
           {suggestions.map((suggestion, i) => (
             <li
+              key={suggestion}
               className={
                 styles["search-suggestion"] +
                 (i == selectedSuggestionIndex ? " " + styles["search-suggestion--selected"] : "")

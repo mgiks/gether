@@ -17,9 +17,5 @@ export function useDebounce(waitInMs: number, debounceFirstTime: boolean = false
     }, waitInMs);
   };
 
-  const clearDebounce = () => {
-    clearTimeout(timeoutId.current);
-  };
-
-  return { debounce, clearDebounce };
+  return { debounce };
 }

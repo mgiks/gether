@@ -13,6 +13,7 @@
   grid-template-columns: 5fr;
   gap: 1rem;
   grid-template-rows: 0.25fr 5fr 1fr;
+  position: relative;
 }
 
 .player {
@@ -21,6 +22,10 @@
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.search-section {
+  position: relative;
 }
 
 .chat-section {
