@@ -32,7 +32,8 @@ function YtSearchResults({ searchQuery }: YtSearchResultsProps) {
   }, [searchQuery, pageIndex]);
 
   return (
-    searchQuery && (
+    searchQuery &&
+    results.length > 0 && (
       <div className={styles.results}>
         <ol>
           {results.map((res) => (
