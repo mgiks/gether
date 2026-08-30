@@ -1,3 +1,7 @@
+.search-bar-wrapper {
+  position: relative;
+}
+
 .search-bar {
   height: 2rem;
   border-radius: 20px;
@@ -37,6 +41,8 @@
 
 .search-suggestions {
   padding: 0.5rem;
+  margin-top: 0.25rem;
+  list-style: none;
   position: absolute;
   z-index: 1;
   color: white;

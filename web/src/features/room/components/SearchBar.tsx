@@ -83,7 +83,7 @@ function SearchBar({ setSearchQuery }: SearchBarProps) {
   }, [selectedSuggestionIndex]);
 
   return (
-    <search>
+    <search className={styles["search-bar-wrapper"]}>
       <div className={styles["search-bar"]}>
         <input
           className={styles["search-bar__input"]}
