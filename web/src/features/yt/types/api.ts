@@ -18,10 +18,10 @@ export type GetYtSearchResultsResponse = {
 
 export type Video = {
   title: string;
-  video_id: string;
+  videoId: string;
   thumbnail: Thumbnail;
   published: string;
-  view_count: string;
+  viewCount: string;
   length: string;
 };
 

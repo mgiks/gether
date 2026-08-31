@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useYtSearchResults } from "../hooks/useYtSearchResults";
 import type { Video } from "../types/api";
-import styles, { result } from "./YtSearchResults.module.scss";
+import styles from "./YtSearchResults.module.scss";
 
 export type YtSearchResultsProps = {
   searchQuery: string;
@@ -49,7 +49,12 @@ function YtSearchResults({ searchQuery }: YtSearchResultsProps) {
                     />
                     <div className={styles.result__duration}>{res.length}</div>
                   </div>
-                  {res.title}
+                  <div className={styles["result__text-wrapper"]}>
+                    <p className={styles["result__title"]}>{res.title}</p>
+                    <p className={styles["result__views-and-published"]}>
+                      {res.viewCount} {"•"} {res.published}
+                    </p>
+                  </div>
                 </article>
               </li>
             ))}
