@@ -8,7 +8,7 @@ export type YtSearchResultsProps = {
 };
 
 function YtSearchResults({ searchQuery }: YtSearchResultsProps) {
-  const [pageIndex] = useState(0);
+  const [pageIndex, setPageIndex] = useState(0);
   const [results, setResults] = useState<Video[]>([]);
 
   const prevSearchQuery = useRef("");
@@ -16,7 +16,7 @@ function YtSearchResults({ searchQuery }: YtSearchResultsProps) {
   const { getResults } = useYtSearchResults();
 
   useEffect(() => {
-    if (!searchQuery || searchQuery == prevSearchQuery.current) {
+    if (!searchQuery) {
       return;
     }
 
@@ -31,11 +31,20 @@ function YtSearchResults({ searchQuery }: YtSearchResultsProps) {
       });
   }, [searchQuery, pageIndex]);
 
+  const onScroll: React.UIEventHandler<HTMLDivElement> = (ev) => {
+    const elem = ev.currentTarget;
+    const reachedBottom = elem.scrollTop === elem.scrollHeight - elem.offsetHeight;
+
+    if (reachedBottom) {
+      setPageIndex((prevVal) => prevVal + 1);
+    }
+  };
+
   return (
     searchQuery &&
     results.length > 0 && (
       <div className={styles["results-section"]}>
-        <div className={styles["results-wrapper"]}>
+        <div className={styles["results-wrapper"]} onScroll={onScroll}>
           <ol className={styles.results}>
             {results.map((res) => (
               <li key={res.thumbnail.url}>
