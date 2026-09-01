@@ -13,7 +13,7 @@ export type GetYtSearchResultsRequest = {
 
 export type GetYtSearchResultsResponse = {
   videos: Video[];
-  next_page_token: string;
+  nextPageToken: string;
 };
 
 export type Video = {

@@ -8,35 +8,37 @@ export type YtSearchResultsProps = {
 };
 
 function YtSearchResults({ searchQuery }: YtSearchResultsProps) {
-  const [pageIndex, setPageIndex] = useState(0);
   const [results, setResults] = useState<Video[]>([]);
 
-  const prevSearchQuery = useRef("");
+  const reachedBottomLockedRef = useRef(false);
+  const nextResultFuncRef = useRef<() => Promise<Video[]>>(async () => []);
 
-  const { getResults } = useYtSearchResults();
+  const { getResultsForQuery } = useYtSearchResults();
 
   useEffect(() => {
     if (!searchQuery) {
       return;
     }
 
-    getResults(searchQuery, pageIndex)
-      .then((newRes) => {
-        setResults((res) =>
-          searchQuery === prevSearchQuery.current ? res.concat(newRes) : newRes,
-        );
-      })
-      .then(() => {
-        prevSearchQuery.current = searchQuery;
-      });
-  }, [searchQuery, pageIndex]);
+    setResults([]);
+
+    const { nextResults } = getResultsForQuery(searchQuery);
+    nextResultFuncRef.current = nextResults;
+
+    nextResultFuncRef.current().then((newRes) => setResults(newRes));
+  }, [searchQuery]);
 
   const onScroll: React.UIEventHandler<HTMLDivElement> = (ev) => {
     const elem = ev.currentTarget;
     const reachedBottom = elem.scrollTop === elem.scrollHeight - elem.offsetHeight;
 
-    if (reachedBottom) {
-      setPageIndex((prevVal) => prevVal + 1);
+    if (reachedBottom && !reachedBottomLockedRef.current) {
+      reachedBottomLockedRef.current = true;
+
+      nextResultFuncRef
+        .current()
+        .then((newRes) => setResults((oldRes) => oldRes.concat(newRes)))
+        .then(() => (reachedBottomLockedRef.current = false));
     }
   };
 
@@ -47,7 +49,7 @@ function YtSearchResults({ searchQuery }: YtSearchResultsProps) {
         <div className={styles["results-wrapper"]} onScroll={onScroll}>
           <ol className={styles.results}>
             {results.map((res) => (
-              <li key={res.thumbnail.url}>
+              <li key={res.videoId}>
                 <article className={styles.result}>
                   <div className={styles["result__image-wrapper"]}>
                     <img

@@ -1,53 +1,28 @@
-import { useRef } from "react";
 import { getYtSearchResults } from "../api/api";
-import type { GetYtSearchResultsResponse } from "../types/api";
 
 export function useYtSearchResults() {
-  const currentQueryRef = useRef("");
-  const pageTokensRef = useRef<string[]>([]);
+  const getResultsForQuery = (query: string) => {
+    let pageToken = "";
+    let nextPageExists = true;
 
-  const getResults = async (query: string, pageIndex: number) => {
-    if (query === "") {
-      throw new Error("empty query");
-    }
+    const nextResults = async function () {
+      if (!nextPageExists) {
+        return [];
+      }
 
-    if (pageIndex < 0) {
-      throw new Error("invalid page index", {
-        cause: "pageIndex is less than 0",
-      });
-    }
+      const data = (await getYtSearchResults({ searchQuery: query, pageToken: pageToken })).data;
 
-    if (pageIndex > 0 && pageIndex > pageTokensRef.current.length) {
-      throw new Error(
-        `page with index ${pageIndex} hasn't been loaded yet: last loaded page is index ${pageTokensRef.current.length}`,
-      );
-    }
+      if (!data.nextPageToken) {
+        nextPageExists = false;
+      }
 
-    if (currentQueryRef.current !== "" && query !== currentQueryRef.current) {
-      pageTokensRef.current = [];
-    }
+      pageToken = data.nextPageToken;
 
-    currentQueryRef.current = query;
+      return data.videos;
+    };
 
-    let data: GetYtSearchResultsResponse;
-
-    if (pageIndex === 0) {
-      data = (await getYtSearchResults({ searchQuery: query })).data;
-    } else {
-      data = (
-        await getYtSearchResults({
-          searchQuery: query,
-          pageToken: pageTokensRef.current.at(pageIndex - 1),
-        })
-      ).data;
-    }
-
-    if (pageTokensRef.current.at(pageIndex) === undefined) {
-      pageTokensRef.current.push(data.next_page_token);
-    }
-
-    return data.videos;
+    return { nextResults };
   };
 
-  return { getResults };
+  return { getResultsForQuery };
 }
