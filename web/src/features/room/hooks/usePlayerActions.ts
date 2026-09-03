@@ -4,6 +4,7 @@ import {
   RoomCmdPauseYtVideo,
   RoomCmdPlayYtVideo,
   RoomCmdSeekYtVideo,
+  RoomCmdSetYtVideo,
 } from "../types/contracts.ts";
 import { useRef } from "react";
 import { useDebounce } from "../../../hooks/useDebounce.ts";
@@ -22,6 +23,7 @@ export function usePlayerActions() {
     setPlayStateEnded,
     setPlayState,
     setSecondsElapsed,
+    setVideoId,
   } = playerActions();
 
   const { sendWsMsg } = useWs();
@@ -29,6 +31,24 @@ export function usePlayerActions() {
 
   const seekIntervalIdRef = useRef(-1);
   const playerLastTimeInSecondsRef = useRef(0);
+
+  const setVideo = async (videoId: string) => {
+    if (user?.role !== "owner") {
+      return;
+    }
+
+    sendWsMsg({
+      type: RoomCmdSetYtVideo,
+      data: { video_id: videoId },
+    });
+
+    sendWsMsg({
+      type: RoomCmdPauseYtVideo,
+      data: { seconds_elapsed: 0 },
+    });
+
+    setVideoId(videoId);
+  };
 
   const play = async (secondsElapsed: number) => {
     if (user?.role === "owner") {
@@ -92,5 +112,5 @@ export function usePlayerActions() {
     }
   };
 
-  return { play, pause, end, changePlayState };
+  return { play, pause, end, changePlayState, setVideo };
 }

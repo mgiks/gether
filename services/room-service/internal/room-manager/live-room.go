@@ -239,6 +239,13 @@ func (r *liveRoom) SetVideoId(val string, msgType contracts.Contract) {
 	r.videoState.videoId = val
 }
 
+func (r *liveRoom) VideoId() string {
+	r.videoState.mu.Lock()
+	defer r.videoState.mu.Unlock()
+
+	return r.videoState.videoId
+}
+
 func (r *liveRoom) PublishToUsers(ctx context.Context, msgType contracts.Contract, data []byte) error {
 	r.usersState.mu.RLock()
 	defer r.usersState.mu.RUnlock()

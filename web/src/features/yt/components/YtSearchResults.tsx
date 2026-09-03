@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useYtSearchResults } from "../hooks/useYtSearchResults";
 import type { VideoWithPageToken } from "../types/api";
 import styles from "./YtSearchResults.module.scss";
+import { playerActions } from "../../room/stores/playerStore";
+import { usePlayerActions } from "../../room/hooks/usePlayerActions";
 
 export type YtSearchResultsProps = {
   searchQuery: string;
@@ -42,6 +44,8 @@ function YtSearchResults({ searchQuery }: YtSearchResultsProps) {
     }
   };
 
+  const { setVideo } = usePlayerActions();
+
   return (
     searchQuery &&
     results.length > 0 && (
@@ -51,7 +55,10 @@ function YtSearchResults({ searchQuery }: YtSearchResultsProps) {
             {results.map((res) => (
               <li key={res.videoId + res.pageToken}>
                 <article className={styles.result}>
-                  <div className={styles["result__image-wrapper"]}>
+                  <div
+                    className={styles["result__image-wrapper"]}
+                    onClick={() => setVideo(res.videoId)}
+                  >
                     <img
                       width={160}
                       height={90}
@@ -61,7 +68,14 @@ function YtSearchResults({ searchQuery }: YtSearchResultsProps) {
                     <div className={styles.result__duration}>{res.length}</div>
                   </div>
                   <div className={styles["result__text-wrapper"]}>
-                    <p className={styles["result__title"]}>{res.title}</p>
+                    <p
+                      className={styles["result__title"]}
+                      onClick={() => {
+                        setVideo(res.videoId);
+                      }}
+                    >
+                      {res.title}
+                    </p>
                     <p className={styles["result__views-and-published"]}>
                       {res.viewCount} {"•"} {res.published}
                     </p>

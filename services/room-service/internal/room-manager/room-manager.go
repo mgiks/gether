@@ -27,9 +27,12 @@ func (m *roomManager) NewLiveRoom(roomId, ownerId string, maxViewers int, logger
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
+	const exampleVideoId = "8HBDE-msUjw"
+
 	room := &liveRoom{
 		videoState: &videoState{
 			videoPlayState: videoplaystate.VideoUnstarted,
+			videoId:        exampleVideoId,
 		},
 		usersState: &usersState{
 			ownerUserId: ownerId,

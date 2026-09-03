@@ -125,6 +125,23 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 		}
 	}()
 
+	msgType := contracts.RoomEventYtVideoSet
+
+	data, err := json.Marshal(contracts.RoomEventYtVideoSetData{VideoId: room.VideoId()})
+	if err != nil {
+		return fmt.Errorf("failed to marshal message: %w", err)
+	}
+
+	err = s.msgBroker.PublishToRoomExchangeWithContext(ctx, messaging.Message{
+		Targets: []string{userId},
+		Type:    msgType,
+		Data:    data,
+	})
+
+	if err != nil {
+		return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
+	}
+
 	msgs, err := s.store.ChatMessage().GetByRoomId(ctx, roomId)
 	if err != nil {
 		return nil
@@ -139,12 +156,12 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 		}
 	}
 
-	data, err := json.Marshal(contracts.RoomEventChatMessagesReceivedData{Messages: msgsToSend})
+	data, err = json.Marshal(contracts.RoomEventChatMessagesReceivedData{Messages: msgsToSend})
 	if err != nil {
 		return fmt.Errorf("failed to marshal message: %w", err)
 	}
 
-	msgType := contracts.RoomEventChatMessagesReceived
+	msgType = contracts.RoomEventChatMessagesReceived
 
 	err = s.msgBroker.PublishToRoomExchangeWithContext(ctx, messaging.Message{
 		Targets: []string{userId},

@@ -31,6 +31,7 @@
 
   &__image-wrapper {
     position: relative;
+    cursor: pointer;
   }
 
   &__image {
@@ -53,6 +54,7 @@
   }
 
   &__title {
+    cursor: pointer;
     font-size: 1rem;
   }
 
