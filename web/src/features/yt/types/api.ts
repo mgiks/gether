@@ -25,6 +25,8 @@ export type Video = {
   length: string;
 };
 
+export type VideoWithPageToken = Video & { pageToken: string };
+
 export type Thumbnail = {
   url: string;
   width: number;

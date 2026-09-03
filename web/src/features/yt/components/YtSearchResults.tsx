@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useYtSearchResults } from "../hooks/useYtSearchResults";
-import type { Video } from "../types/api";
+import type { VideoWithPageToken } from "../types/api";
 import styles from "./YtSearchResults.module.scss";
 
 export type YtSearchResultsProps = {
@@ -8,10 +8,10 @@ export type YtSearchResultsProps = {
 };
 
 function YtSearchResults({ searchQuery }: YtSearchResultsProps) {
-  const [results, setResults] = useState<Video[]>([]);
+  const [results, setResults] = useState<VideoWithPageToken[]>([]);
 
   const reachedBottomLockedRef = useRef(false);
-  const nextResultFuncRef = useRef<() => Promise<Video[]>>(async () => []);
+  const nextResultFuncRef = useRef<() => Promise<VideoWithPageToken[]>>(async () => []);
 
   const { getResultsForQuery } = useYtSearchResults();
 
@@ -49,7 +49,7 @@ function YtSearchResults({ searchQuery }: YtSearchResultsProps) {
         <div className={styles["results-wrapper"]} onScroll={onScroll}>
           <ol className={styles.results}>
             {results.map((res) => (
-              <li key={res.videoId}>
+              <li key={res.videoId + res.pageToken}>
                 <article className={styles.result}>
                   <div className={styles["result__image-wrapper"]}>
                     <img

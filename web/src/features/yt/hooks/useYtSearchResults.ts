@@ -1,4 +1,5 @@
 import { getYtSearchResults } from "../api/api";
+import type { VideoWithPageToken } from "../types/api";
 
 export function useYtSearchResults() {
   const getResultsForQuery = (query: string) => {
@@ -16,9 +17,14 @@ export function useYtSearchResults() {
         nextPageExists = false;
       }
 
+      const curPageToken = pageToken;
       pageToken = data.nextPageToken;
 
-      return data.videos;
+      const videos: VideoWithPageToken[] = [];
+
+      data.videos.forEach((vid) => videos.push({ ...vid, pageToken: curPageToken }));
+
+      return videos;
     };
 
     return { nextResults };
