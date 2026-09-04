@@ -24,14 +24,14 @@
 }
 
 .clear-button {
-  border-radius: 100%;
+  border-radius: 50%;
   height: 1.5rem;
   width: 1.5rem;
   background: none;
   border: none;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  // display: flex;
+  // justify-content: center;
+  // align-items: center;
 
   &:hover {
     cursor: pointer;

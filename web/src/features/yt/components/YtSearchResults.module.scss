@@ -13,6 +13,23 @@
   justify-content: center;
 }
 
+.close-button-section {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.close-button {
+  background: none;
+  border: none;
+  color: white;
+  border-radius: 50%;
+
+  &:hover {
+    cursor: pointer;
+    background-color: red;
+  }
+}
+
 .results-wrapper {
   border-radius: 15px;
   overflow: auto;

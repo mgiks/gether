@@ -16,6 +16,7 @@ import YtSearchResults from "../../features/yt/components/YtSearchResults";
 function RoomPage() {
   const [roomComponentsShown, setRoomComponentsShown] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [resultsOpened, setResultsOpened] = useState(true);
 
   const ytPlayerRef = useRef<YouTube | null>(null);
 
@@ -35,7 +36,11 @@ function RoomPage() {
         <main className={styles.main}>
           <section className={styles["search-section"]}>
             <SearchBar setSearchQuery={setSearchQuery} />
-            <YtSearchResults searchQuery={searchQuery} />
+            <YtSearchResults
+              searchQuery={searchQuery}
+              resultsOpened={resultsOpened}
+              setResultsOpened={setResultsOpened}
+            />
           </section>
           <div className={styles.player}>
             <YtPlayer ref={ytPlayerRef} shown={roomComponentsShown} />
