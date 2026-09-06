@@ -35,7 +35,7 @@ function RoomPage() {
       <div className={styles.page}>
         <main className={styles.main}>
           <section className={styles["search-section"]}>
-            <SearchBar setSearchQuery={setSearchQuery} />
+            <SearchBar setSearchQuery={setSearchQuery} setResultsOpened={setResultsOpened} />
             <YtSearchResults
               searchQuery={searchQuery}
               resultsOpened={resultsOpened}

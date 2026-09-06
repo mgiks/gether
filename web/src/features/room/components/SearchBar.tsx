@@ -5,9 +5,10 @@ import { useDebounce } from "../../../hooks/useDebounce";
 
 export type SearchBarProps = {
   setSearchQuery: (val: string) => void;
+  setResultsOpened: (val: boolean) => void;
 };
 
-function SearchBar({ setSearchQuery }: SearchBarProps) {
+function SearchBar({ setSearchQuery, setResultsOpened }: SearchBarProps) {
   const [typedQuery, setTypedQuery] = useState("");
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
@@ -60,6 +61,7 @@ function SearchBar({ setSearchQuery }: SearchBarProps) {
       if (input) {
         input.blur();
         setSearchQuery(input.value);
+        setResultsOpened(true);
       }
     }
   };
