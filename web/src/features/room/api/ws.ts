@@ -15,14 +15,13 @@ import {
   RoomResponsePong,
 } from "../types/contracts";
 import type { WsMsgIncoming, WsMsgOutgoing } from "../types/ws";
-import { playerActions } from "../stores/playerStore";
+import { exampleVideoId, playerActions } from "../stores/playerStore";
 import { userActions } from "../stores/userStore";
 import { chatActions } from "../stores/chatStore";
 
 const ROOMS_WS_ENDPOINT = "/rooms/";
 // TODO: figure out a cleaner way of managing this example video id
 // i.e. prevent unnecessary sending of this id to the server
-export const exampleVideoId = "8HBDE-msUjw";
 
 export function connectToRoomWs(roomId: string, userName: string, entryToken: string) {
   const conn = new WebSocket(

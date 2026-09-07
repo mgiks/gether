@@ -1,29 +1,29 @@
 import { useParams } from "react-router";
-import YtPlayer from "../../features/room/components/YtPlayer";
 import UserList from "../../features/room/components/UserList";
 import JoinRoomModal from "../../features/room/components/JoinRoomModal";
 import styles from "./RoomPage.module.scss";
-import { useEffect, useRef, useState } from "react";
-import { usePlayerSync } from "../../features/room/hooks/usePlayerSync";
-import type YouTube from "react-youtube";
-import { ytPlayer } from "../../features/room/utils/ytPlayer";
+import { useEffect, useState } from "react";
+// import { usePlayerSync } from "../../features/room/hooks/usePlayerSync";
+// import type YouTube from "react-youtube";
+// import { ytPlayer } from "../../features/room/utils/ytPlayer";
 import { useWs } from "../../features/room/hooks/useWs";
 import Chat from "../../features/room/components/Chat";
 import { clearRoomState } from "../../features/room/utils/clearRoomStates";
 import SearchBar from "../../features/room/components/SearchBar";
 import YtSearchResults from "../../features/yt/components/YtSearchResults";
+import Player from "../../features/room/components/Player";
 
 function RoomPage() {
   const [roomComponentsShown, setRoomComponentsShown] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [resultsOpened, setResultsOpened] = useState(true);
 
-  const ytPlayerRef = useRef<YouTube | null>(null);
+  // const ytPlayerRef = useRef<YouTube | null>(null);
 
   const { roomId } = useParams();
   const { closeWsConn } = useWs();
 
-  usePlayerSync(ytPlayer(ytPlayerRef));
+  // usePlayerSync(ytPlayer(ytPlayerRef));
 
   useEffect(() => {
     clearRoomState();
@@ -43,7 +43,7 @@ function RoomPage() {
             />
           </section>
           <div className={styles.player}>
-            <YtPlayer ref={ytPlayerRef} shown={roomComponentsShown} />
+            <Player />
           </div>
           <UserList />
           <JoinRoomModal roomId={roomId} onJoin={() => setRoomComponentsShown(true)} />

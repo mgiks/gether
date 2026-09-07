@@ -2,7 +2,6 @@ import { createStore } from "zustand/vanilla";
 import { PlayState } from "../types/player";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/shallow";
-import { exampleVideoId } from "../api/ws";
 
 type PlayerStoreState = {
   videoId: string;
@@ -26,6 +25,8 @@ type PlayerStoreActions = {
 };
 
 type PlayerStore = PlayerStoreState & { actions: PlayerStoreActions };
+
+export const exampleVideoId = "8HBDE-msUjw";
 
 const playerStoreInitialState: PlayerStoreState = {
   videoId: exampleVideoId,
