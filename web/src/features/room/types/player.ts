@@ -6,7 +6,6 @@ export interface Player {
   playVideo: () => Promise<void>;
   pauseVideo: () => Promise<void>;
   endVideo: () => Promise<void>;
-  seekVideoToBeginning: () => Promise<void>;
   seekTo: (secondToSeekTo: number) => Promise<void>;
 }
 

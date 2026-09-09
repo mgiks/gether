@@ -21,7 +21,7 @@ export function usePlayerActions() {
     setPlayStatePlaying,
     setPlayStatePaused,
     setPlayStateEnded,
-    setPlayState,
+    setPlayStateBuffering,
     setSecondsElapsed,
     setVideoId,
   } = playerActions();
@@ -51,6 +51,9 @@ export function usePlayerActions() {
   };
 
   const play = async (secondsElapsed: number) => {
+    if (secondsElapsed === -1) {
+      return;
+    }
     if (user?.role === "owner") {
       setPlayStatePlaying(secondsElapsed);
     }
@@ -60,7 +63,23 @@ export function usePlayerActions() {
     });
   };
 
+  const seek = async (secondToSeekTo: number) => {
+    if (secondToSeekTo === -1) {
+      return;
+    }
+    if (user?.role === "owner") {
+      setSecondsElapsed(secondToSeekTo);
+    }
+    sendWsMsg({
+      type: RoomCmdSeekYtVideo,
+      data: { second_to_seek_to: secondToSeekTo },
+    });
+  };
+
   const pause = async (secondsElapsed: number) => {
+    if (secondsElapsed === -1) {
+      return;
+    }
     if (user?.role === "owner") {
       setPlayStatePaused(secondsElapsed);
     }
@@ -71,6 +90,9 @@ export function usePlayerActions() {
   };
 
   const end = async (secondsElapsed: number) => {
+    if (secondsElapsed === -1) {
+      return;
+    }
     if (user?.role === "owner") {
       setPlayStateEnded(secondsElapsed);
     }
@@ -80,6 +102,12 @@ export function usePlayerActions() {
     });
   };
 
+  const wait = async () => {
+    if (user?.role === "owner") {
+      setPlayStateBuffering();
+    }
+  };
+
   const changePlayState = async (
     playState: PlayState,
     getCurrentSecondsElapsed: () => Promise<number>,
@@ -87,7 +115,7 @@ export function usePlayerActions() {
     clearInterval(seekIntervalIdRef.current);
 
     if (user?.role === "owner") {
-      setPlayState(playState);
+      setPlayStateBuffering();
     }
 
     if (playState === PlayState.PAUSED) {
@@ -112,5 +140,5 @@ export function usePlayerActions() {
     }
   };
 
-  return { play, pause, end, changePlayState, setVideo };
+  return { play, pause, end, changePlayState, seek, setVideo, wait };
 }

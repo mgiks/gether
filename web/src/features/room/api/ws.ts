@@ -15,7 +15,7 @@ import {
   RoomResponsePong,
 } from "../types/contracts";
 import type { WsMsgIncoming, WsMsgOutgoing } from "../types/ws";
-import { exampleVideoId, playerActions } from "../stores/playerStore";
+import { playerActions } from "../stores/playerStore";
 import { userActions } from "../stores/userStore";
 import { chatActions } from "../stores/chatStore";
 
@@ -27,16 +27,6 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
   const conn = new WebSocket(
     `${BACKEND_WS_URL}${ROOMS_WS_ENDPOINT}${roomId}?user_name=${userName}&entry_token=${entryToken}`,
   );
-
-  conn.addEventListener("open", () => {
-    const msg: WsMsgOutgoing = {
-      type: RoomCmdSetYtVideo,
-      data: {
-        video_id: exampleVideoId,
-      },
-    };
-    conn.send(JSON.stringify(msg));
-  });
 
   const {
     setVideoId,

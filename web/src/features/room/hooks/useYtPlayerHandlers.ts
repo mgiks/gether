@@ -20,7 +20,6 @@ export function useYtPlayerHandlers(ref: React.RefObject<YouTube | null>) {
   const onStateChange = async () => {
     const state = await getCurrentPlayState();
     changePlayState(state, getSecondsElapsed);
-    console.log("state:", state);
   };
 
   const getSecondsElapsed = async () => {

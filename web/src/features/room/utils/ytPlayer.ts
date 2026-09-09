@@ -30,9 +30,6 @@ export function ytPlayer(ref: React.RefObject<YouTube | null>) {
     async pauseVideo() {
       this.getInternalPlayer()?.pauseVideo();
     },
-    async seekVideoToBeginning() {
-      this.getInternalPlayer()?.seekTo(0, true);
-    },
     async endVideo() {
       const player = this.getInternalPlayer();
       if (!player) {

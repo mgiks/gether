@@ -348,9 +348,9 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		}
 
 	case contracts.RoomCmdSeekYtVideo:
-		if room.VideoPlayState() != videoplaystate.VideoPaused {
-			return nil
-		}
+		// if room.VideoPlayState() != videoplaystate.VideoPaused {
+		// 	return nil
+		// }
 
 		var payload contracts.RoomCmdSeekYtVideoData
 		if err := json.Unmarshal(msg.Data, &payload); err != nil {
