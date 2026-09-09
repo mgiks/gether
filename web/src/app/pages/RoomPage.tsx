@@ -11,6 +11,7 @@ import YtSearchResults from "../../features/yt/components/YtSearchResults";
 import Player from "../../features/room/components/Player";
 import { player } from "../../features/room/utils/player";
 import { usePlayerSync } from "../../features/room/hooks/usePlayerSync";
+import YtSearchResultsToggleButton from "../../features/yt/components/YtSearchResultsToggleButton";
 
 function RoomPage() {
   const [roomComponentsShown, setRoomComponentsShown] = useState(false);
@@ -34,7 +35,10 @@ function RoomPage() {
       <div className={styles.page}>
         <main className={styles.main}>
           <section className={styles["search-section"]}>
-            <SearchBar setSearchQuery={setSearchQuery} setResultsOpened={setResultsOpened} />
+            <div className={styles["search-top"]}>
+              <SearchBar setSearchQuery={setSearchQuery} setResultsOpened={setResultsOpened} />
+              <YtSearchResultsToggleButton setResultsOpened={setResultsOpened} />
+            </div>
             <YtSearchResults
               searchQuery={searchQuery}
               resultsOpened={resultsOpened}
