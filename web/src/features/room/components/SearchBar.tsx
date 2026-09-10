@@ -57,12 +57,7 @@ function SearchBar({ setSearchQuery, setResultsOpened }: SearchBarProps) {
     const isSearch = ev.key === "Enter";
 
     if (isSearch) {
-      const input = inputRef.current;
-      if (input) {
-        input.blur();
-        setSearchQuery(input.value);
-        setResultsOpened(true);
-      }
+      search();
     }
   };
 
@@ -76,6 +71,15 @@ function SearchBar({ setSearchQuery, setResultsOpened }: SearchBarProps) {
     setTypedQuery("");
     setSelectedSuggestionIndex(-1);
     setSuggestions([]);
+  };
+
+  const search = () => {
+    const input = inputRef.current;
+    if (input) {
+      input.blur();
+      setSearchQuery(input.value);
+      setResultsOpened(true);
+    }
   };
 
   useEffect(() => {
@@ -119,6 +123,7 @@ function SearchBar({ setSearchQuery, setResultsOpened }: SearchBarProps) {
               onMouseEnter={() => {
                 setSelectedSuggestionIndex(i);
               }}
+              onPointerDown={search}
             >
               {suggestion}
             </li>
