@@ -1,6 +1,6 @@
-ARG NODE_VERSION=26.2.0-alpine
+ARG NODE_VERSION=26.2.0
 
-FROM node:${NODE_VERSION} AS dev
+FROM node:${NODE_VERSION} AS deps
 
 WORKDIR /app
 

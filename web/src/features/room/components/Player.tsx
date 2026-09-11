@@ -2,6 +2,9 @@ import ReactPlayer from "react-player";
 import { useVideoId } from "../stores/playerStore";
 import styles from "./Player.module.scss";
 import { usePlayerHandlers } from "../hooks/usePlayerHandlers";
+import { canPlay } from "react-player/patterns";
+import React, { lazy } from "react";
+import type { VideoElementProps } from "react-player/types";
 
 export type PlayerProps = {
   ref: React.RefObject<HTMLVideoElement | null>;
@@ -10,6 +13,15 @@ export type PlayerProps = {
 function Player({ ref }: PlayerProps) {
   const videoId = useVideoId();
   const { onPlay, onPause, onEnded, onSeeked, onBuffering } = usePlayerHandlers(ref);
+
+  ReactPlayer.addCustomPlayer?.({
+    key: "youtube",
+    name: "YouTube",
+    canPlay: canPlay.youtube,
+    player: lazy(() => import("yt-video-element/react")) as React.LazyExoticComponent<
+      React.ComponentType<VideoElementProps>
+    >,
+  });
 
   return (
     <ReactPlayer
