@@ -25,12 +25,6 @@ spec:
               memory: "128Mi"
               cpu: "125m"
           env:
-            - name: GATEWAY_HTTP_ADDR
-              valueFrom:
-                configMapKeyRef:
-                  name: app-config
-                  key: GATEWAY_HTTP_ADDR
-
             - name: ENVIRONMENT
               valueFrom:
                 configMapKeyRef:

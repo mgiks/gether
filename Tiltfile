@@ -140,6 +140,40 @@ k8s_resource(
 ### YT Service End ###
 
 
+### Email Service ###
+email_service_cmd = "./infra/development/docker/email-service-build.sh"
+if os.name == "nt":
+    email_service_cmd = "./infra/development/docker/email-service-build.bat"
+
+local_resource(
+    name="email-service-build",
+    cmd=email_service_cmd,
+    deps=["./services/email-service/", "./shared/"],
+    labels="build",
+)
+
+docker_build_with_restart(
+    ref="gether/email-service",
+    dockerfile="./infra/development/docker/email-service.Dockerfile",
+    entrypoint=["/app/build/email-service"],
+    live_update=[
+        sync("build/email-service", "/app/build/email-service"),
+    ],
+    context=".",
+    only="./build/email-service",
+)
+
+k8s_yaml("./infra/development/k8s/email-service.yaml")
+
+k8s_resource(
+    workload="email-service",
+    port_forwards="9093",
+    resource_deps=["email-service-build"],
+    labels="services",
+)
+### Email Service End ###
+
+
 ### RabbitMQ ###
 k8s_yaml("./infra/development/k8s/rabbitmq.yaml")
 
