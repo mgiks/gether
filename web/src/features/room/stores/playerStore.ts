@@ -31,7 +31,7 @@ export const exampleVideoId = "8HBDE-msUjw";
 const playerStoreInitialState: PlayerStoreState = {
   videoId: exampleVideoId,
   playState: PlayState.UNSTARTED,
-  secondsElapsed: -1,
+  secondsElapsed: 0,
 };
 
 export const playerStore = createStore<PlayerStore>()((set, get) => ({

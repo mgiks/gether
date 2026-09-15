@@ -4,7 +4,7 @@ import { usePlayerState } from "../stores/playerStore";
 
 export function usePlayerSync(player: Player) {
   const state = usePlayerState();
-  const startedToPlayAtRef = useRef<DOMHighResTimeStamp>(-1);
+  const startedToPlayAtRef = useRef<DOMHighResTimeStamp | null>(null);
 
   const syncPlayState = async () => {
     const playState = await player.getPlayState();
@@ -13,15 +13,15 @@ export function usePlayerSync(player: Player) {
       switch (state.playState) {
         case PlayState.PLAYING:
           player.playVideo();
-          startedToPlayAtRef.current = performance.now();
           break;
         case PlayState.PAUSED:
           player.pauseVideo();
-          startedToPlayAtRef.current = -1;
           break;
         case PlayState.ENDED:
           player.endVideo();
-          startedToPlayAtRef.current = -1;
+          break;
+        case PlayState.UNSTARTED:
+          player.seekTo(0);
           break;
         default:
           break;
@@ -30,48 +30,45 @@ export function usePlayerSync(player: Player) {
   };
 
   const syncSecondsElapsed = async () => {
-    if (state.playState === PlayState.ENDED) {
-      player.endVideo();
-      return;
-    }
+    const expectedSecondsElapsed = getExpectedSeconds();
+    const actualSecondsElapsed = await player.getSecondsElapsed();
 
-    let stateSecondsElapsed = state.secondsElapsed;
-    if (stateSecondsElapsed === -1) {
-      return;
-    }
+    const diffInSeconds = Math.abs(expectedSecondsElapsed - actualSecondsElapsed);
 
-    if (state.playState === PlayState.PLAYING) {
-      stateSecondsElapsed += getSecondsDiff();
-    }
-
-    const playerSecondsElapsed = await player.getSecondsElapsed();
-    const timeDiffInSeconds = Math.abs(stateSecondsElapsed - playerSecondsElapsed);
-    if (timeDiffInSeconds > 0.5) {
-      player.seekTo(stateSecondsElapsed);
+    if (diffInSeconds > 0.3) {
+      player.seekTo(expectedSecondsElapsed);
     }
   };
 
-  const getSecondsDiff = () => {
-    const startedToPlayAtInSeconds = startedToPlayAtRef.current / 1000;
-    const currentlyPlayingAtInSeconds = performance.now() / 1000;
+  const getExpectedSeconds = () => {
+    const startedToPlayAt = startedToPlayAtRef.current;
 
-    return currentlyPlayingAtInSeconds - startedToPlayAtInSeconds;
+    if (startedToPlayAt === null) {
+      return state.secondsElapsed;
+    }
+
+    const diffInSeconds = (performance.now() - startedToPlayAt) / 1000;
+    return state.secondsElapsed + diffInSeconds;
   };
 
-  const syncState = async () => {
-    if (state.playState === PlayState.BUFFERING) {
+  const sync = async () => {
+    const playState = await player.getPlayState();
+
+    if (playState === PlayState.BUFFERING) {
       return;
     }
-    syncPlayState().then(() => syncSecondsElapsed());
+
+    await syncPlayState();
+    await syncSecondsElapsed();
   };
 
   useEffect(() => {
-    syncState();
+    startedToPlayAtRef.current = state.playState === PlayState.PLAYING ? performance.now() : null;
 
-    let intervalId = setInterval(syncState, 1000);
+    sync();
 
-    return () => {
-      clearInterval(intervalId);
-    };
+    const intervalId = setInterval(sync, 1000);
+
+    return () => clearInterval(intervalId);
   }, [state]);
 }

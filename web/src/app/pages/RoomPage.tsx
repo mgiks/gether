@@ -9,21 +9,23 @@ import { clearRoomState } from "../../features/room/utils/clearRoomStates";
 import SearchBar from "../../features/room/components/SearchBar";
 import YtSearchResults from "../../features/yt/components/YtSearchResults";
 import Player from "../../features/room/components/Player";
-import { player } from "../../features/room/utils/player";
+import { usePlayer } from "../../features/room/hooks/usePlayer";
 import { usePlayerSync } from "../../features/room/hooks/usePlayerSync";
 import YtSearchResultsToggleButton from "../../features/yt/components/YtSearchResultsToggleButton";
+import type { VideoElement } from "../../features/room/types/videoElement";
 
 function RoomPage() {
   const [roomComponentsShown, setRoomComponentsShown] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [resultsOpened, setResultsOpened] = useState(true);
 
-  const playerRef = useRef<HTMLVideoElement | null>(null);
+  const playerRef = useRef<VideoElement | null>(null);
 
   const { roomId } = useParams();
+  const { player } = usePlayer(playerRef);
   const { closeWsConn } = useWs();
 
-  usePlayerSync(player(playerRef));
+  usePlayerSync(player);
 
   useEffect(() => {
     clearRoomState();

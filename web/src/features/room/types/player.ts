@@ -1,5 +1,3 @@
-import type { YtInternalPlayer } from "./yt";
-
 export interface Player {
   getPlayState: () => Promise<PlayState>;
   getSecondsElapsed: () => Promise<number>;
@@ -7,10 +5,6 @@ export interface Player {
   pauseVideo: () => Promise<void>;
   endVideo: () => Promise<void>;
   seekTo: (secondToSeekTo: number) => Promise<void>;
-}
-
-export interface YtPlayer extends Player {
-  getInternalPlayer: () => YtInternalPlayer | undefined;
 }
 
 export type PlayState = (typeof PlayState)[keyof typeof PlayState];

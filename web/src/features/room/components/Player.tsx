@@ -3,16 +3,19 @@ import { useVideoId } from "../stores/playerStore";
 import styles from "./Player.module.scss";
 import { usePlayerHandlers } from "../hooks/usePlayerHandlers";
 import { canPlay } from "react-player/patterns";
-import React, { lazy } from "react";
+import React, { lazy, useEffect } from "react";
 import type { VideoElementProps } from "react-player/types";
+import type { VideoElement } from "../types/videoElement";
+import { PlayState } from "../types/player";
 
 export type PlayerProps = {
-  ref: React.RefObject<HTMLVideoElement | null>;
+  ref: React.RefObject<VideoElement | null>;
 };
 
 function Player({ ref }: PlayerProps) {
   const videoId = useVideoId();
-  const { onPlay, onPause, onEnded, onSeeked, onBuffering } = usePlayerHandlers(ref);
+  const pRef = ref as React.RefObject<VideoElement>;
+  const { onPlay, onPause, onEnded, onSeeked, onBuffering } = usePlayerHandlers(pRef);
 
   ReactPlayer.addCustomPlayer?.({
     key: "youtube",
@@ -22,6 +25,10 @@ function Player({ ref }: PlayerProps) {
       React.ComponentType<VideoElementProps>
     >,
   });
+
+  useEffect(() => {
+    pRef.current && (pRef.current.playState = PlayState.UNSTARTED);
+  }, [videoId]);
 
   return (
     <ReactPlayer
