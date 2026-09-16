@@ -20,6 +20,7 @@ export function usePlayerActions() {
     setPlayStateEnded,
     setPlayStateBuffering,
     setSecondsElapsed,
+    setPlayStateUnstarted,
     setVideoId,
   } = playerActions();
 
@@ -35,16 +36,12 @@ export function usePlayerActions() {
       data: { video_id: videoId },
     });
 
-    sendWsMsg({
-      type: RoomCmdPauseYtVideo,
-      data: { seconds_elapsed: 0 },
-    });
-
     setVideoId(videoId);
+    setPlayStateUnstarted();
   };
 
   const play = async (secondsElapsed: number) => {
-    if (secondsElapsed === -1) {
+    if (secondsElapsed < 0) {
       return;
     }
     if (user?.role === "owner") {
@@ -57,7 +54,7 @@ export function usePlayerActions() {
   };
 
   const seek = async (secondToSeekTo: number) => {
-    if (secondToSeekTo === -1) {
+    if (secondToSeekTo < 0) {
       return;
     }
     if (user?.role === "owner") {
@@ -70,7 +67,7 @@ export function usePlayerActions() {
   };
 
   const pause = async (secondsElapsed: number) => {
-    if (secondsElapsed === -1) {
+    if (secondsElapsed < 0) {
       return;
     }
     if (user?.role === "owner") {
@@ -83,7 +80,7 @@ export function usePlayerActions() {
   };
 
   const end = async (secondsElapsed: number) => {
-    if (secondsElapsed === -1) {
+    if (secondsElapsed < 0) {
       return;
     }
     if (user?.role === "owner") {

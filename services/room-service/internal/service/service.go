@@ -142,6 +142,38 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 		return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
 	}
 
+	switch room.VideoPlayState() {
+	case videoplaystate.VideoPlaying:
+		msgType = contracts.RoomEventYtVideoPlayed
+		data, err = json.Marshal(contracts.RoomEventYtVideoPlayedData{
+			SecondsElapsed: room.VideoSecondsElapsed(),
+		})
+	case videoplaystate.VideoPaused:
+		msgType = contracts.RoomEventYtVideoPaused
+		data, err = json.Marshal(contracts.RoomEvenYtVideoPausedData{
+			SecondsElapsed: room.VideoSecondsElapsed(),
+		})
+	case videoplaystate.VideoEnded:
+		msgType = contracts.RoomEventYtVideoEnded
+		data, err = json.Marshal(contracts.RoomEventYtVideoEndedData{
+			SecondsElapsed: room.VideoSecondsElapsed(),
+		})
+	}
+
+	if err != nil {
+		return fmt.Errorf("failed to marshal message: %w", err)
+	}
+
+	err = s.msgBroker.PublishToRoomExchangeWithContext(ctx, messaging.Message{
+		Targets: []string{userId},
+		Type:    msgType,
+		Data:    data,
+	})
+
+	if err != nil {
+		return fmt.Errorf("failed to publish message with type '%v': %w", msgType, err)
+	}
+
 	msgs, err := s.store.ChatMessage().GetByRoomId(ctx, roomId)
 	if err != nil {
 		return nil
@@ -268,6 +300,8 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		}
 
 		room.SetVideoId(payload.VideoId, msg.Type)
+		room.SetVideoPlayState(videoplaystate.VideoUnstarted, msg.Type)
+		room.SetVideoSecondsElapsed(0, msg.Type)
 
 		data, err := json.Marshal(contracts.RoomEventYtVideoSetData(payload))
 		if err != nil {
@@ -348,10 +382,6 @@ func (s service) HandleRoomMessage(ctx context.Context, msg RoomMessage) error {
 		}
 
 	case contracts.RoomCmdSeekYtVideo:
-		// if room.VideoPlayState() != videoplaystate.VideoPaused {
-		// 	return nil
-		// }
-
 		var payload contracts.RoomCmdSeekYtVideoData
 		if err := json.Unmarshal(msg.Data, &payload); err != nil {
 			return fmt.Errorf("failed to unmarshal message: %w", err)

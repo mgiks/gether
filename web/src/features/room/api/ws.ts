@@ -3,7 +3,6 @@ import {
   RoomEventYtVideoSet,
   RoomEventYtVideoPaused,
   RoomEventYtVideoSeeked,
-  RoomCmdSetYtVideo,
   RoomEventYtVideoPlayed,
   RoomEventUsersUpdated,
   RoomEventYtVideoEnded,
@@ -33,6 +32,7 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
     setPlayStatePlaying,
     setPlayStatePaused,
     setPlayStateEnded,
+    setPlayStateUnstarted,
     setSecondsElapsed,
     setPlayerState,
     getPlayerState,
@@ -47,6 +47,7 @@ export function connectToRoomWs(roomId: string, userName: string, entryToken: st
     switch (msg.type) {
       case RoomEventYtVideoSet:
         setVideoId(msg.data.video_id);
+        setPlayStateUnstarted();
         break;
       case RoomEventYtVideoPlayed:
         setPlayStatePlaying(msg.data.seconds_elapsed);

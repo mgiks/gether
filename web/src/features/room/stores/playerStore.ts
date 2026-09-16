@@ -15,6 +15,7 @@ type PlayerStoreActions = {
   setPlayStatePlaying: (nextSecondsElapsed: PlayerStoreState["secondsElapsed"]) => void;
   setPlayStatePaused: (nextSecondsElapsed: PlayerStoreState["secondsElapsed"]) => void;
   setPlayStateEnded: (nextSecondsElapsed: PlayerStoreState["secondsElapsed"]) => void;
+  setPlayStateUnstarted: () => void;
   setPlayStateBuffering: () => void;
 
   setSecondsElapsed: (nextSecondsElapsed: PlayerStoreState["secondsElapsed"]) => void;
@@ -55,6 +56,11 @@ export const playerStore = createStore<PlayerStore>()((set, get) => ({
       set(() => ({
         playState: PlayState.ENDED,
         secondsElapsed: nextSecondsElapsed,
+      })),
+    setPlayStateUnstarted: () =>
+      set(() => ({
+        playState: PlayState.UNSTARTED,
+        secondsElapsed: 0,
       })),
     setPlayStateBuffering: () =>
       set(() => ({

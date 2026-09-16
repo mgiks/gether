@@ -21,10 +21,11 @@ type liveRoom struct {
 }
 
 type videoState struct {
-	videoPlayState      videoplaystate.VideoPlayState
-	videoSecondsElapsed float64
-	videoId             string
-	mu                  sync.RWMutex
+	videoPlayState        videoplaystate.VideoPlayState
+	videoSecondsElapsed   float64
+	videoId               string
+	videoStartedPlayingAt *time.Time
+	mu                    sync.RWMutex
 }
 
 type usersState struct {
@@ -220,6 +221,14 @@ func (r *liveRoom) SetVideoPlayState(val videoplaystate.VideoPlayState, msgType 
 	defer r.videoState.mu.Unlock()
 
 	r.logger.Debugw("room 'videoPlayState' updated", "msgType", msgType, "old", r.videoState.videoPlayState, "new", val)
+
+	if val == videoplaystate.VideoPlaying {
+		now := time.Now()
+		r.videoState.videoStartedPlayingAt = &now
+	} else {
+		r.videoState.videoStartedPlayingAt = nil
+	}
+
 	r.videoState.videoPlayState = val
 }
 
@@ -229,6 +238,18 @@ func (r *liveRoom) SetVideoSecondsElapsed(val float64, msgType contracts.Contrac
 
 	r.logger.Debugw("room 'videoSecondsElapsed' updated", "msgType", msgType, "old", r.videoState.videoSecondsElapsed, "new", val)
 	r.videoState.videoSecondsElapsed = val
+}
+
+func (r *liveRoom) VideoSecondsElapsed() float64 {
+	r.videoState.mu.Lock()
+	defer r.videoState.mu.Unlock()
+
+	s := r.videoState.videoSecondsElapsed
+	if r.videoState.videoStartedPlayingAt != nil {
+		s += time.Since(*r.videoState.videoStartedPlayingAt).Seconds()
+	}
+
+	return s
 }
 
 func (r *liveRoom) SetVideoId(val string, msgType contracts.Contract) {
