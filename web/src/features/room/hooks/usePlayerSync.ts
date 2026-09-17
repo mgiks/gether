@@ -12,17 +12,13 @@ export function usePlayerSync(player: Player) {
     if (playState !== state.playState) {
       switch (state.playState) {
         case PlayState.PLAYING:
-          player.playVideo();
-          break;
+          return player.playVideo();
         case PlayState.PAUSED:
-          player.pauseVideo();
-          break;
+          return player.pauseVideo();
         case PlayState.ENDED:
-          player.endVideo();
-          break;
+          return player.endVideo();
         case PlayState.UNSTARTED:
-          player.seekTo(0);
-          break;
+          return player.seekTo(0);
         default:
           break;
       }

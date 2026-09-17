@@ -11,10 +11,10 @@ export function usePlayer(ref: React.RefObject<VideoElement | null>) {
       return ref.current?.currentTime || 0;
     },
     async playVideo() {
-      ref.current?.play();
+      return ref.current?.play();
     },
     async pauseVideo() {
-      ref.current?.pause();
+      return ref.current?.pause();
     },
     async endVideo() {
       if (!ref.current) {
