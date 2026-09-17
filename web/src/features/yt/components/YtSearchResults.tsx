@@ -45,6 +45,11 @@ function YtSearchResults({ searchQuery, resultsOpened, setResultsOpened }: YtSea
     }
   };
 
+  const onClick = (videoId: string) => {
+    setVideo(videoId);
+    setResultsOpened(false);
+  };
+
   const { setVideo } = usePlayerActions();
 
   return (
@@ -65,7 +70,9 @@ function YtSearchResults({ searchQuery, resultsOpened, setResultsOpened }: YtSea
                   <article className={styles.result}>
                     <div
                       className={styles["result__image-wrapper"]}
-                      onClick={() => setVideo(res.videoId)}
+                      onClick={() => {
+                        onClick(res.videoId);
+                      }}
                     >
                       <img
                         width={160}
@@ -79,7 +86,7 @@ function YtSearchResults({ searchQuery, resultsOpened, setResultsOpened }: YtSea
                       <p
                         className={styles["result__title"]}
                         onClick={() => {
-                          setVideo(res.videoId);
+                          onClick(res.videoId);
                         }}
                       >
                         {res.title}
