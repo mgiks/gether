@@ -4,6 +4,7 @@ import (
 	"net"
 
 	grpcserver "github.com/mgiks/gether/services/email-service/internal/grpc-server"
+	"github.com/mgiks/gether/services/email-service/internal/service"
 	"github.com/mgiks/gether/shared/env"
 	"github.com/mgiks/gether/shared/logging"
 	"github.com/mgiks/gether/shared/messaging"
@@ -30,6 +31,9 @@ func main() {
 	}
 	defer rmq.CloseConn()
 	logger.Info("successfully connected to rabbitMq")
+
+	apiToken := env.GetString("MAILTRAP_API_TOKEN", "")
+	service.NewService(apiToken)
 
 	logger.Info("initializing grpc server...")
 	srv, err := grpcserver.NewServer(logger, rmq)
