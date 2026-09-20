@@ -20,15 +20,15 @@ spec:
             - containerPort: 5672
             - containerPort: 15672
           readinessProbe:
-            exec:
-              command: ["rabbitmq-diagnostics", "check_running"]
+            tcpSocket:
+              port: 5672
             initialDelaySeconds: 20
             periodSeconds: 10
             timeoutSeconds: 15
             failureThreshold: 3
           livenessProbe:
-            exec:
-              command: ["rabbitmq-diagnostics", "check_running"]
+            tcpSocket:
+              port: 5672
             initialDelaySeconds: 60
             periodSeconds: 30
             timeoutSeconds: 15
