@@ -168,7 +168,7 @@ k8s_yaml("./infra/development/k8s/email-service.yaml")
 k8s_resource(
     workload="email-service",
     port_forwards="9093",
-    resource_deps=["email-service-build"],
+    resource_deps=["email-service-build", "rabbitmq"],
     labels="services",
 )
 ### Email Service End ###
