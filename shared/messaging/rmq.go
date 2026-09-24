@@ -118,7 +118,8 @@ func (q rabbitMq) publishWithContext(ctx context.Context, exchange string, routi
 }
 
 const (
-	RoomExchange = "room"
+	RoomExchange  = "room"
+	EmailExchange = "email"
 )
 
 const (
@@ -133,6 +134,10 @@ const (
 	ResponseQueue = "response_queue"
 )
 
+const (
+	SendEmailQueue = "send_email_queue"
+)
+
 func (rmq rabbitMq) declareExchangesAndQueues() error {
 	errs := []error{}
 
@@ -144,6 +149,16 @@ func (rmq rabbitMq) declareExchangesAndQueues() error {
 		false,        // internal
 		false,        // no-wait
 		nil,          // arguments
+	))
+
+	errs = append(errs, rmq.ch.ExchangeDeclare(
+		EmailExchange, // name
+		"topic",       // type
+		true,          // durability
+		false,         // auto-deleted
+		false,         // internal
+		false,         // no-wait
+		nil,           // arguments
 	))
 
 	errs = append(errs, rmq.declareAndBindQueue(
@@ -204,6 +219,14 @@ func (rmq rabbitMq) declareExchangesAndQueues() error {
 		[]contracts.Contract{
 			contracts.RoomResponsePlayerState,
 			contracts.RoomResponsePong,
+		},
+	))
+
+	errs = append(errs, rmq.declareAndBindQueue(
+		SendEmailQueue,
+		EmailExchange,
+		[]contracts.Contract{
+			contracts.EmailCmdSendRegistrationCode,
 		},
 	))
 

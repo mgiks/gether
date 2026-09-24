@@ -31,6 +31,10 @@ const (
 	RoomResponsePong Contract = "room.response.pong"
 )
 
+const (
+	EmailCmdSendRegistrationCode Contract = "email.cmd.send_registration_code"
+)
+
 type RoomCmdSetYtVideoData struct {
 	VideoId string `json:"video_id"`
 }
