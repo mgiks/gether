@@ -64,6 +64,7 @@ func (h transportHandler) newRoomWebsocketHandler() (http.HandlerFunc, error) {
 			s, ok := status.FromError(err)
 			if !ok {
 				h.internalServerError(w, r, fmt.Errorf("incorrect grpc error format"))
+				return
 			}
 
 			switch s.Code() {

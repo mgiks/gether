@@ -3,11 +3,11 @@ package messaging
 import (
 	"context"
 
-	"github.com/mgiks/gether/shared/types"
+	"github.com/mgiks/gether/shared/conncloser"
 )
 
 type MessageBroker interface {
-	types.ConnCloser
+	conncloser.ConnCloser
 	MessagePublisher
 	MessageConsumer
 }

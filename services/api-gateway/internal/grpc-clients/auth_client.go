@@ -4,15 +4,15 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/mgiks/gether/shared/conncloser"
 	"github.com/mgiks/gether/shared/env"
 	pb "github.com/mgiks/gether/shared/proto/auth"
-	"github.com/mgiks/gether/shared/types"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
 
 type AuthServiceClient interface {
-	types.ConnCloser
+	conncloser.ConnCloser
 	pb.AuthServiceClient
 }
 

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/mgiks/gether/shared/conncloser"
 	"github.com/mgiks/gether/shared/env"
-	"github.com/mgiks/gether/shared/types"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
@@ -13,7 +13,7 @@ import (
 )
 
 type YtServiceClient interface {
-	types.ConnCloser
+	conncloser.ConnCloser
 	pb.YtServiceClient
 }
 

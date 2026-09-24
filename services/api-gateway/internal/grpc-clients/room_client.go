@@ -4,15 +4,15 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/mgiks/gether/shared/conncloser"
 	"github.com/mgiks/gether/shared/env"
 	pb "github.com/mgiks/gether/shared/proto/room"
-	"github.com/mgiks/gether/shared/types"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
 
 type RoomServiceClient interface {
-	types.ConnCloser
+	conncloser.ConnCloser
 	pb.RoomServiceClient
 }
 
