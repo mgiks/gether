@@ -32,6 +32,10 @@ func (q rabbitMq) PublishToRoomExchangeWithContext(ctx context.Context, msg Mess
 	return q.publishWithContext(ctx, RoomExchange, msg.Type, msg)
 }
 
+func (q rabbitMq) PublishToEmailExchangeWithContext(ctx context.Context, msg Message) error {
+	return q.publishWithContext(ctx, EmailExchange, msg.Type, msg)
+}
+
 func (q rabbitMq) ConsumeMessages(ctx context.Context, queue string) (chan Message, error) {
 	msgs, err := q.ch.ConsumeWithContext(ctx,
 		queue, // queue

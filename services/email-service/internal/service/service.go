@@ -25,7 +25,14 @@ type service struct {
 func (s service) HandleEmailMessage(ctx context.Context, msg EmailMessage) error {
 	switch msg.Type {
 	case contracts.EmailCmdSendRegistrationCode:
-		fmt.Println("send registration code")
+		var payload contracts.EmailCmdSendRegistrationCodeData
+		if err := json.Unmarshal(msg.Data, &payload); err != nil {
+			return fmt.Errorf("failed to unmarshal msg data: %w", err)
+		}
+
+		if err := s.sendEmail(ctx, payload.ToEmail, "Enter this signup code to confirm your registration", "Confirmation code"); err != nil {
+			return fmt.Errorf("failed to send email: %w", err)
+		}
 	}
 
 	return nil
@@ -44,16 +51,19 @@ func (s service) sendEmail(ctx context.Context, to, subject, body string) error 
 	}
 
 	resp, _, err := client.Send(ctx, &mailtrap.SendRequest{
-		From:    mailtrap.Address{Email: "hello@example.com", Name: "Mailtrap Test"},
+		From:    mailtrap.Address{Email: "jkjk@demomailtrap.co", Name: "Your signup code"},
 		To:      []mailtrap.Address{{Email: to}},
 		Subject: subject,
 		Text:    body,
 	})
+
 	if err != nil {
 		return fmt.Errorf("failed to send email: %w", err)
 	}
 
-	fmt.Println("response success", resp.Success)
+	if !resp.Success {
+		return fmt.Errorf("unsuccessful response from sending email")
+	}
 
 	return nil
 }

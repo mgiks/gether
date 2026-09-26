@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/mgiks/gether/services/api-gateway/internal/validate"
+	"github.com/mgiks/gether/shared/contracts"
+	"github.com/mgiks/gether/shared/messaging"
 	"github.com/mgiks/gether/shared/proto/auth"
 	"github.com/mgiks/gether/shared/proto/room"
 	"github.com/mgiks/gether/shared/proto/yt"
@@ -62,14 +64,14 @@ type registerUserPayload struct {
 }
 
 func (h transportHandler) handleSignUpUser(w http.ResponseWriter, r *http.Request) {
-	var payload registerUserPayload
-	if err := readJson(w, r, &payload); err != nil {
+	var data registerUserPayload
+	if err := readJson(w, r, &data); err != nil {
 		h.badRequestResponse(w, "invalid json")
 		return
 	}
 
-	payload.Username = strings.TrimSpace(payload.Username)
-	if errs := validate.Struct(payload); errs != nil {
+	data.Username = strings.TrimSpace(data.Username)
+	if errs := validate.Struct(data); errs != nil {
 		h.badRequestResponse(w, errs)
 		return
 	}
@@ -77,13 +79,29 @@ func (h transportHandler) handleSignUpUser(w http.ResponseWriter, r *http.Reques
 	ctx := r.Context()
 
 	resp, err := h.authService.CreateUser(ctx, &auth.CreateUserRequest{
-		Username: payload.Username,
-		Email:    payload.Email,
-		Password: payload.Password,
+		Username: data.Username,
+		Email:    data.Email,
+		Password: data.Password,
 	})
 
 	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to create user: %w", err))
+		return
+	}
+
+	payload, err := json.Marshal(contracts.EmailCmdSendRegistrationCodeData{ToEmail: data.Email})
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to marshal send registration code msg's data: %w", err))
+		return
+	}
+
+	err = h.msgBroker.PublishToEmailExchangeWithContext(ctx, messaging.Message{
+		Type: contracts.EmailCmdSendRegistrationCode,
+		Data: payload,
+	})
+
+	if err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to publish send registration code msg: %w", err))
 		return
 	}
 
@@ -103,13 +121,13 @@ type accessTokenResponsePayload struct {
 }
 
 func (h transportHandler) handleLogInUser(w http.ResponseWriter, r *http.Request) {
-	var payload loginUserRequestPayload
-	if err := readJson(w, r, &payload); err != nil {
+	var data loginUserRequestPayload
+	if err := readJson(w, r, &data); err != nil {
 		h.badRequestResponse(w, "invalid json")
 		return
 	}
 
-	if errs := validate.Struct(payload); errs != nil {
+	if errs := validate.Struct(data); errs != nil {
 		h.badRequestResponse(w, errs)
 		return
 	}
@@ -117,8 +135,8 @@ func (h transportHandler) handleLogInUser(w http.ResponseWriter, r *http.Request
 	ctx := r.Context()
 
 	resp, err := h.authService.ForgeUserTokenPair(ctx, &auth.ForgeUserTokenPairRequest{
-		Email:    payload.Email,
-		Password: payload.Password,
+		Email:    data.Email,
+		Password: data.Password,
 	})
 
 	if err != nil {
@@ -307,13 +325,13 @@ func (h transportHandler) handleCreateChatMessage(w http.ResponseWriter, r *http
 		return
 	}
 
-	var payload createChatMessagePayload
-	if err := readJson(w, r, &payload); err != nil {
+	var data createChatMessagePayload
+	if err := readJson(w, r, &data); err != nil {
 		h.badRequestResponse(w, "invalid json")
 		return
 	}
 
-	if errs := validate.Struct(payload); errs != nil {
+	if errs := validate.Struct(data); errs != nil {
 		h.badRequestResponse(w, errs)
 		return
 	}
@@ -321,7 +339,7 @@ func (h transportHandler) handleCreateChatMessage(w http.ResponseWriter, r *http
 	resp, err := h.roomService.CreateChatMessage(ctx, &room.CreateChatMessageRequest{
 		RoomId:  roomId,
 		UserId:  userId,
-		Message: payload.Message,
+		Message: data.Message,
 	})
 
 	if err != nil {

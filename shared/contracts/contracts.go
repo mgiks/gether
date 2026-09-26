@@ -76,7 +76,7 @@ type RoomEventYtVideoSeekedData struct {
 }
 
 type RoomEventChatMessagesReceivedData struct {
-	Messages []Message `json:"messages"`
+	Messages []ChatMsg `json:"messages"`
 }
 
 type RoomEventUsersUpdatedData struct {
@@ -107,6 +107,10 @@ type RoomResponsePlayerStateData struct {
 	SecondsElapsed float64                       `json:"seconds_elapsed"`
 }
 
+type EmailCmdSendRegistrationCodeData struct {
+	ToEmail string `json:"to_email"`
+}
+
 type User struct {
 	Id        string            `json:"id"`
 	Name      string            `json:"name"`
@@ -114,7 +118,7 @@ type User struct {
 	Connected bool              `json:"connected"`
 }
 
-type Message struct {
+type ChatMsg struct {
 	UserId  string `json:"user_id"`
 	Content string `json:"content"`
 	SentAt  string `json:"sent_at"`

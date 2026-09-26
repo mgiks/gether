@@ -179,9 +179,9 @@ func (s service) JoinRoom(ctx context.Context, roomId, userId, userName string) 
 		return nil
 	}
 
-	msgsToSend := make([]contracts.Message, len(msgs))
+	msgsToSend := make([]contracts.ChatMsg, len(msgs))
 	for i, msg := range msgs {
-		msgsToSend[i] = contracts.Message{
+		msgsToSend[i] = contracts.ChatMsg{
 			UserId:  msg.UserId,
 			Content: msg.Content,
 			SentAt:  msg.CreatedAt,
@@ -224,14 +224,14 @@ func (s service) CreateChatMessage(ctx context.Context, roomId, userId, content 
 		return nil, fmt.Errorf("failed to create chat message: %w", err)
 	}
 
-	msgToSend := contracts.Message{
+	msgToSend := contracts.ChatMsg{
 		UserId:  userId,
 		Content: content,
 		SentAt:  msg.CreatedAt,
 	}
 
 	data, err := json.Marshal(contracts.RoomEventChatMessagesReceivedData{
-		Messages: []contracts.Message{msgToSend},
+		Messages: []contracts.ChatMsg{msgToSend},
 	})
 
 	if err != nil {

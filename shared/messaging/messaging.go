@@ -14,6 +14,7 @@ type MessageBroker interface {
 
 type MessagePublisher interface {
 	PublishToRoomExchangeWithContext(ctx context.Context, msg Message) error
+	PublishToEmailExchangeWithContext(ctx context.Context, msg Message) error
 }
 
 type MessageConsumer interface {

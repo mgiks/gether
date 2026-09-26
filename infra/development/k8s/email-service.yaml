@@ -43,6 +43,12 @@ spec:
                 secretKeyRef:
                   name: rabbitmq-credentials
                   key: uri
+
+            - name: MAILTRAP_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mailtrap-api-key
+                  key: api-key
 ---
 apiVersion: v1
 kind: Service
