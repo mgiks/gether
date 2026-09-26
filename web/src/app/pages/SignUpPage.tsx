@@ -1,12 +1,14 @@
 import styles from "./SignUpPage.module.scss";
 import { useSignUp } from "../../features/auth/hooks/useSignUp";
 import { usePageNavigate } from "../../hooks/usePageNavigate";
+import { useState } from "react";
 
 function SignUpPage() {
   const { navigateToMain, navigateToLogIn } = usePageNavigate();
   const { signUpHandler } = useSignUp();
+  const [signedUp, setSignedUp] = useState(false);
 
-  const onSubmit: React.SubmitEventHandler<HTMLFormElement> = (ev) => {
+  const onSignUpSubmit: React.SubmitEventHandler<HTMLFormElement> = (ev) => {
     ev.preventDefault();
 
     const formData = new FormData(ev.target);
@@ -15,7 +17,9 @@ function SignUpPage() {
     const email = formData.get("email")?.toString();
     const password = formData.get("password")?.toString();
 
-    signUpHandler(username, email, password);
+    signUpHandler(username, email, password)
+      .then(() => setSignedUp(true))
+      .catch((e) => console.log(e));
   };
 
   return (
@@ -32,26 +36,71 @@ function SignUpPage() {
       </header>
       <main className={styles.main}>
         <div className={styles["signup-card"]}>
-          <h1>Sign Up</h1>
-          <form className={styles.form} onSubmit={onSubmit}>
-            <input
-              type="text"
-              name="username"
-              placeholder="Username"
-              className={styles.form__field}
-            />
-            <input type="email" name="email" placeholder="Email" className={styles.form__field} />
-            <input
-              type="password"
-              name="password"
-              placeholder="Password"
-              className={styles.form__field}
-            />
-            <input type="submit" value={"Sign Up"} className={styles.form__field} />
-          </form>
+          <h1>{signedUp ? "Enter the confirmation code" : "Sign Up"}</h1>
+          {signedUp ? (
+            <ConfirmationCodeForm onSubmit={onSignUpSubmit} />
+          ) : (
+            <SignUpForm onSubmit={onSignUpSubmit} />
+          )}
         </div>
       </main>
     </div>
+  );
+}
+
+type SignUpFormProps = {
+  onSubmit: React.SubmitEventHandler<HTMLFormElement>;
+};
+
+function SignUpForm({ onSubmit }: SignUpFormProps) {
+  return (
+    <form className={styles.form} onSubmit={onSubmit}>
+      <input
+        required
+        type="text"
+        name="username"
+        placeholder="Username"
+        className={styles.form__field}
+      />
+      <input
+        required
+        type="email"
+        name="email"
+        placeholder="Email"
+        className={styles.form__field}
+      />
+      <input
+        required
+        type="password"
+        name="password"
+        placeholder="Password"
+        className={styles.form__field}
+      />
+      <button type="submit" className={styles.form__field}>
+        Sign Up
+      </button>
+    </form>
+  );
+}
+
+type ConfirmationCodeFormProps = {
+  onSubmit: React.SubmitEventHandler<HTMLFormElement>;
+};
+
+function ConfirmationCodeForm({ onSubmit }: ConfirmationCodeFormProps) {
+  return (
+    <form className={styles.form} onSubmit={onSubmit}>
+      <input
+        required
+        type="text"
+        name="code"
+        placeholder="Confirmation code"
+        className={styles.form__field}
+      />
+      <button type="submit" className={styles.form__field}>
+        Confirm
+      </button>
+    </form>
   );
 }
 
