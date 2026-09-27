@@ -30,7 +30,7 @@ func (s service) HandleEmailMessage(ctx context.Context, msg EmailMessage) error
 			return fmt.Errorf("failed to unmarshal msg data: %w", err)
 		}
 
-		if err := s.sendEmail(ctx, payload.ToEmail, "Enter this signup code to confirm your registration", "Confirmation code"); err != nil {
+		if err := s.sendEmail(ctx, payload.ToEmail, "Enter this signup code to confirm your registration", payload.Code); err != nil {
 			return fmt.Errorf("failed to send email: %w", err)
 		}
 	}
@@ -51,7 +51,7 @@ func (s service) sendEmail(ctx context.Context, to, subject, body string) error 
 	}
 
 	resp, _, err := client.Send(ctx, &mailtrap.SendRequest{
-		From:    mailtrap.Address{Email: "jkjk@demomailtrap.co", Name: "Your signup code"},
+		From:    mailtrap.Address{Email: "jkjk@demomailtrap.co", Name: "Gether"},
 		To:      []mailtrap.Address{{Email: to}},
 		Subject: subject,
 		Text:    body,

@@ -22,14 +22,14 @@ type authServiceServer struct {
 }
 
 func (s authServiceServer) CreateUser(ctx context.Context, r *authPb.CreateUserRequest) (*authPb.CreateUserResponse, error) {
-	user, err := s.svc.CreateUser(ctx, r.GetUsername(), r.GetEmail(), r.GetPassword())
+	user, code, err := s.svc.CreateUser(ctx, r.GetUsername(), r.GetEmail(), r.GetPassword())
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
 	s.logger.Infow("user created", "userId", user.Id)
 
-	return &authPb.CreateUserResponse{User: user.ToProto()}, nil
+	return &authPb.CreateUserResponse{User: user.ToProto(), RegistrationCode: code}, nil
 }
 
 func (s authServiceServer) ForgeGuestAccessToken(ctx context.Context, r *authPb.ForgeGuestAccessTokenRequest) (*authPb.ForgeGuestAccessTokenResponse, error) {

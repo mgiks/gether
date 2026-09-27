@@ -89,7 +89,7 @@ func (h transportHandler) handleSignUpUser(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	payload, err := json.Marshal(contracts.EmailCmdSendRegistrationCodeData{ToEmail: data.Email})
+	payload, err := json.Marshal(contracts.EmailCmdSendRegistrationCodeData{ToEmail: data.Email, Code: resp.RegistrationCode})
 	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to marshal send registration code msg's data: %w", err))
 		return

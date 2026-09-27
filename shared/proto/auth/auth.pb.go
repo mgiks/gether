@@ -82,10 +82,11 @@ func (x *CreateUserRequest) GetPassword() string {
 }
 
 type CreateUserResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	User             *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	RegistrationCode string                 `protobuf:"bytes,2,opt,name=registration_code,json=registrationCode,proto3" json:"registration_code,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CreateUserResponse) Reset() {
@@ -123,6 +124,13 @@ func (x *CreateUserResponse) GetUser() *User {
 		return x.User
 	}
 	return nil
+}
+
+func (x *CreateUserResponse) GetRegistrationCode() string {
+	if x != nil {
+		return x.RegistrationCode
+	}
+	return ""
 }
 
 type ForgeGuestAccessTokenRequest struct {
@@ -682,10 +690,11 @@ const file_auth_proto_rawDesc = "" +
 	"\x11CreateUserRequest\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1a\n" +
-	"\bpassword\x18\x03 \x01(\tR\bpassword\"4\n" +
+	"\bpassword\x18\x03 \x01(\tR\bpassword\"a\n" +
 	"\x12CreateUserResponse\x12\x1e\n" +
 	"\x04user\x18\x01 \x01(\v2\n" +
-	".auth.UserR\x04user\"\x1e\n" +
+	".auth.UserR\x04user\x12+\n" +
+	"\x11registration_code\x18\x02 \x01(\tR\x10registrationCode\"\x1e\n" +
 	"\x1cForgeGuestAccessTokenRequest\"u\n" +
 	"\x1dForgeGuestAccessTokenResponse\x124\n" +
 	"\faccess_token\x18\x01 \x01(\v2\x11.auth.AccessTokenR\vaccessToken\x12\x1e\n" +

@@ -109,6 +109,7 @@ type RoomResponsePlayerStateData struct {
 
 type EmailCmdSendRegistrationCodeData struct {
 	ToEmail string `json:"to_email"`
+	Code    string `json:"code"`
 }
 
 type User struct {

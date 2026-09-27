@@ -2,8 +2,10 @@ package service
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
+	"math/big"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -18,7 +20,7 @@ var ErrInvalidCredentials = fmt.Errorf("invalid credentials")
 const userAccessTokenExpiresIn = time.Minute * 4
 
 type Service interface {
-	CreateUser(ctx context.Context, username, email, password string) (*store.User, error)
+	CreateUser(ctx context.Context, username, email, password string) (u *store.User, code string, err error)
 
 	ForgeGuestAccessToken() (AccessToken, store.User, error)
 	ForgeUserTokenPair(ctx context.Context, email, password string) (AccessToken, RefreshToken, store.User, error)
@@ -62,21 +64,28 @@ type jwtConfig struct {
 	secret []byte
 }
 
-func (s service) CreateUser(ctx context.Context, username, email, password string) (*store.User, error) {
+func (s service) CreateUser(ctx context.Context, username, email, password string) (*store.User, string, error) {
 	user := &store.User{
 		Username: username,
 		Email:    email,
 	}
 
 	if err := user.Password.Set(password); err != nil {
-		return nil, fmt.Errorf("failed to set password: %w", err)
+		return nil, "", fmt.Errorf("failed to set password: %w", err)
+	}
+
+	c, err := rand.Int(rand.Reader, big.NewInt(999999))
+	if err != nil {
+		return nil, "", fmt.Errorf("failed to generate registration code: %w", err)
 	}
 
 	if err := s.store.Users().Create(ctx, user); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 
-	return user, nil
+	code := fmt.Sprintf("%06s", c.String())
+
+	return user, code, nil
 }
 
 func (s service) ForgeGuestAccessToken() (AccessToken, store.User, error) {

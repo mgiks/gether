@@ -22,6 +22,7 @@ message CreateUserRequest {
 
 message CreateUserResponse {
   User user = 1;
+  string registration_code = 2;
 }
 
 message ForgeGuestAccessTokenRequest {}
