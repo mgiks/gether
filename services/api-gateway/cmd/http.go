@@ -89,7 +89,7 @@ func (h transportHandler) handleSignUpUser(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	payload, err := json.Marshal(contracts.EmailCmdSendRegistrationCodeData{ToEmail: data.Email, Code: resp.RegistrationCode})
+	payload, err := json.Marshal(contracts.EmailCmdSendRegistrationCodeData{ToEmail: data.Email, Code: resp.EmailConfirmationCode})
 	if err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to marshal send registration code msg's data: %w", err))
 		return
@@ -397,6 +397,35 @@ func (h transportHandler) handleGetYtSearchResults(w http.ResponseWriter, r *htt
 	}
 
 	if err := jsonResponse(w, http.StatusOK, resp); err != nil {
+		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
+	}
+}
+
+type confirmEmailPayload struct {
+	UserId string `json:"user_id" validate:"required"`
+	Code   string `json:"code" validate:"code"`
+}
+
+func (h transportHandler) handleConfirmEmail(w http.ResponseWriter, r *http.Request) {
+	var data confirmEmailPayload
+	if err := readJson(w, r, &data); err != nil {
+		h.badRequestResponse(w, "invalid json")
+		return
+	}
+
+	if errs := validate.Struct(data); errs != nil {
+		h.badRequestResponse(w, errs)
+		return
+	}
+
+	ctx := r.Context()
+	_, err := h.authService.ConfirmUserEmail(ctx, &auth.ConfirmUserEmailRequest{UserId: data.UserId, Code: data.Code})
+	if err != nil {
+		h.badRequestResponse(w, "failed to confirm email")
+		return
+	}
+
+	if err := jsonResponse(w, http.StatusOK, nil); err != nil {
 		h.internalServerError(w, r, fmt.Errorf("failed to write a response: %w", err))
 	}
 }

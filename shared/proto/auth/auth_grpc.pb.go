@@ -20,6 +20,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	AuthService_CreateUser_FullMethodName             = "/auth.AuthService/CreateUser"
+	AuthService_ConfirmUserEmail_FullMethodName       = "/auth.AuthService/ConfirmUserEmail"
 	AuthService_ForgeGuestAccessToken_FullMethodName  = "/auth.AuthService/ForgeGuestAccessToken"
 	AuthService_ForgeUserTokenPair_FullMethodName     = "/auth.AuthService/ForgeUserTokenPair"
 	AuthService_RefreshUserAccessToken_FullMethodName = "/auth.AuthService/RefreshUserAccessToken"
@@ -31,6 +32,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type AuthServiceClient interface {
 	CreateUser(ctx context.Context, in *CreateUserRequest, opts ...grpc.CallOption) (*CreateUserResponse, error)
+	ConfirmUserEmail(ctx context.Context, in *ConfirmUserEmailRequest, opts ...grpc.CallOption) (*ConfirmUserEmailResponse, error)
 	ForgeGuestAccessToken(ctx context.Context, in *ForgeGuestAccessTokenRequest, opts ...grpc.CallOption) (*ForgeGuestAccessTokenResponse, error)
 	ForgeUserTokenPair(ctx context.Context, in *ForgeUserTokenPairRequest, opts ...grpc.CallOption) (*ForgeUserTokenPairResponse, error)
 	RefreshUserAccessToken(ctx context.Context, in *RefreshUserAccessTokenRequest, opts ...grpc.CallOption) (*RefreshUserAccessTokenResponse, error)
@@ -49,6 +51,16 @@ func (c *authServiceClient) CreateUser(ctx context.Context, in *CreateUserReques
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateUserResponse)
 	err := c.cc.Invoke(ctx, AuthService_CreateUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authServiceClient) ConfirmUserEmail(ctx context.Context, in *ConfirmUserEmailRequest, opts ...grpc.CallOption) (*ConfirmUserEmailResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConfirmUserEmailResponse)
+	err := c.cc.Invoke(ctx, AuthService_ConfirmUserEmail_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -100,6 +112,7 @@ func (c *authServiceClient) ValidateAccessToken(ctx context.Context, in *Validat
 // for forward compatibility.
 type AuthServiceServer interface {
 	CreateUser(context.Context, *CreateUserRequest) (*CreateUserResponse, error)
+	ConfirmUserEmail(context.Context, *ConfirmUserEmailRequest) (*ConfirmUserEmailResponse, error)
 	ForgeGuestAccessToken(context.Context, *ForgeGuestAccessTokenRequest) (*ForgeGuestAccessTokenResponse, error)
 	ForgeUserTokenPair(context.Context, *ForgeUserTokenPairRequest) (*ForgeUserTokenPairResponse, error)
 	RefreshUserAccessToken(context.Context, *RefreshUserAccessTokenRequest) (*RefreshUserAccessTokenResponse, error)
@@ -116,6 +129,9 @@ type UnimplementedAuthServiceServer struct{}
 
 func (UnimplementedAuthServiceServer) CreateUser(context.Context, *CreateUserRequest) (*CreateUserResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateUser not implemented")
+}
+func (UnimplementedAuthServiceServer) ConfirmUserEmail(context.Context, *ConfirmUserEmailRequest) (*ConfirmUserEmailResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConfirmUserEmail not implemented")
 }
 func (UnimplementedAuthServiceServer) ForgeGuestAccessToken(context.Context, *ForgeGuestAccessTokenRequest) (*ForgeGuestAccessTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ForgeGuestAccessToken not implemented")
@@ -164,6 +180,24 @@ func _AuthService_CreateUser_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AuthServiceServer).CreateUser(ctx, req.(*CreateUserRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthService_ConfirmUserEmail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfirmUserEmailRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).ConfirmUserEmail(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_ConfirmUserEmail_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).ConfirmUserEmail(ctx, req.(*ConfirmUserEmailRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -250,6 +284,10 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateUser",
 			Handler:    _AuthService_CreateUser_Handler,
+		},
+		{
+			MethodName: "ConfirmUserEmail",
+			Handler:    _AuthService_ConfirmUserEmail_Handler,
 		},
 		{
 			MethodName: "ForgeGuestAccessToken",

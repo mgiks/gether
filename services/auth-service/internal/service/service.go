@@ -21,6 +21,7 @@ const userAccessTokenExpiresIn = time.Minute * 4
 
 type Service interface {
 	CreateUser(ctx context.Context, username, email, password string) (u *store.User, code string, err error)
+	ConfirmUserEmail(ctx context.Context, userId, code string) error
 
 	ForgeGuestAccessToken() (AccessToken, store.User, error)
 	ForgeUserTokenPair(ctx context.Context, email, password string) (AccessToken, RefreshToken, store.User, error)
@@ -80,12 +81,37 @@ func (s service) CreateUser(ctx context.Context, username, email, password strin
 	}
 
 	if err := s.store.Users().Create(ctx, user); err != nil {
-		return nil, "", err
+		return nil, "", fmt.Errorf("failed to create user: %w", err)
 	}
 
 	code := fmt.Sprintf("%06s", c.String())
 
+	eConf := &store.EmailConfirmation{
+		UserId: user.Id,
+	}
+
+	if err := eConf.CodeHash.Set(code); err != nil {
+		return nil, "", fmt.Errorf("failed to hash code: %w", err)
+	}
+
+	if err := s.store.EmailConfirmations().Create(ctx, eConf); err != nil {
+		return nil, "", fmt.Errorf("failed to create email confirmation: %w", err)
+	}
+
 	return user, code, nil
+}
+
+func (s service) ConfirmUserEmail(ctx context.Context, userId, code string) error {
+	eConf, err := s.store.EmailConfirmations().GetByUserId(ctx, userId)
+	if err != nil {
+		return fmt.Errorf("failed to find email confirmation: %w", err)
+	}
+
+	if err := eConf.CodeHash.Check(code); err != nil {
+		return fmt.Errorf("invalid code: %w", err)
+	}
+
+	return nil
 }
 
 func (s service) ForgeGuestAccessToken() (AccessToken, store.User, error) {
@@ -110,7 +136,7 @@ func (s service) ForgeUserTokenPair(ctx context.Context, email, password string)
 		return AccessToken{}, RefreshToken{}, store.User{}, fmt.Errorf("failed to get user by email: %w", err)
 	}
 
-	if err := user.Password.CheckPassword(password); err != nil {
+	if err := user.Password.Check(password); err != nil {
 		return AccessToken{}, RefreshToken{}, store.User{}, ErrInvalidCredentials
 	}
 

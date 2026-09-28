@@ -25,6 +25,10 @@ func (c authServiceClient) CreateUser(ctx context.Context, in *pb.CreateUserRequ
 	return c.asc.CreateUser(ctx, in, opts...)
 }
 
+func (c authServiceClient) ConfirmUserEmail(ctx context.Context, in *pb.ConfirmUserEmailRequest, opts ...grpc.CallOption) (*pb.ConfirmUserEmailResponse, error) {
+	return c.asc.ConfirmUserEmail(ctx, in, opts...)
+}
+
 func (c authServiceClient) ForgeGuestAccessToken(ctx context.Context, in *pb.ForgeGuestAccessTokenRequest, opts ...grpc.CallOption) (*pb.ForgeGuestAccessTokenResponse, error) {
 	return c.asc.ForgeGuestAccessToken(ctx, in, opts...)
 }

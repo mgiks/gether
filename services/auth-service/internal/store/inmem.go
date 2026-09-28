@@ -12,12 +12,17 @@ import (
 )
 
 type InMemStore struct {
-	users         *users
-	refreshTokens *refreshTokens
+	users              *users
+	emailConfirmations *emailConfirmations
+	refreshTokens      *refreshTokens
 }
 
 func (s *InMemStore) Users() UserRepository {
 	return s.users
+}
+
+func (s *InMemStore) EmailConfirmations() EmailConfirmationRepository {
+	return s.emailConfirmations
 }
 
 func (s *InMemStore) RefreshTokens() RefreshTokenRepository {
@@ -26,6 +31,11 @@ func (s *InMemStore) RefreshTokens() RefreshTokenRepository {
 
 type users struct {
 	byId map[string]*User
+	mu   sync.RWMutex
+}
+
+type emailConfirmations struct {
+	byId map[string]*EmailConfirmation
 	mu   sync.RWMutex
 }
 
@@ -114,10 +124,44 @@ func (u *users) GetById(ctx context.Context, id string) (User, error) {
 	return *user, nil
 }
 
+func (e *emailConfirmations) Create(ctx context.Context, eConf *EmailConfirmation) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+
+	uuid, err := uuid.NewV7()
+	if err != nil {
+		return fmt.Errorf("failed to generate uuid: %w", err)
+	}
+
+	eConf.Id = uuid.String()
+	eConf.ExpiresAt = time.Now().Add(time.Minute * 10).Format(time.RFC3339)
+	eConf.CreatedAt = time.Now().Format(time.RFC3339)
+
+	e.byId[eConf.Id] = eConf
+
+	return nil
+}
+
+func (e *emailConfirmations) GetByUserId(ctx context.Context, userId string) (EmailConfirmation, error) {
+	e.mu.RUnlock()
+	defer e.mu.RLock()
+
+	for _, eConf := range e.byId {
+		if eConf.UserId == userId {
+			return *eConf, nil
+		}
+	}
+
+	return EmailConfirmation{}, fmt.Errorf("email confirmation not found")
+}
+
 func NewInMemStore() *InMemStore {
 	return &InMemStore{
 		users: &users{
 			byId: make(map[string]*User),
+		},
+		emailConfirmations: &emailConfirmations{
+			byId: make(map[string]*EmailConfirmation),
 		},
 		refreshTokens: &refreshTokens{
 			byValue: map[string]*RefreshToken{},

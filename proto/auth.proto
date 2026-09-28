@@ -6,6 +6,7 @@ option go_package = "shared/proto/auth";
 
 service AuthService {
   rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc ConfirmUserEmail(ConfirmUserEmailRequest) returns (ConfirmUserEmailResponse);
 
   rpc ForgeGuestAccessToken(ForgeGuestAccessTokenRequest) returns (ForgeGuestAccessTokenResponse);
   rpc ForgeUserTokenPair(ForgeUserTokenPairRequest) returns (ForgeUserTokenPairResponse);
@@ -22,8 +23,15 @@ message CreateUserRequest {
 
 message CreateUserResponse {
   User user = 1;
-  string registration_code = 2;
+  string email_confirmation_code = 2;
 }
+
+message ConfirmUserEmailRequest {
+  string user_id = 1;
+  string code = 2;
+}
+
+message ConfirmUserEmailResponse {}
 
 message ForgeGuestAccessTokenRequest {}
 

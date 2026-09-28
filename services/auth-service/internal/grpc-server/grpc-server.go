@@ -29,7 +29,15 @@ func (s authServiceServer) CreateUser(ctx context.Context, r *authPb.CreateUserR
 
 	s.logger.Infow("user created", "userId", user.Id)
 
-	return &authPb.CreateUserResponse{User: user.ToProto(), RegistrationCode: code}, nil
+	return &authPb.CreateUserResponse{User: user.ToProto(), EmailConfirmationCode: code}, nil
+}
+
+func (s authServiceServer) ConfirmUserEmail(ctx context.Context, r *authPb.ConfirmUserEmailRequest) (*authPb.ConfirmUserEmailResponse, error) {
+	if err := s.svc.ConfirmUserEmail(ctx, r.GetUserId(), r.GetCode()); err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	return &authPb.ConfirmUserEmailResponse{}, nil
 }
 
 func (s authServiceServer) ForgeGuestAccessToken(ctx context.Context, r *authPb.ForgeGuestAccessTokenRequest) (*authPb.ForgeGuestAccessTokenResponse, error) {

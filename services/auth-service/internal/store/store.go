@@ -10,6 +10,7 @@ import (
 
 type Store interface {
 	Users() UserRepository
+	EmailConfirmations() EmailConfirmationRepository
 	RefreshTokens() RefreshTokenRepository
 }
 
@@ -17,6 +18,11 @@ type UserRepository interface {
 	Create(context.Context, *User) error
 	GetByEmail(ctx context.Context, email string) (User, error)
 	GetById(ctx context.Context, id string) (User, error)
+}
+
+type EmailConfirmationRepository interface {
+	Create(context.Context, *EmailConfirmation) error
+	GetByUserId(ctx context.Context, userId string) (EmailConfirmation, error)
 }
 
 type RefreshTokenRepository interface {
@@ -28,17 +34,25 @@ type RefreshTokenRepository interface {
 type RefreshToken struct {
 	UserId    string `json:"user_id"`
 	Value     string `json:"value"`
-	CreatedAt string `json:"created_at"`
 	ExpiresAt string `json:"expires_at"`
+	CreatedAt string `json:"created_at"`
+}
+
+type EmailConfirmation struct {
+	Id        string   `json:"id"`
+	UserId    string   `json:"user_id"`
+	CodeHash  hashable `json:"-"`
+	ExpiresAt string   `json:"expires_at"`
+	CreatedAt string   `json:"created_at"`
 }
 
 type User struct {
-	Id          string   `json:"id"`
-	Username    string   `json:"username"`
-	Email       string   `json:"email"`
-	Password    password `json:"-"`
-	CreatedAt   string   `json:"created_at"`
-	IsActivated bool     `json:"is_activated"`
+	Id               string   `json:"id"`
+	Username         string   `json:"username"`
+	Email            string   `json:"email"`
+	Password         hashable `json:"-"`
+	IsEmailConfirmed bool     `json:"is_email_confirmed"`
+	CreatedAt        string   `json:"created_at"`
 }
 
 func (r User) ToProto() *auth.User {
@@ -49,15 +63,15 @@ func (r User) ToProto() *auth.User {
 	}
 }
 
-type password struct {
+type hashable struct {
 	text *string
 	hash []byte
 }
 
-func (p *password) Set(text string) error {
+func (p *hashable) Set(text string) error {
 	hash, err := bcrypt.GenerateFromPassword([]byte(text), bcrypt.DefaultCost)
 	if err != nil {
-		return fmt.Errorf("failed to hash password: %w", err)
+		return fmt.Errorf("failed to hash: %w", err)
 	}
 
 	p.text = &text
@@ -66,8 +80,8 @@ func (p *password) Set(text string) error {
 	return nil
 }
 
-func (p *password) CheckPassword(password string) error {
-	if err := bcrypt.CompareHashAndPassword(p.hash, []byte(password)); err != nil {
+func (p *hashable) Check(text string) error {
+	if err := bcrypt.CompareHashAndPassword(p.hash, []byte(text)); err != nil {
 		return err
 	}
 

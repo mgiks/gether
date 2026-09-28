@@ -84,6 +84,8 @@ func main() {
 	mux.HandleFunc("GET /api/yt/search/suggestions", transportHandler.handleGetYtSearchSuggestions)
 	mux.HandleFunc("GET /api/yt/search/results", transportHandler.handleGetYtSearchResults)
 
+	mux.HandleFunc("POST /api/users/confirm-email", transportHandler.handleConfirmEmail)
+
 	mux.HandleFunc("GET /ws/rooms/{roomId}", handleRoomWebsocket)
 
 	cors := c.New(c.Options{

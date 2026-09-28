@@ -82,11 +82,11 @@ func (x *CreateUserRequest) GetPassword() string {
 }
 
 type CreateUserResponse struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	User             *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
-	RegistrationCode string                 `protobuf:"bytes,2,opt,name=registration_code,json=registrationCode,proto3" json:"registration_code,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	User                  *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	EmailConfirmationCode string                 `protobuf:"bytes,2,opt,name=email_confirmation_code,json=emailConfirmationCode,proto3" json:"email_confirmation_code,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *CreateUserResponse) Reset() {
@@ -126,11 +126,99 @@ func (x *CreateUserResponse) GetUser() *User {
 	return nil
 }
 
-func (x *CreateUserResponse) GetRegistrationCode() string {
+func (x *CreateUserResponse) GetEmailConfirmationCode() string {
 	if x != nil {
-		return x.RegistrationCode
+		return x.EmailConfirmationCode
 	}
 	return ""
+}
+
+type ConfirmUserEmailRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Code          string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmUserEmailRequest) Reset() {
+	*x = ConfirmUserEmailRequest{}
+	mi := &file_auth_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmUserEmailRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmUserEmailRequest) ProtoMessage() {}
+
+func (x *ConfirmUserEmailRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmUserEmailRequest.ProtoReflect.Descriptor instead.
+func (*ConfirmUserEmailRequest) Descriptor() ([]byte, []int) {
+	return file_auth_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ConfirmUserEmailRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *ConfirmUserEmailRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type ConfirmUserEmailResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmUserEmailResponse) Reset() {
+	*x = ConfirmUserEmailResponse{}
+	mi := &file_auth_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmUserEmailResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmUserEmailResponse) ProtoMessage() {}
+
+func (x *ConfirmUserEmailResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmUserEmailResponse.ProtoReflect.Descriptor instead.
+func (*ConfirmUserEmailResponse) Descriptor() ([]byte, []int) {
+	return file_auth_proto_rawDescGZIP(), []int{3}
 }
 
 type ForgeGuestAccessTokenRequest struct {
@@ -141,7 +229,7 @@ type ForgeGuestAccessTokenRequest struct {
 
 func (x *ForgeGuestAccessTokenRequest) Reset() {
 	*x = ForgeGuestAccessTokenRequest{}
-	mi := &file_auth_proto_msgTypes[2]
+	mi := &file_auth_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -153,7 +241,7 @@ func (x *ForgeGuestAccessTokenRequest) String() string {
 func (*ForgeGuestAccessTokenRequest) ProtoMessage() {}
 
 func (x *ForgeGuestAccessTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_proto_msgTypes[2]
+	mi := &file_auth_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -166,7 +254,7 @@ func (x *ForgeGuestAccessTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForgeGuestAccessTokenRequest.ProtoReflect.Descriptor instead.
 func (*ForgeGuestAccessTokenRequest) Descriptor() ([]byte, []int) {
-	return file_auth_proto_rawDescGZIP(), []int{2}
+	return file_auth_proto_rawDescGZIP(), []int{4}
 }
 
 type ForgeGuestAccessTokenResponse struct {
@@ -179,7 +267,7 @@ type ForgeGuestAccessTokenResponse struct {
 
 func (x *ForgeGuestAccessTokenResponse) Reset() {
 	*x = ForgeGuestAccessTokenResponse{}
-	mi := &file_auth_proto_msgTypes[3]
+	mi := &file_auth_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -191,7 +279,7 @@ func (x *ForgeGuestAccessTokenResponse) String() string {
 func (*ForgeGuestAccessTokenResponse) ProtoMessage() {}
 
 func (x *ForgeGuestAccessTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_proto_msgTypes[3]
+	mi := &file_auth_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -204,7 +292,7 @@ func (x *ForgeGuestAccessTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForgeGuestAccessTokenResponse.ProtoReflect.Descriptor instead.
 func (*ForgeGuestAccessTokenResponse) Descriptor() ([]byte, []int) {
-	return file_auth_proto_rawDescGZIP(), []int{3}
+	return file_auth_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ForgeGuestAccessTokenResponse) GetAccessToken() *AccessToken {
@@ -231,7 +319,7 @@ type ForgeUserTokenPairRequest struct {
 
 func (x *ForgeUserTokenPairRequest) Reset() {
 	*x = ForgeUserTokenPairRequest{}
-	mi := &file_auth_proto_msgTypes[4]
+	mi := &file_auth_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -243,7 +331,7 @@ func (x *ForgeUserTokenPairRequest) String() string {
 func (*ForgeUserTokenPairRequest) ProtoMessage() {}
 
 func (x *ForgeUserTokenPairRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_proto_msgTypes[4]
+	mi := &file_auth_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -256,7 +344,7 @@ func (x *ForgeUserTokenPairRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForgeUserTokenPairRequest.ProtoReflect.Descriptor instead.
 func (*ForgeUserTokenPairRequest) Descriptor() ([]byte, []int) {
-	return file_auth_proto_rawDescGZIP(), []int{4}
+	return file_auth_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ForgeUserTokenPairRequest) GetEmail() string {
@@ -284,7 +372,7 @@ type ForgeUserTokenPairResponse struct {
 
 func (x *ForgeUserTokenPairResponse) Reset() {
 	*x = ForgeUserTokenPairResponse{}
-	mi := &file_auth_proto_msgTypes[5]
+	mi := &file_auth_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -296,7 +384,7 @@ func (x *ForgeUserTokenPairResponse) String() string {
 func (*ForgeUserTokenPairResponse) ProtoMessage() {}
 
 func (x *ForgeUserTokenPairResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_proto_msgTypes[5]
+	mi := &file_auth_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -309,7 +397,7 @@ func (x *ForgeUserTokenPairResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForgeUserTokenPairResponse.ProtoReflect.Descriptor instead.
 func (*ForgeUserTokenPairResponse) Descriptor() ([]byte, []int) {
-	return file_auth_proto_rawDescGZIP(), []int{5}
+	return file_auth_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ForgeUserTokenPairResponse) GetAccessToken() *AccessToken {
@@ -342,7 +430,7 @@ type ValidateAccessTokenRequest struct {
 
 func (x *ValidateAccessTokenRequest) Reset() {
 	*x = ValidateAccessTokenRequest{}
-	mi := &file_auth_proto_msgTypes[6]
+	mi := &file_auth_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -354,7 +442,7 @@ func (x *ValidateAccessTokenRequest) String() string {
 func (*ValidateAccessTokenRequest) ProtoMessage() {}
 
 func (x *ValidateAccessTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_proto_msgTypes[6]
+	mi := &file_auth_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -367,7 +455,7 @@ func (x *ValidateAccessTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateAccessTokenRequest.ProtoReflect.Descriptor instead.
 func (*ValidateAccessTokenRequest) Descriptor() ([]byte, []int) {
-	return file_auth_proto_rawDescGZIP(), []int{6}
+	return file_auth_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ValidateAccessTokenRequest) GetToken() string {
@@ -386,7 +474,7 @@ type ValidateAccessTokenResponse struct {
 
 func (x *ValidateAccessTokenResponse) Reset() {
 	*x = ValidateAccessTokenResponse{}
-	mi := &file_auth_proto_msgTypes[7]
+	mi := &file_auth_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -398,7 +486,7 @@ func (x *ValidateAccessTokenResponse) String() string {
 func (*ValidateAccessTokenResponse) ProtoMessage() {}
 
 func (x *ValidateAccessTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_proto_msgTypes[7]
+	mi := &file_auth_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -411,7 +499,7 @@ func (x *ValidateAccessTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateAccessTokenResponse.ProtoReflect.Descriptor instead.
 func (*ValidateAccessTokenResponse) Descriptor() ([]byte, []int) {
-	return file_auth_proto_rawDescGZIP(), []int{7}
+	return file_auth_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ValidateAccessTokenResponse) GetTokenSubject() string {
@@ -430,7 +518,7 @@ type RefreshUserAccessTokenRequest struct {
 
 func (x *RefreshUserAccessTokenRequest) Reset() {
 	*x = RefreshUserAccessTokenRequest{}
-	mi := &file_auth_proto_msgTypes[8]
+	mi := &file_auth_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -442,7 +530,7 @@ func (x *RefreshUserAccessTokenRequest) String() string {
 func (*RefreshUserAccessTokenRequest) ProtoMessage() {}
 
 func (x *RefreshUserAccessTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_proto_msgTypes[8]
+	mi := &file_auth_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -455,7 +543,7 @@ func (x *RefreshUserAccessTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefreshUserAccessTokenRequest.ProtoReflect.Descriptor instead.
 func (*RefreshUserAccessTokenRequest) Descriptor() ([]byte, []int) {
-	return file_auth_proto_rawDescGZIP(), []int{8}
+	return file_auth_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *RefreshUserAccessTokenRequest) GetRefreshToken() string {
@@ -475,7 +563,7 @@ type RefreshUserAccessTokenResponse struct {
 
 func (x *RefreshUserAccessTokenResponse) Reset() {
 	*x = RefreshUserAccessTokenResponse{}
-	mi := &file_auth_proto_msgTypes[9]
+	mi := &file_auth_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -487,7 +575,7 @@ func (x *RefreshUserAccessTokenResponse) String() string {
 func (*RefreshUserAccessTokenResponse) ProtoMessage() {}
 
 func (x *RefreshUserAccessTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_proto_msgTypes[9]
+	mi := &file_auth_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -500,7 +588,7 @@ func (x *RefreshUserAccessTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefreshUserAccessTokenResponse.ProtoReflect.Descriptor instead.
 func (*RefreshUserAccessTokenResponse) Descriptor() ([]byte, []int) {
-	return file_auth_proto_rawDescGZIP(), []int{9}
+	return file_auth_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *RefreshUserAccessTokenResponse) GetAccessToken() *AccessToken {
@@ -528,7 +616,7 @@ type User struct {
 
 func (x *User) Reset() {
 	*x = User{}
-	mi := &file_auth_proto_msgTypes[10]
+	mi := &file_auth_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -540,7 +628,7 @@ func (x *User) String() string {
 func (*User) ProtoMessage() {}
 
 func (x *User) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_proto_msgTypes[10]
+	mi := &file_auth_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -553,7 +641,7 @@ func (x *User) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use User.ProtoReflect.Descriptor instead.
 func (*User) Descriptor() ([]byte, []int) {
-	return file_auth_proto_rawDescGZIP(), []int{10}
+	return file_auth_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *User) GetId() string {
@@ -587,7 +675,7 @@ type AccessToken struct {
 
 func (x *AccessToken) Reset() {
 	*x = AccessToken{}
-	mi := &file_auth_proto_msgTypes[11]
+	mi := &file_auth_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -599,7 +687,7 @@ func (x *AccessToken) String() string {
 func (*AccessToken) ProtoMessage() {}
 
 func (x *AccessToken) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_proto_msgTypes[11]
+	mi := &file_auth_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -612,7 +700,7 @@ func (x *AccessToken) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccessToken.ProtoReflect.Descriptor instead.
 func (*AccessToken) Descriptor() ([]byte, []int) {
-	return file_auth_proto_rawDescGZIP(), []int{11}
+	return file_auth_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AccessToken) GetValue() string {
@@ -639,7 +727,7 @@ type RefreshToken struct {
 
 func (x *RefreshToken) Reset() {
 	*x = RefreshToken{}
-	mi := &file_auth_proto_msgTypes[12]
+	mi := &file_auth_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -651,7 +739,7 @@ func (x *RefreshToken) String() string {
 func (*RefreshToken) ProtoMessage() {}
 
 func (x *RefreshToken) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_proto_msgTypes[12]
+	mi := &file_auth_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -664,7 +752,7 @@ func (x *RefreshToken) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefreshToken.ProtoReflect.Descriptor instead.
 func (*RefreshToken) Descriptor() ([]byte, []int) {
-	return file_auth_proto_rawDescGZIP(), []int{12}
+	return file_auth_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RefreshToken) GetValue() string {
@@ -690,11 +778,15 @@ const file_auth_proto_rawDesc = "" +
 	"\x11CreateUserRequest\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1a\n" +
-	"\bpassword\x18\x03 \x01(\tR\bpassword\"a\n" +
+	"\bpassword\x18\x03 \x01(\tR\bpassword\"l\n" +
 	"\x12CreateUserResponse\x12\x1e\n" +
 	"\x04user\x18\x01 \x01(\v2\n" +
-	".auth.UserR\x04user\x12+\n" +
-	"\x11registration_code\x18\x02 \x01(\tR\x10registrationCode\"\x1e\n" +
+	".auth.UserR\x04user\x126\n" +
+	"\x17email_confirmation_code\x18\x02 \x01(\tR\x15emailConfirmationCode\"F\n" +
+	"\x17ConfirmUserEmailRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\"\x1a\n" +
+	"\x18ConfirmUserEmailResponse\"\x1e\n" +
 	"\x1cForgeGuestAccessTokenRequest\"u\n" +
 	"\x1dForgeGuestAccessTokenResponse\x124\n" +
 	"\faccess_token\x18\x01 \x01(\v2\x11.auth.AccessTokenR\vaccessToken\x12\x1e\n" +
@@ -729,10 +821,11 @@ const file_auth_proto_rawDesc = "" +
 	"\fRefreshToken\x12\x14\n" +
 	"\x05value\x18\x01 \x01(\tR\x05value\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x02 \x01(\tR\texpiresAt2\xca\x03\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt2\x9d\x04\n" +
 	"\vAuthService\x12?\n" +
 	"\n" +
-	"CreateUser\x12\x17.auth.CreateUserRequest\x1a\x18.auth.CreateUserResponse\x12`\n" +
+	"CreateUser\x12\x17.auth.CreateUserRequest\x1a\x18.auth.CreateUserResponse\x12Q\n" +
+	"\x10ConfirmUserEmail\x12\x1d.auth.ConfirmUserEmailRequest\x1a\x1e.auth.ConfirmUserEmailResponse\x12`\n" +
 	"\x15ForgeGuestAccessToken\x12\".auth.ForgeGuestAccessTokenRequest\x1a#.auth.ForgeGuestAccessTokenResponse\x12W\n" +
 	"\x12ForgeUserTokenPair\x12\x1f.auth.ForgeUserTokenPairRequest\x1a .auth.ForgeUserTokenPairResponse\x12c\n" +
 	"\x16RefreshUserAccessToken\x12#.auth.RefreshUserAccessTokenRequest\x1a$.auth.RefreshUserAccessTokenResponse\x12Z\n" +
@@ -750,43 +843,47 @@ func file_auth_proto_rawDescGZIP() []byte {
 	return file_auth_proto_rawDescData
 }
 
-var file_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_auth_proto_goTypes = []any{
 	(*CreateUserRequest)(nil),              // 0: auth.CreateUserRequest
 	(*CreateUserResponse)(nil),             // 1: auth.CreateUserResponse
-	(*ForgeGuestAccessTokenRequest)(nil),   // 2: auth.ForgeGuestAccessTokenRequest
-	(*ForgeGuestAccessTokenResponse)(nil),  // 3: auth.ForgeGuestAccessTokenResponse
-	(*ForgeUserTokenPairRequest)(nil),      // 4: auth.ForgeUserTokenPairRequest
-	(*ForgeUserTokenPairResponse)(nil),     // 5: auth.ForgeUserTokenPairResponse
-	(*ValidateAccessTokenRequest)(nil),     // 6: auth.ValidateAccessTokenRequest
-	(*ValidateAccessTokenResponse)(nil),    // 7: auth.ValidateAccessTokenResponse
-	(*RefreshUserAccessTokenRequest)(nil),  // 8: auth.RefreshUserAccessTokenRequest
-	(*RefreshUserAccessTokenResponse)(nil), // 9: auth.RefreshUserAccessTokenResponse
-	(*User)(nil),                           // 10: auth.User
-	(*AccessToken)(nil),                    // 11: auth.AccessToken
-	(*RefreshToken)(nil),                   // 12: auth.RefreshToken
+	(*ConfirmUserEmailRequest)(nil),        // 2: auth.ConfirmUserEmailRequest
+	(*ConfirmUserEmailResponse)(nil),       // 3: auth.ConfirmUserEmailResponse
+	(*ForgeGuestAccessTokenRequest)(nil),   // 4: auth.ForgeGuestAccessTokenRequest
+	(*ForgeGuestAccessTokenResponse)(nil),  // 5: auth.ForgeGuestAccessTokenResponse
+	(*ForgeUserTokenPairRequest)(nil),      // 6: auth.ForgeUserTokenPairRequest
+	(*ForgeUserTokenPairResponse)(nil),     // 7: auth.ForgeUserTokenPairResponse
+	(*ValidateAccessTokenRequest)(nil),     // 8: auth.ValidateAccessTokenRequest
+	(*ValidateAccessTokenResponse)(nil),    // 9: auth.ValidateAccessTokenResponse
+	(*RefreshUserAccessTokenRequest)(nil),  // 10: auth.RefreshUserAccessTokenRequest
+	(*RefreshUserAccessTokenResponse)(nil), // 11: auth.RefreshUserAccessTokenResponse
+	(*User)(nil),                           // 12: auth.User
+	(*AccessToken)(nil),                    // 13: auth.AccessToken
+	(*RefreshToken)(nil),                   // 14: auth.RefreshToken
 }
 var file_auth_proto_depIdxs = []int32{
-	10, // 0: auth.CreateUserResponse.user:type_name -> auth.User
-	11, // 1: auth.ForgeGuestAccessTokenResponse.access_token:type_name -> auth.AccessToken
-	10, // 2: auth.ForgeGuestAccessTokenResponse.user:type_name -> auth.User
-	11, // 3: auth.ForgeUserTokenPairResponse.access_token:type_name -> auth.AccessToken
-	12, // 4: auth.ForgeUserTokenPairResponse.refresh_token:type_name -> auth.RefreshToken
-	10, // 5: auth.ForgeUserTokenPairResponse.user:type_name -> auth.User
-	11, // 6: auth.RefreshUserAccessTokenResponse.access_token:type_name -> auth.AccessToken
-	10, // 7: auth.RefreshUserAccessTokenResponse.user:type_name -> auth.User
+	12, // 0: auth.CreateUserResponse.user:type_name -> auth.User
+	13, // 1: auth.ForgeGuestAccessTokenResponse.access_token:type_name -> auth.AccessToken
+	12, // 2: auth.ForgeGuestAccessTokenResponse.user:type_name -> auth.User
+	13, // 3: auth.ForgeUserTokenPairResponse.access_token:type_name -> auth.AccessToken
+	14, // 4: auth.ForgeUserTokenPairResponse.refresh_token:type_name -> auth.RefreshToken
+	12, // 5: auth.ForgeUserTokenPairResponse.user:type_name -> auth.User
+	13, // 6: auth.RefreshUserAccessTokenResponse.access_token:type_name -> auth.AccessToken
+	12, // 7: auth.RefreshUserAccessTokenResponse.user:type_name -> auth.User
 	0,  // 8: auth.AuthService.CreateUser:input_type -> auth.CreateUserRequest
-	2,  // 9: auth.AuthService.ForgeGuestAccessToken:input_type -> auth.ForgeGuestAccessTokenRequest
-	4,  // 10: auth.AuthService.ForgeUserTokenPair:input_type -> auth.ForgeUserTokenPairRequest
-	8,  // 11: auth.AuthService.RefreshUserAccessToken:input_type -> auth.RefreshUserAccessTokenRequest
-	6,  // 12: auth.AuthService.ValidateAccessToken:input_type -> auth.ValidateAccessTokenRequest
-	1,  // 13: auth.AuthService.CreateUser:output_type -> auth.CreateUserResponse
-	3,  // 14: auth.AuthService.ForgeGuestAccessToken:output_type -> auth.ForgeGuestAccessTokenResponse
-	5,  // 15: auth.AuthService.ForgeUserTokenPair:output_type -> auth.ForgeUserTokenPairResponse
-	9,  // 16: auth.AuthService.RefreshUserAccessToken:output_type -> auth.RefreshUserAccessTokenResponse
-	7,  // 17: auth.AuthService.ValidateAccessToken:output_type -> auth.ValidateAccessTokenResponse
-	13, // [13:18] is the sub-list for method output_type
-	8,  // [8:13] is the sub-list for method input_type
+	2,  // 9: auth.AuthService.ConfirmUserEmail:input_type -> auth.ConfirmUserEmailRequest
+	4,  // 10: auth.AuthService.ForgeGuestAccessToken:input_type -> auth.ForgeGuestAccessTokenRequest
+	6,  // 11: auth.AuthService.ForgeUserTokenPair:input_type -> auth.ForgeUserTokenPairRequest
+	10, // 12: auth.AuthService.RefreshUserAccessToken:input_type -> auth.RefreshUserAccessTokenRequest
+	8,  // 13: auth.AuthService.ValidateAccessToken:input_type -> auth.ValidateAccessTokenRequest
+	1,  // 14: auth.AuthService.CreateUser:output_type -> auth.CreateUserResponse
+	3,  // 15: auth.AuthService.ConfirmUserEmail:output_type -> auth.ConfirmUserEmailResponse
+	5,  // 16: auth.AuthService.ForgeGuestAccessToken:output_type -> auth.ForgeGuestAccessTokenResponse
+	7,  // 17: auth.AuthService.ForgeUserTokenPair:output_type -> auth.ForgeUserTokenPairResponse
+	11, // 18: auth.AuthService.RefreshUserAccessToken:output_type -> auth.RefreshUserAccessTokenResponse
+	9,  // 19: auth.AuthService.ValidateAccessToken:output_type -> auth.ValidateAccessTokenResponse
+	14, // [14:20] is the sub-list for method output_type
+	8,  // [8:14] is the sub-list for method input_type
 	8,  // [8:8] is the sub-list for extension type_name
 	8,  // [8:8] is the sub-list for extension extendee
 	0,  // [0:8] is the sub-list for field type_name
@@ -803,7 +900,7 @@ func file_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_proto_rawDesc), len(file_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
