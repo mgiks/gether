@@ -403,7 +403,7 @@ func (h transportHandler) handleGetYtSearchResults(w http.ResponseWriter, r *htt
 
 type confirmEmailPayload struct {
 	UserId string `json:"user_id" validate:"required"`
-	Code   string `json:"code" validate:"code"`
+	Code   string `json:"code" validate:"required"`
 }
 
 func (h transportHandler) handleConfirmEmail(w http.ResponseWriter, r *http.Request) {

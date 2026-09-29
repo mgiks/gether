@@ -16,12 +16,14 @@ type Store interface {
 
 type UserRepository interface {
 	Create(context.Context, *User) error
+	Update(context.Context, *User) error
 	GetByEmail(ctx context.Context, email string) (User, error)
 	GetById(ctx context.Context, id string) (User, error)
 }
 
 type EmailConfirmationRepository interface {
 	Create(context.Context, *EmailConfirmation) error
+	DeleteByUserId(ctx context.Context, userId string) error
 	GetByUserId(ctx context.Context, userId string) (EmailConfirmation, error)
 }
 

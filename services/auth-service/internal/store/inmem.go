@@ -99,6 +99,15 @@ func (u *users) Create(ctx context.Context, user *User) error {
 	return nil
 }
 
+func (u *users) Update(ctx context.Context, user *User) error {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+
+	u.byId[user.Id] = user
+
+	return nil
+}
+
 func (u *users) GetByEmail(ctx context.Context, email string) (User, error) {
 	u.mu.RLock()
 	defer u.mu.RUnlock()
@@ -142,9 +151,23 @@ func (e *emailConfirmations) Create(ctx context.Context, eConf *EmailConfirmatio
 	return nil
 }
 
+func (e *emailConfirmations) DeleteByUserId(ctx context.Context, userId string) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+
+	for _, eConf := range e.byId {
+		if eConf.UserId == userId {
+			delete(e.byId, eConf.Id)
+			return nil
+		}
+	}
+
+	return fmt.Errorf("resourse not found")
+}
+
 func (e *emailConfirmations) GetByUserId(ctx context.Context, userId string) (EmailConfirmation, error) {
-	e.mu.RUnlock()
-	defer e.mu.RLock()
+	e.mu.RLock()
+	defer e.mu.RUnlock()
 
 	for _, eConf := range e.byId {
 		if eConf.UserId == userId {

@@ -1,4 +1,4 @@
-import { signUp } from "../api/api";
+import { confirmEmail, signUp } from "../api/api";
 
 export function useSignUp() {
   const signUpHandler = async (
@@ -10,8 +10,18 @@ export function useSignUp() {
       return;
     }
 
-    console.log((await signUp({ username, email, password })).data);
+    const resp = await signUp({ username, email, password });
+    return resp.data;
   };
 
-  return { signUpHandler };
+  const confirmEmailHandler = async (userId: string | undefined, code: string | undefined) => {
+    if (!userId || !code) {
+      return;
+    }
+
+    const resp = await confirmEmail({ user_id: userId, code: code });
+    return resp.data;
+  };
+
+  return { signUpHandler, confirmEmailHandler };
 }

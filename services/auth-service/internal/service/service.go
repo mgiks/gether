@@ -101,7 +101,13 @@ func (s service) CreateUser(ctx context.Context, username, email, password strin
 	return user, code, nil
 }
 
+// TODO: make it atomic
 func (s service) ConfirmUserEmail(ctx context.Context, userId, code string) error {
+	u, err := s.store.Users().GetById(ctx, userId)
+	if err != nil {
+		return fmt.Errorf("unable to find user with such id: %w", err)
+	}
+
 	eConf, err := s.store.EmailConfirmations().GetByUserId(ctx, userId)
 	if err != nil {
 		return fmt.Errorf("failed to find email confirmation: %w", err)
@@ -109,6 +115,16 @@ func (s service) ConfirmUserEmail(ctx context.Context, userId, code string) erro
 
 	if err := eConf.CodeHash.Check(code); err != nil {
 		return fmt.Errorf("invalid code: %w", err)
+	}
+
+	u.IsEmailConfirmed = true
+
+	if err := s.store.Users().Update(ctx, &u); err != nil {
+		return fmt.Errorf("failed to update user's data: %w", err)
+	}
+
+	if err := s.store.EmailConfirmations().DeleteByUserId(ctx, eConf.UserId); err != nil {
+		return fmt.Errorf("failed to delete email confirmation: %w", err)
 	}
 
 	return nil

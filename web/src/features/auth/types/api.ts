@@ -9,6 +9,11 @@ export type SignUpResponse = {
   username: string;
 };
 
+export type ConfirmEmailRequest = {
+  user_id: string;
+  code: string;
+};
+
 export type LogInRequest = {
   email: string;
   password: string;

@@ -5,8 +5,9 @@ import { useState } from "react";
 
 function SignUpPage() {
   const { navigateToMain, navigateToLogIn } = usePageNavigate();
-  const { signUpHandler } = useSignUp();
+  const { signUpHandler, confirmEmailHandler } = useSignUp();
   const [signedUp, setSignedUp] = useState(false);
+  const [userId, setUserId] = useState("");
 
   const onSignUpSubmit: React.SubmitEventHandler<HTMLFormElement> = (ev) => {
     ev.preventDefault();
@@ -18,7 +19,20 @@ function SignUpPage() {
     const password = formData.get("password")?.toString();
 
     signUpHandler(username, email, password)
+      .then((user) => setUserId(user!.id))
       .then(() => setSignedUp(true))
+      .catch((e) => console.log(e));
+  };
+
+  const onConfirmationCodeSubmit: React.SubmitEventHandler<HTMLFormElement> = (ev) => {
+    ev.preventDefault();
+
+    const formData = new FormData(ev.target);
+
+    const code = formData.get("code")?.toString();
+
+    confirmEmailHandler(userId, code)
+      .then(navigateToMain)
       .catch((e) => console.log(e));
   };
 
@@ -38,7 +52,7 @@ function SignUpPage() {
         <div className={styles["signup-card"]}>
           <h1>{signedUp ? "Enter the confirmation code" : "Sign Up"}</h1>
           {signedUp ? (
-            <ConfirmationCodeForm onSubmit={onSignUpSubmit} />
+            <ConfirmationCodeForm onSubmit={onConfirmationCodeSubmit} />
           ) : (
             <SignUpForm onSubmit={onSignUpSubmit} />
           )}
@@ -61,6 +75,7 @@ function SignUpForm({ onSubmit }: SignUpFormProps) {
         name="username"
         placeholder="Username"
         className={styles.form__field}
+        autoFocus
       />
       <input
         required
@@ -89,13 +104,14 @@ type ConfirmationCodeFormProps = {
 
 function ConfirmationCodeForm({ onSubmit }: ConfirmationCodeFormProps) {
   return (
-    <form className={styles.form} onSubmit={onSubmit}>
+    <form className={styles.form} onSubmit={onSubmit} autoFocus>
       <input
         required
         type="text"
         name="code"
         placeholder="Confirmation code"
         className={styles.form__field}
+        autoFocus
       />
       <button type="submit" className={styles.form__field}>
         Confirm
