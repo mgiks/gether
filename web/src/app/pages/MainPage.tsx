@@ -34,6 +34,7 @@ function MainPage() {
         </section>
       </header>
       <main className={styles.main}>
+        <h1 className={styles.title}>Watch YouTube together</h1>
         <button className={styles.button} onClick={createRoomHandler}>
           Create room
         </button>

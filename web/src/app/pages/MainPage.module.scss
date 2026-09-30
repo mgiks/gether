@@ -1,4 +1,9 @@
+@import "./../../styles/colors.scss";
+
 .page {
+  font-family: "Sniglet", system-ui;
+  font-weight: 400;
+  background-color: $gray-color;
   border: 1px solid black;
   min-width: 100dvw;
   min-height: 100dvh;
@@ -28,11 +33,35 @@
 .main {
   grid-area: main;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
 }
 
+.title {
+  color: $platinum-color;
+}
+
 .button {
+  color: $dark-platinum-color;
+  box-shadow: 4px 4px $black-color;
+  text-shadow: 1px 1px $black-color;
+  background-color: $coral-color;
   height: 32px;
   padding: 4px 10px;
+  border: none;
+  border-radius: 10px;
+  transition: background-color 0.3s;
+  font-family: "Sniglet", system-ui;
+
+  &:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 3px 3px $black-color;
+    background-color: $dark-coral-color;
+  }
+
+  &:active {
+    transform: translate(2.5px, 2.5px);
+    box-shadow: 1.5px 1.5px $black-color;
+  }
 }
