@@ -34,26 +34,18 @@ function MainPage() {
         </section>
       </header>
       <main className={styles.main}>
-        <div className={styles.main__left}>
-          <div className={styles["hero-text"]}>
-            <h1 className={styles.title}>
-              Watch YouTube together, <br />
-              wherever you are
-            </h1>
-
-            <p className={styles.description}>
-              Watch videos in sync with friends, chat as you watch, and enjoy YouTube together —
-              even when you’re apart.
-            </p>
-          </div>
-          <div className={styles["cta-section"]}>
-            <button className={styles.button} onClick={createRoomHandler}>
-              Create room
-            </button>
-            <p className={styles["cta-section__info"]}>(no account required)</p>
-          </div>
-        </div>
-        <div className={styles.main__right}></div>
+        <h1 className={styles.title}>
+          Watch YouTube together, <br />
+          wherever you are
+        </h1>
+        <p className={styles.description}>
+          Watch videos in sync with friends, chat as you watch, and enjoy YouTube together — even
+          when you’re apart.
+        </p>
+        <button className={styles.button + " " + styles["button--cta"]} onClick={createRoomHandler}>
+          Create your room
+        </button>
+        <p className={styles["cta-section__info"]}>(no account required)</p>
       </main>
     </div>
   );

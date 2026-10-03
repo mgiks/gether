@@ -1,4 +1,5 @@
 @import "./../../styles/colors.scss";
+@import "./../../styles/typeface.scss";
 
 .page {
   font-family: "Sniglet", system-ui;
@@ -33,7 +34,9 @@
 .main {
   grid-area: main;
   display: flex;
+  flex-direction: column;
   justify-content: center;
+  gap: 0.7rem;
   align-items: center;
 
   &__left {
@@ -52,18 +55,25 @@
 .hero-text {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  align-items: center;
   gap: 0.5rem;
 }
 
 .title {
   color: $platinum-color;
+  text-align: center;
+  font-size: $text-xxl;
+  line-height: $lh-tight;
 }
 
 .description {
+  font-size: $text-md;
   color: $light-gray-color;
   width: min(100%, 460px);
-  text-align: left;
-  text-wrap: pretty;
+  text-align: center;
+  text-wrap: balance;
+  line-height: $lh-normal;
 }
 
 .cta-section {
@@ -75,6 +85,8 @@
 
   &__info {
     color: $light-gray-color;
+    font-size: $text-xs;
+    font-style: italic;
   }
 }
 
@@ -86,17 +98,25 @@
   padding: 4px 10px;
   border: none;
   border-radius: 10px;
-  transition: background-color 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
   font-family: "Sniglet", system-ui;
 
   &:hover {
     transform: translate(1px, 1px);
     box-shadow: 3px 3px $pitch-black-color;
     background-color: $dark-coral-color;
+    color: white;
   }
 
   &:active {
     transform: translate(2.5px, 2.5px);
     box-shadow: 1.5px 1.5px $pitch-black-color;
+  }
+
+  &--cta {
+    font-size: $text-md;
+    margin-top: 0.5rem;
   }
 }
