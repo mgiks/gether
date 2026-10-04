@@ -45,7 +45,7 @@ function MainPage() {
         <button className={styles.button + " " + styles["button--cta"]} onClick={createRoomHandler}>
           Create your room
         </button>
-        <p className={styles["cta-section__info"]}>(no account required)</p>
+        <p className={styles["cta-info"]}>(no account required)</p>
       </main>
     </div>
   );
