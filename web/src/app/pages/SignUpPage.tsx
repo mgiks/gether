@@ -39,10 +39,10 @@ function SignUpPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <button className={styles.button} onClick={navigateToMain}>
-          Home
-        </button>
         <section className={styles.header__section}>
+          <button className={styles.button} onClick={navigateToMain}>
+            Home
+          </button>
           <button className={styles.button} onClick={navigateToLogIn}>
             Log In
           </button>
@@ -50,7 +50,7 @@ function SignUpPage() {
       </header>
       <main className={styles.main}>
         <div className={styles["signup-card"]}>
-          <h1>{signedUp ? "Enter the confirmation code" : "Sign Up"}</h1>
+          <h1 className={styles.title}>{signedUp ? "Enter the confirmation code" : "Sign Up"}</h1>
           {signedUp ? (
             <ConfirmationCodeForm onSubmit={onConfirmationCodeSubmit} />
           ) : (
@@ -91,8 +91,8 @@ function SignUpForm({ onSubmit }: SignUpFormProps) {
         placeholder="Password"
         className={styles.form__field}
       />
-      <button type="submit" className={styles.form__field}>
-        Sign Up
+      <button type="submit" className={styles.form__field + " " + styles["form__field--submit"]}>
+        Create account
       </button>
     </form>
   );
