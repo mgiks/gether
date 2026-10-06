@@ -20,10 +20,10 @@ function LogInPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <button className={styles.button} onClick={navigateToMain}>
-          Home
-        </button>
         <section className={styles.header__section}>
+          <button className={styles.button} onClick={navigateToMain}>
+            Home
+          </button>
           <button className={styles.button} onClick={navigateToSignUp}>
             Sign Up
           </button>
@@ -31,16 +31,22 @@ function LogInPage() {
       </header>
       <main className={styles.main}>
         <div className={styles["signup-card"]}>
-          <h1>Log In</h1>
+          <h1 className={styles.title}>Log In</h1>
           <form className={styles.form} onSubmit={onSubmit}>
-            <input type="email" name="email" placeholder="Email" className={styles.form__field} />
+            <input
+              type="email"
+              name="email"
+              placeholder="Email"
+              autoFocus
+              className={styles.form__field}
+            />
             <input
               type="password"
               name="password"
               placeholder="Password"
               className={styles.form__field}
             />
-            <input type="submit" value={"Log In"} className={styles.form__field} />
+            <input type="submit" value={"Log In"} className={styles.button} />
           </form>
         </div>
       </main>
