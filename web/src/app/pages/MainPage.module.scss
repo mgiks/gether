@@ -44,6 +44,7 @@
   text-align: center;
   font-size: $text-xxl;
   line-height: $lh-tight;
+  text-shadow: 4px 4px $pitch-black-color;
 }
 
 .description {
@@ -53,6 +54,7 @@
   text-align: center;
   text-wrap: balance;
   line-height: $lh-normal;
+  text-shadow: 2px 2px $pitch-black-color;
 }
 
 .cta-info {
@@ -84,6 +86,7 @@
   &:active {
     transform: translate(2.5px, 2.5px);
     box-shadow: 1.5px 1.5px $pitch-black-color;
+    color: $gray-color;
   }
 
   &--cta {

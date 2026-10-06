@@ -91,7 +91,7 @@ function SignUpForm({ onSubmit }: SignUpFormProps) {
         placeholder="Password"
         className={styles.form__field}
       />
-      <button type="submit" className={styles.form__field + " " + styles["form__field--submit"]}>
+      <button type="submit" className={styles.button}>
         Create account
       </button>
     </form>
@@ -113,7 +113,7 @@ function ConfirmationCodeForm({ onSubmit }: ConfirmationCodeFormProps) {
         className={styles.form__field}
         autoFocus
       />
-      <button type="submit" className={styles.form__field}>
+      <button type="submit" className={styles.button}>
         Confirm
       </button>
     </form>
