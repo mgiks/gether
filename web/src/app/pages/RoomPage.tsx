@@ -1,5 +1,4 @@
 import { useParams } from "react-router";
-import UserList from "../../features/room/components/UserList";
 import JoinRoomModal from "../../features/room/components/JoinRoomModal";
 import styles from "./RoomPage.module.scss";
 import { useEffect, useRef, useState } from "react";
@@ -13,6 +12,7 @@ import { usePlayer } from "../../features/room/hooks/usePlayer";
 import { usePlayerSync } from "../../features/room/hooks/usePlayerSync";
 import YtSearchResultsToggleButton from "../../features/yt/components/YtSearchResultsToggleButton";
 import type { VideoElement } from "../../features/room/types/videoElement";
+import UserListButton from "../../features/room/components/UserListButton";
 
 function RoomPage() {
   const [roomComponentsShown, setRoomComponentsShown] = useState(false);
@@ -50,10 +50,10 @@ function RoomPage() {
           <div className={styles.player}>
             <Player ref={playerRef} />
           </div>
-          <UserList />
           <JoinRoomModal roomId={roomId} onJoin={() => setRoomComponentsShown(true)} />
         </main>
         <section className={styles["chat-section"]}>
+          <UserListButton />
           <Chat roomId={roomId} shown={roomComponentsShown} />
         </section>
       </div>

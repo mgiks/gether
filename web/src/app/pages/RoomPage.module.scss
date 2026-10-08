@@ -1,9 +1,12 @@
+@import "./../../styles/colors.scss";
+@import "./../../styles/typeface.scss";
+
 .page {
+  font-family: "Sniglet", system-ui;
   min-width: 100dvw;
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: 2.8fr 1fr;
-  grid-template-rows: 1fr;
+  grid-template-columns: 3fr 1fr;
 }
 
 .main {
@@ -12,7 +15,6 @@
   display: grid;
   grid-template-columns: 5fr;
   gap: 1rem;
-  grid-template-rows: 0.25fr 5fr 1fr;
   position: relative;
 }
 
