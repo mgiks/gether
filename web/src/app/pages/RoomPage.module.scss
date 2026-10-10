@@ -5,25 +5,34 @@
   font-family: "Sniglet", system-ui;
   min-width: 100dvw;
   min-height: 100dvh;
-  display: grid;
-  grid-template-columns: 3fr 1fr;
+  display: flex;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background-color: $black-color;
 }
 
 .main {
   width: 100%;
-  padding: 1rem 1.5rem;
-  display: grid;
-  grid-template-columns: 5fr;
-  gap: 1rem;
+  display: flex;
+  flex: 3.5;
+  flex-direction: column;
+  gap: 2rem;
   position: relative;
 }
 
-.player {
+.player-section {
   width: 100%;
   height: 100%;
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex: 1;
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.player-wrapper {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
 .search-section {
@@ -35,6 +44,9 @@
   display: flex;
 }
 
-.chat-section {
-  border: 1px solid black;
+.social-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }

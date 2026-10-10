@@ -7,13 +7,15 @@
   height: 2rem;
   border-radius: 20px;
   padding: 0.25rem 0.5rem;
-  border: 1px solid black;
+  border: 1px solid white;
   position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
 
   &__input {
+    background: none;
+    color: white;
     flex: 1;
     border: none;
     outline: none;
@@ -24,15 +26,17 @@
   }
 }
 
+.search-icon {
+  color: white;
+}
+
 .clear-button {
   border-radius: 50%;
   height: 1.5rem;
   width: 1.5rem;
   background: none;
   border: none;
-  // display: flex;
-  // justify-content: center;
-  // align-items: center;
+  color: white;
 
   &:hover {
     background-color: red;
@@ -51,6 +55,8 @@
 }
 
 .search-suggestion {
+  cursor: pointer;
+
   &--selected {
     background-color: gray;
   }

@@ -1,10 +1,9 @@
 .chat {
   display: flex;
   flex-direction: column;
-  height: 100%;
 
   &__messages {
-    height: 100%;
+    color: white;
   }
 
   &__input {
@@ -12,5 +11,9 @@
     display: flex;
     outline: none;
     width: 100%;
+    background: none;
+    border-radius: 15px;
+    padding: 0.5rem;
+    color: white;
   }
 }

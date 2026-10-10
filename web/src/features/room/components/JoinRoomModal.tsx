@@ -55,6 +55,7 @@ function JoinRoomModal({ roomId, onJoin }: JoinRoomModalProps) {
   return (
     authTokenRequested && (
       <dialog
+        autoFocus
         ref={ref}
         closedby="any"
         className={styles.modal}

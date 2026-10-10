@@ -47,12 +47,14 @@ function RoomPage() {
               setResultsOpened={setResultsOpened}
             />
           </section>
-          <div className={styles.player}>
-            <Player ref={playerRef} />
+          <div className={styles["player-section"]}>
+            <div className={styles["player-wrapper"]}>
+              <Player ref={playerRef} />
+            </div>
           </div>
           <JoinRoomModal roomId={roomId} onJoin={() => setRoomComponentsShown(true)} />
         </main>
-        <section className={styles["chat-section"]}>
+        <section className={styles["social-section"]}>
           <UserListButton />
           <Chat roomId={roomId} shown={roomComponentsShown} />
         </section>

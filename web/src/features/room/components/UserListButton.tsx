@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useUserId } from "../../auth/stores/authStore";
 import { useUsers } from "../stores/userStore";
+import styles from "./UserListButton.module.scss";
 import type { User } from "../types/user";
 
 function UserListButton() {
@@ -8,17 +9,18 @@ function UserListButton() {
   const users = useUsers();
 
   return (
-    <>
+    <div className={styles.component}>
       <button
+        className={styles.button}
         onClick={() => {
           modalRef.current?.showModal();
         }}
       >
         <i className="fas fa-user"></i>
-      </button>{" "}
-      {users.length}
+      </button>
+      <p>{users.length}</p>
       <UserList ref={modalRef} users={users} />
-    </>
+    </div>
   );
 }
 

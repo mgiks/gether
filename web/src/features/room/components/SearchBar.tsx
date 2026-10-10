@@ -107,7 +107,7 @@ function SearchBar({ setSearchQuery, setResultsOpened }: SearchBarProps) {
             </button>
           )}
         </div>
-        <div>
+        <div className={styles["search-icon"]}>
           <i className="fas fa-magnifying-glass"></i>
         </div>
       </div>
@@ -118,7 +118,8 @@ function SearchBar({ setSearchQuery, setResultsOpened }: SearchBarProps) {
               key={suggestion}
               className={
                 styles["search-suggestion"] +
-                (i == selectedSuggestionIndex ? " " + styles["search-suggestion--selected"] : "")
+                " " +
+                (i == selectedSuggestionIndex ? +styles["search-suggestion--selected"] : "")
               }
               onMouseEnter={() => {
                 setSelectedSuggestionIndex(i);
