@@ -67,13 +67,13 @@ function YtSearchResults({ searchQuery, resultsOpened, setResultsOpened }: YtSea
             <ol className={styles.results}>
               {results.map((res) => (
                 <li key={res.videoId + res.pageToken}>
-                  <article className={styles.result}>
-                    <div
-                      className={styles["result__image-wrapper"]}
-                      onClick={() => {
-                        onClick(res.videoId);
-                      }}
-                    >
+                  <article
+                    onClick={() => {
+                      onClick(res.videoId);
+                    }}
+                    className={styles.result}
+                  >
+                    <div className={styles["result__image-wrapper"]}>
                       <img
                         width={160}
                         height={90}
@@ -83,14 +83,7 @@ function YtSearchResults({ searchQuery, resultsOpened, setResultsOpened }: YtSea
                       <div className={styles.result__duration}>{res.length}</div>
                     </div>
                     <div className={styles["result__text-wrapper"]}>
-                      <p
-                        className={styles["result__title"]}
-                        onClick={() => {
-                          onClick(res.videoId);
-                        }}
-                      >
-                        {res.title}
-                      </p>
+                      <p className={styles["result__title"]}>{res.title}</p>
                       <p className={styles["result__views-and-published"]}>
                         {res.viewCount} {"•"} {res.published}
                       </p>
