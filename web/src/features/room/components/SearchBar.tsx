@@ -42,6 +42,7 @@ function SearchBar({ setSearchQuery, setResultsOpened }: SearchBarProps) {
   const onKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (ev) => {
     const isNext = ev.key === "ArrowDown" || (ev.altKey && ev.key === "j");
     const isPrev = ev.key === "ArrowUp" || (ev.altKey && ev.key === "k");
+    const isSearch = ev.key === "Enter";
 
     if (isNext || isPrev) {
       ev.preventDefault();
@@ -53,8 +54,6 @@ function SearchBar({ setSearchQuery, setResultsOpened }: SearchBarProps) {
       });
       return;
     }
-
-    const isSearch = ev.key === "Enter";
 
     if (isSearch) {
       search();
@@ -108,7 +107,9 @@ function SearchBar({ setSearchQuery, setResultsOpened }: SearchBarProps) {
           )}
         </div>
         <div className={styles["search-icon"]}>
-          <i className="fas fa-magnifying-glass"></i>
+          <button className={styles["search-button"]} onClick={search}>
+            <i className="fas fa-magnifying-glass"></i>
+          </button>
         </div>
       </div>
       {isInputFocused && suggestions.length > 0 && (

@@ -18,6 +18,10 @@
   flex-direction: column;
   gap: 2rem;
   position: relative;
+  border-right: 1px solid colors.$platinum-color;
+  border-bottom: 1px solid colors.$platinum-color;
+  border-bottom-right-radius: 15px;
+  padding-right: 1rem;
 }
 
 .player-section {

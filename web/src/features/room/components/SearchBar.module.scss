@@ -1,24 +1,32 @@
+@use "./../../../styles/colors.scss";
+
 .search-bar-wrapper {
   position: relative;
   flex: 1;
 }
 
 .search-bar {
+  box-shadow: 4px 4px colors.$pitch-black-color;
   height: 2rem;
   border-radius: 20px;
   padding: 0.25rem 0.5rem;
-  border: 1px solid white;
+  border: 2px solid colors.$platinum-color;
   position: relative;
   display: flex;
+  gap: 0.2rem;
   justify-content: space-between;
   align-items: center;
 
   &__input {
     background: none;
-    color: white;
+    color: colors.$platinum-color;
     flex: 1;
     border: none;
     outline: none;
+
+    &::placeholder {
+      color: colors.$platinum-color;
+    }
   }
 
   &__controls {
@@ -27,16 +35,30 @@
 }
 
 .search-icon {
-  color: white;
+  color: colors.$platinum-color;
+}
+
+.search-button {
+  color: colors.$platinum-color;
+  background: none;
+  border: none;
+  border-radius: 15px;
+  height: 100%;
+  padding: 0.25rem;
+
+  &:hover {
+    background-color: colors.$platinum-color;
+    color: colors.$pitch-black-color;
+  }
 }
 
 .clear-button {
   border-radius: 50%;
-  height: 1.5rem;
-  width: 1.5rem;
+  height: 1.25rem;
+  width: 1.25rem;
   background: none;
   border: none;
-  color: white;
+  color: colors.$platinum-color;
 
   &:hover {
     background-color: red;
@@ -49,7 +71,7 @@
   list-style: none;
   position: absolute;
   z-index: 2;
-  color: white;
+  color: colors.$platinum-color;
   background-color: black;
   border-radius: 10px;
 }

@@ -1,11 +1,28 @@
 @use "./../../../styles/colors.scss";
 
 .button {
-  background: none;
-  border: 1px solid white;
+  color: colors.$pitch-black-color;
+  box-shadow: 4px 4px colors.$pitch-black-color;
+  background-color: colors.$platinum-color;
+  height: 32px;
+  padding: 4px 10px;
+  border: none;
   border-radius: 10px;
-  height: 2rem;
-  width: 2rem;
-  color: white;
-  background: colors.$violet-color;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+  font-family: "Sniglet", system-ui;
+
+  &:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 3px 3px colors.$pitch-black-color;
+    background-color: colors.$dark-platinum-color;
+    color: colors.$gray-color;
+  }
+
+  &:active {
+    transform: translate(2.5px, 2.5px);
+    box-shadow: 1.5px 1.5px colors.$pitch-black-color;
+    color: colors.$gray-color;
+  }
 }
