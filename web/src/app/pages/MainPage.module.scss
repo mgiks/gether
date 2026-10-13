@@ -1,9 +1,9 @@
-@import "./../../styles/colors.scss";
-@import "./../../styles/typeface.scss";
+@use "./../../styles/colors.scss";
+@use "./../../styles/typeface.scss";
 
 .page {
   font-family: "Sniglet", system-ui;
-  background-color: $black-color;
+  background-color: colors.$black-color;
   border: 1px solid black;
   min-width: 100dvw;
   min-height: 100dvh;
@@ -41,33 +41,33 @@
 }
 
 .title {
-  color: $platinum-color;
+  color: colors.$platinum-color;
   text-align: center;
-  font-size: $text-xxl;
-  line-height: $lh-tight;
-  text-shadow: 4px 4px $pitch-black-color;
+  font-size: typeface.$text-xxl;
+  line-height: typeface.$lh-tight;
+  text-shadow: 4px 4px colors.$pitch-black-color;
 }
 
 .description {
-  font-size: $text-md;
-  color: $light-gray-color;
+  font-size: typeface.$text-md;
+  color: colors.$light-gray-color;
   width: min(100%, 460px);
   text-align: center;
   text-wrap: balance;
-  line-height: $lh-normal;
-  text-shadow: 2px 2px $pitch-black-color;
+  line-height: typeface.$lh-normal;
+  text-shadow: 2px 2px colors.$pitch-black-color;
 }
 
 .cta-info {
-  color: $light-gray-color;
-  font-size: $text-xs;
+  color: colors.$light-gray-color;
+  font-size: typeface.$text-xs;
   font-style: italic;
 }
 
 .button {
-  color: $pitch-black-color;
-  box-shadow: 4px 4px $pitch-black-color;
-  background-color: $coral-color;
+  color: colors.$pitch-black-color;
+  box-shadow: 4px 4px colors.$pitch-black-color;
+  background-color: colors.$coral-color;
   height: 32px;
   padding: 4px 10px;
   border: none;
@@ -79,19 +79,19 @@
 
   &:hover {
     transform: translate(1px, 1px);
-    box-shadow: 3px 3px $pitch-black-color;
-    background-color: $dark-coral-color;
+    box-shadow: 3px 3px colors.$pitch-black-color;
+    background-color: colors.$dark-coral-color;
     color: white;
   }
 
   &:active {
     transform: translate(2.5px, 2.5px);
-    box-shadow: 1.5px 1.5px $pitch-black-color;
-    color: $gray-color;
+    box-shadow: 1.5px 1.5px colors.$pitch-black-color;
+    color: colors.$gray-color;
   }
 
   &--cta {
-    font-size: $text-md;
+    font-size: typeface.$text-md;
     margin-top: 0.5rem;
   }
 }

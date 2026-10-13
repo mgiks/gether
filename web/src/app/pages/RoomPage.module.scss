@@ -1,5 +1,5 @@
-@import "./../../styles/colors.scss";
-@import "./../../styles/typeface.scss";
+@use "./../../styles/colors.scss";
+@use "./../../styles/typeface.scss";
 
 .page {
   font-family: "Sniglet", system-ui;
@@ -8,7 +8,7 @@
   display: flex;
   gap: 1rem;
   padding: 1rem 1.5rem;
-  background-color: $black-color;
+  background-color: colors.$black-color;
 }
 
 .main {

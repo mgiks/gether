@@ -1,4 +1,4 @@
-@import "./../../../styles/colors.scss";
+@use "./../../../styles/colors.scss";
 
 .button {
   background: none;
@@ -7,5 +7,5 @@
   height: 2rem;
   width: 2rem;
   color: white;
-  background: $violet-color;
+  background: colors.$violet-color;
 }
