@@ -1,9 +1,11 @@
+@use "./../../../styles/colors.scss";
+
 .chat {
   display: flex;
   flex-direction: column;
 
   &__messages {
-    color: white;
+    color: colors.$platinum-color;
   }
 
   &__input {
@@ -13,7 +15,13 @@
     width: 100%;
     background: none;
     border-radius: 15px;
+    box-shadow: 4px 4px colors.$pitch-black-color;
     padding: 0.5rem;
-    color: white;
+    color: colors.$platinum-color;
+    border: 1px solid colors.$platinum-color;
+
+    &::placeholder {
+      color: colors.$platinum-color;
+    }
   }
 }
