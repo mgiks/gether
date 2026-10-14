@@ -19,6 +19,32 @@
   box-shadow: 1px 1px colors.$dark-platinum-color;
 }
 
+.load-spinner-wrapper {
+  height: 3rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.load-spinner {
+  border-radius: 50%;
+  border: 0.2rem solid rgba(colors.$platinum-color, 0.9);
+  border-top: 0.2rem solid colors.$coral-color;
+  background: none;
+  width: 2rem;
+  height: 2rem;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 .close-button-section {
   display: flex;
   justify-content: flex-end;

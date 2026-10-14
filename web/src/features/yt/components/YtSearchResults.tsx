@@ -12,6 +12,7 @@ export type YtSearchResultsProps = {
 
 function YtSearchResults({ searchQuery, resultsOpened, setResultsOpened }: YtSearchResultsProps) {
   const [results, setResults] = useState<VideoWithPageToken[]>([]);
+  const [showLoadSpinner, setShowLoadSpinner] = useState(true);
 
   const reachedBottomLockedRef = useRef(false);
   const nextResultFuncRef = useRef<() => Promise<VideoWithPageToken[]>>(async () => []);
@@ -24,6 +25,7 @@ function YtSearchResults({ searchQuery, resultsOpened, setResultsOpened }: YtSea
     }
 
     setResults([]);
+    setShowLoadSpinner(true);
 
     const { nextResults } = getResultsForQuery(searchQuery);
     nextResultFuncRef.current = nextResults;
@@ -40,7 +42,12 @@ function YtSearchResults({ searchQuery, resultsOpened, setResultsOpened }: YtSea
 
       nextResultFuncRef
         .current()
-        .then((newRes) => setResults((oldRes) => oldRes.concat(newRes)))
+        .then((newRes) => {
+          if (newRes.length === 0) {
+            setShowLoadSpinner(false);
+          }
+          setResults((oldRes) => oldRes.concat(newRes));
+        })
         .then(() => (reachedBottomLockedRef.current = false));
     }
   };
@@ -92,6 +99,11 @@ function YtSearchResults({ searchQuery, resultsOpened, setResultsOpened }: YtSea
                 </li>
               ))}
             </ol>
+            {showLoadSpinner && (
+              <div className={styles["load-spinner-wrapper"]}>
+                <div className={styles["load-spinner"]} />
+              </div>
+            )}
           </div>
         </div>
       </>
