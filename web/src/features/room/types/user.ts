@@ -5,4 +5,9 @@ export type User = {
   connected: boolean;
 };
 
-export type UserRole = "owner" | "viewer";
+export const UserRole = Object.freeze({
+  Owner: "owner",
+  Viewer: "viewer",
+});
+
+export type UserRole = (typeof UserRole)[keyof typeof UserRole];

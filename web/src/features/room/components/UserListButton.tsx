@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useUserId } from "../../auth/stores/authStore";
 import { useUsers } from "../stores/userStore";
 import styles from "./UserListButton.module.scss";
-import type { User } from "../types/user";
+import { UserRole, type User } from "../types/user";
 
 function UserListButton() {
   const modalRef = useRef<HTMLDialogElement>(null);
@@ -33,10 +33,24 @@ function UserList({ ref, users }: UserListProps) {
   const userId = useUserId();
 
   return (
-    <dialog ref={ref} closedby="any">
-      <ul>
+    <dialog ref={ref} closedby="any" className={styles.modal}>
+      <h1 className={styles.list__title}>Users</h1>
+      <ul className={styles.list}>
         {sortUsers(userId, users).map((user) => {
-          return user.connected && <li key={user.id}>{user.name}</li>;
+          return (
+            user.connected && (
+              <li key={user.id} className={styles.list__item}>
+                <p>{user.name}</p>
+                <i
+                  className={
+                    user.role === UserRole.Owner
+                      ? styles["crown-icon"] + " " + "fas fa-web-awesome"
+                      : styles["user-icon"] + " " + "fa-solid fa-user"
+                  }
+                />
+              </li>
+            )
+          );
         })}
       </ul>
     </dialog>
