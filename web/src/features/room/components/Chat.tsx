@@ -33,12 +33,21 @@ function Chat({ roomId, shown }: ChatProps) {
     shown && (
       <div className={styles.chat}>
         <div className={styles.chat__messages}>
-          {chatMessages.map((msg) => (
-            <div>
-              <div>{users.find((user) => user.id === msg.user_id)?.name}</div>
-              <div>{msg.content}</div>
-            </div>
-          ))}
+          {chatMessages.map((msg) => {
+            const date = new Date(msg.sent_at);
+
+            return (
+              <div className={styles["chat-message"]}>
+                <div className={styles["chat-message__user-name"]}>
+                  {users.find((user) => user.id === msg.user_id)?.name}
+                </div>
+                <div>{msg.content}</div>
+                <time className={styles["chat-message__date"]}>
+                  {date.getHours()}:{date.getMinutes()}
+                </time>
+              </div>
+            );
+          })}
         </div>
         <form onSubmit={onSubmit}>
           <input
