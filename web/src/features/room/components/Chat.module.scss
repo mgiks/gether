@@ -13,12 +13,13 @@
     display: flex;
     outline: none;
     width: 100%;
-    background: none;
-    border-radius: 15px;
+    background: rgba($color: colors.$gray-color, $alpha: 0.4);
+    border-radius: 10px;
     box-shadow: 4px 4px colors.$pitch-black-color;
-    padding: 0.5rem;
+    padding: 4px 10px;
     color: colors.$platinum-color;
-    border: 1px solid colors.$platinum-color;
+    border: 1px solid colors.$light-gray-color;
+    font-family: "Sniglet", system-ui;
 
     &::placeholder {
       color: colors.$platinum-color;

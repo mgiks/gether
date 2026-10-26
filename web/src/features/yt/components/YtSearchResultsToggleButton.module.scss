@@ -3,7 +3,7 @@
 .button {
   color: colors.$pitch-black-color;
   box-shadow: 4px 4px colors.$pitch-black-color;
-  background-color: colors.$platinum-color;
+  background-color: rgba($color: colors.$platinum-color, $alpha: 0.85);
   height: 32px;
   padding: 0.4rem 0.5rem;
   border: none;
@@ -11,7 +11,6 @@
   transition:
     background-color 0.3s,
     color 0.3s;
-  font-family: "Sniglet", system-ui;
 
   &:hover {
     transform: translate(1px, 1px);

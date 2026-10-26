@@ -6,7 +6,7 @@
   padding: 0.6rem;
   border-radius: 15px;
   background-color: colors.$black-color;
-  border: 1px solid colors.$dark-platinum-color;
+  border: 2px solid colors.$gray-color;
   color: colors.$platinum-color;
 
   &::backdrop {
@@ -58,4 +58,5 @@
   border-radius: 5px;
   padding: 4px 5px;
   outline: none;
+  font-family: "Sniglet", system-ui;
 }

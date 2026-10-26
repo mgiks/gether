@@ -8,14 +8,15 @@
 .search-bar {
   box-shadow: 4px 4px colors.$pitch-black-color;
   height: 2rem;
-  border-radius: 20px;
+  border-radius: 10px;
   padding: 0.25rem 0.5rem;
-  border: 1px solid colors.$platinum-color;
+  border: 1px solid colors.$light-gray-color;
   position: relative;
   display: flex;
   gap: 0.2rem;
   justify-content: space-between;
   align-items: center;
+  background: rgba(colors.$gray-color, 0.4);
 
   &__input {
     background: none;
@@ -23,6 +24,7 @@
     flex: 1;
     border: none;
     outline: none;
+    font-family: "Sniglet", system-ui;
 
     &::placeholder {
       color: colors.$platinum-color;
@@ -39,7 +41,7 @@
 }
 
 .search-button {
-  color: colors.$platinum-color;
+  color: colors.$dark-platinum-color;
   background: none;
   border: none;
   border-radius: 15px;

@@ -3,7 +3,7 @@
 
 .component {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.4rem;
   justify-content: flex-end;
   align-items: center;
   color: white;
@@ -49,7 +49,7 @@
 .button {
   color: colors.$pitch-black-color;
   box-shadow: 4px 4px colors.$pitch-black-color;
-  background-color: colors.$platinum-color;
+  background-color: rgba($color: colors.$platinum-color, $alpha: 0.85);
   padding: 0.3rem;
   border: none;
   border-radius: 10px;
