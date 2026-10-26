@@ -67,12 +67,15 @@ function JoinRoomModal({ roomId, onJoin }: JoinRoomModalProps) {
         </div>
         <form ref={formRef} className={styles.modal__body} method="dialog" onSubmit={onSubmit}>
           <input
+            className={styles.input}
             type="text"
             name="userName"
             placeholder="Username"
             defaultValue={defaultUserName}
           />
-          <button type="submit">Join</button>
+          <button className={styles.button} type="submit">
+            Join
+          </button>
         </form>
       </dialog>
     )
