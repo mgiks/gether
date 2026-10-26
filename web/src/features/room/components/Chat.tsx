@@ -3,6 +3,7 @@ import { useCreateChatMessage } from "../hooks/useCreateChatMessage";
 import styles from "./Chat.module.scss";
 import { useChat } from "../stores/chatStore";
 import { useUsers } from "../stores/userStore";
+import { useUserId } from "../../auth/stores/authStore";
 
 type ChatProps = {
   roomId: string;
@@ -15,6 +16,7 @@ function Chat({ roomId, shown }: ChatProps) {
   const { createChatMessageHandler } = useCreateChatMessage();
   const chatMessages = useChat();
   const users = useUsers();
+  const userId = useUserId();
 
   const onSubmit: React.SubmitEventHandler<HTMLFormElement> = (ev) => {
     ev.preventDefault();
@@ -35,16 +37,36 @@ function Chat({ roomId, shown }: ChatProps) {
         <div className={styles.chat__messages}>
           {chatMessages.map((msg) => {
             const date = new Date(msg.sent_at);
+            const hours = date.getHours().toString();
+            const minutes = date.getMinutes().toString();
+
+            const wrapperClassName =
+              styles["chat-message-wrapper"] +
+              " " +
+              (userId === msg.user_id
+                ? styles["chat-message-wrapper--mine"]
+                : styles["chat-message-wrapper--others"]);
+
+            const messageClassName =
+              styles["chat-message"] +
+              " " +
+              (userId === msg.user_id
+                ? styles["chat-message--mine"]
+                : styles["chat-message--others"]);
 
             return (
-              <div className={styles["chat-message"]}>
-                <div className={styles["chat-message__user-name"]}>
-                  {users.find((user) => user.id === msg.user_id)?.name}
+              <div className={wrapperClassName}>
+                <div className={messageClassName}>
+                  {msg.user_id !== userId && (
+                    <div className={styles["chat-message__user-name"]}>
+                      {users.find((user) => user.id === msg.user_id)?.name}
+                    </div>
+                  )}
+                  <div>{msg.content}</div>
+                  <time className={styles["chat-message__date"]}>
+                    {hours.padStart(2, "0")}:{minutes.padStart(2, "0")}
+                  </time>
                 </div>
-                <div>{msg.content}</div>
-                <time className={styles["chat-message__date"]}>
-                  {date.getHours()}:{date.getMinutes()}
-                </time>
               </div>
             );
           })}
