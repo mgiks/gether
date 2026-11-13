@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/mgiks/gether/shared/conncloser"
+	"github.com/mgiks/gether/shared/conn-closer"
 	"github.com/mgiks/gether/shared/env"
 	pb "github.com/mgiks/gether/shared/proto/room"
 	"google.golang.org/grpc"

@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
+	"time"
 
 	"github.com/mgiks/gether/shared/contracts"
 	"github.com/mgiks/gether/shared/env"
@@ -14,7 +16,7 @@ import (
 type rabbitMq struct {
 	conn   *amqp.Connection
 	ch     *amqp.Channel
-	logger DebugLogger
+	logger Logger
 }
 
 func (q rabbitMq) CloseConn() error {
@@ -70,16 +72,43 @@ func (q rabbitMq) ConsumeMessages(ctx context.Context, queue string) (chan Messa
 	return msgChan, nil
 }
 
-type DebugLogger interface {
-	Debugw(msg string, keysAndValues ...any)
+type Logger interface {
+	Debugw(msg string, keysAndVals ...any)
+	Infow(msg string, keysAndVals ...any)
 }
 
-func NewRabbitMq(logger DebugLogger) (rabbitMq, error) {
+func NewRabbitMq(l Logger, retries int) (rabbitMq, error) {
 	url := env.GetString("RABBITMQ_URL", "amqp://guest:guest@rabbitmq:5672/")
 
 	conn, err := amqp.Dial(url)
 	if err != nil {
-		return rabbitMq{}, err
+		if retries < 1 {
+			return rabbitMq{}, err
+		}
+
+		var (
+			pow  float64 = 0
+			base float64 = 2
+		)
+
+		for range retries {
+			delay := time.Second * time.Duration(math.Pow(base, pow))
+
+			l.Infow("retrying to connect...", "delay", fmt.Sprintf("%ds", int(delay.Seconds())))
+			time.Sleep(delay)
+
+			conn, err = amqp.Dial(url)
+			if err != nil {
+				pow += 1
+				continue
+			}
+
+			break
+		}
+
+		if err != nil {
+			return rabbitMq{}, err
+		}
 	}
 
 	ch, err := conn.Channel()
@@ -90,7 +119,7 @@ func NewRabbitMq(logger DebugLogger) (rabbitMq, error) {
 	rmq := rabbitMq{
 		conn:   conn,
 		ch:     ch,
-		logger: logger,
+		logger: l,
 	}
 
 	if err := rmq.declareExchangesAndQueues(); err != nil {

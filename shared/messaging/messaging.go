@@ -3,7 +3,7 @@ package messaging
 import (
 	"context"
 
-	"github.com/mgiks/gether/shared/conncloser"
+	"github.com/mgiks/gether/shared/conn-closer"
 )
 
 type MessageBroker interface {
