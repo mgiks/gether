@@ -39,12 +39,14 @@ function LogInPage() {
               placeholder="Email"
               autoFocus
               className={styles.form__field}
+              required
             />
             <input
               type="password"
               name="password"
               placeholder="Password"
               className={styles.form__field}
+              required
             />
             <input type="submit" value={"Log In"} className={styles.button} />
           </form>
