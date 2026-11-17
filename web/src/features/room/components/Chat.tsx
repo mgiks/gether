@@ -12,6 +12,7 @@ type ChatProps = {
 
 function Chat({ roomId, shown }: ChatProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
 
   const { createChatMessageHandler } = useCreateChatMessage();
   const chatMessages = useChat();
@@ -24,7 +25,9 @@ function Chat({ roomId, shown }: ChatProps) {
     const formData = new FormData(ev.target);
     const message = formData.get("message")?.toString();
 
-    createChatMessageHandler(roomId, message);
+    createChatMessageHandler(roomId, message).then(() => {
+      messagesRef.current?.scrollTo({ behavior: "smooth", top: messagesRef.current.scrollHeight });
+    });
 
     if (inputRef.current) {
       inputRef.current.value = "";
@@ -34,7 +37,7 @@ function Chat({ roomId, shown }: ChatProps) {
   return (
     shown && (
       <div className={styles.chat}>
-        <div className={styles.chat__messages}>
+        <div ref={messagesRef} className={styles.chat__messages}>
           {chatMessages.map((msg) => {
             const date = new Date(msg.sent_at);
             const hours = date.getHours().toString();
