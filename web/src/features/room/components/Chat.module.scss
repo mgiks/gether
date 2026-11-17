@@ -71,11 +71,13 @@
   }
 
   &__user-name {
+    overflow-wrap: break-word;
     font-size: 0.9rem;
     color: colors.$light-gray-color;
   }
 
   &__date {
+    overflow-wrap: break-word;
     display: flex;
     justify-content: flex-end;
     font-size: 0.75rem;
