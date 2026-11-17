@@ -18,7 +18,7 @@
   display: flex;
   flex: 3.5 0 0%;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1rem;
   position: relative;
   border-bottom-right-radius: 15px;
   padding-right: 1rem;
@@ -34,8 +34,9 @@
 }
 
 .player-wrapper {
-  width: 100%;
-  height: auto;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
   aspect-ratio: 16 / 9;
 }
 
