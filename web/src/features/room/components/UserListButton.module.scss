@@ -1,12 +1,13 @@
 @use "./../../../styles/colors.scss";
 @use "./../../../styles/typeface.scss";
 
-.component {
+.button-wrapper {
   display: flex;
   gap: 0.4rem;
   justify-content: flex-end;
   align-items: center;
   color: white;
+  width: fit-content;
 }
 
 .crown-icon {
@@ -52,6 +53,8 @@
   background-color: rgba($color: colors.$platinum-color, $alpha: 0.85);
   padding: 0.3rem;
   border: none;
+  width: 32px;
+  height: 32px;
   border-radius: 10px;
   transition:
     background-color 0.3s,

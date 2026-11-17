@@ -55,8 +55,12 @@ function RoomPage() {
           <JoinRoomModal roomId={roomId} onJoin={() => setRoomComponentsShown(true)} />
         </main>
         <section className={styles["social-section"]}>
-          <UserListButton />
-          <Chat roomId={roomId} shown={roomComponentsShown} />
+          <div className={styles["social-section__user-list-button"]}>
+            <UserListButton />
+          </div>
+          <div className={styles["social-section__chat"]}>
+            <Chat roomId={roomId} shown={roomComponentsShown} />
+          </div>
         </section>
       </div>
     )

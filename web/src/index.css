@@ -1,5 +1,10 @@
 @import url("https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap");
 
+html {
+  scrollbar-color: #888 transparent;
+  scrollbar-width: none;
+}
+
 * {
   margin: 0;
   padding: 0;

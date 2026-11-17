@@ -9,7 +9,7 @@ function UserListButton() {
   const users = useUsers();
 
   return (
-    <div className={styles.component}>
+    <div className={styles["button-wrapper"]}>
       <button
         className={styles.button}
         onClick={() => {
