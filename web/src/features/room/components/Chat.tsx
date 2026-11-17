@@ -62,7 +62,7 @@ function Chat({ roomId, shown }: ChatProps) {
                       {users.find((user) => user.id === msg.user_id)?.name}
                     </div>
                   )}
-                  <div>{msg.content}</div>
+                  <p className={styles["chat-message__msg"]}>{msg.content}</p>
                   <time className={styles["chat-message__date"]}>
                     {hours.padStart(2, "0")}:{minutes.padStart(2, "0")}
                   </time>

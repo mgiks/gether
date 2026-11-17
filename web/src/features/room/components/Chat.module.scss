@@ -53,6 +53,7 @@
 .chat-message {
   border: 1px solid colors.$light-gray-color;
   width: fit-content;
+  max-width: 100%;
   padding: 0.5rem;
 
   &--mine {
@@ -63,6 +64,10 @@
   &--others {
     border-radius: 10px;
     border-top-left-radius: 0;
+  }
+
+  &__msg {
+    overflow-wrap: break-word;
   }
 
   &__user-name {
