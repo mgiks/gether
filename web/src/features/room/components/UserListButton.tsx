@@ -18,7 +18,7 @@ function UserListButton() {
       >
         <i className="fas fa-user"></i>
       </button>
-      <p>{users.length}</p>
+      <p>{users.filter((u) => u.connected).length}</p>
       <UserList ref={modalRef} users={users} />
     </div>
   );
@@ -40,7 +40,6 @@ function UserList({ ref, users }: UserListProps) {
           return (
             user.connected && (
               <li key={user.id} className={styles.list__item}>
-                <p>{user.name}</p>
                 <i
                   className={
                     user.role === UserRole.Owner
@@ -48,6 +47,7 @@ function UserList({ ref, users }: UserListProps) {
                       : styles["user-icon"] + " " + "fa-solid fa-user"
                   }
                 />
+                <p>{user.name}</p>
               </li>
             )
           );
