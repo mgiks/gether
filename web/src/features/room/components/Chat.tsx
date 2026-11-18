@@ -1,9 +1,10 @@
-import { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useCreateChatMessage } from "../hooks/useCreateChatMessage";
 import styles from "./Chat.module.scss";
 import { useChat } from "../stores/chatStore";
 import { useUsers } from "../stores/userStore";
 import { useUserId } from "../../auth/stores/authStore";
+import { useInView } from "react-intersection-observer";
 
 type ChatProps = {
   roomId: string;
@@ -13,6 +14,10 @@ type ChatProps = {
 function Chat({ roomId, shown }: ChatProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
+  const prevScrollTop = useRef(0);
+
+  const { ref: bottomIndicatorRef, inView } = useInView({ threshold: 1 });
+  const [reachedBottom, setReachedBottom] = useState(false);
 
   const { createChatMessageHandler } = useCreateChatMessage();
   const chatMessages = useChat();
@@ -25,19 +30,39 @@ function Chat({ roomId, shown }: ChatProps) {
     const formData = new FormData(ev.target);
     const message = formData.get("message")?.toString();
 
-    createChatMessageHandler(roomId, message).then(() => {
-      messagesRef.current?.scrollTo({ behavior: "smooth", top: messagesRef.current.scrollHeight });
-    });
+    createChatMessageHandler(roomId, message).then(scrollToChatBottom);
 
     if (inputRef.current) {
       inputRef.current.value = "";
     }
   };
 
+  const onScroll: React.UIEventHandler<HTMLDivElement> = (ev) => {
+    const currentScrollTop = ev.currentTarget.scrollTop;
+    if (currentScrollTop < prevScrollTop.current) {
+      setReachedBottom(false);
+    }
+    prevScrollTop.current = currentScrollTop;
+  };
+
+  useEffect(scrollToChatBottom, []);
+
+  useEffect(() => {
+    if (inView) setReachedBottom(true);
+  }, [inView]);
+
+  useEffect(() => {
+    if (reachedBottom) scrollToChatBottom();
+  }, [chatMessages]);
+
+  function scrollToChatBottom() {
+    messagesRef.current?.scrollTo({ behavior: "smooth", top: messagesRef.current.scrollHeight });
+  }
+
   return (
     shown && (
       <div className={styles.chat}>
-        <div ref={messagesRef} className={styles.chat__messages}>
+        <div ref={messagesRef} className={styles.chat__messages} onScroll={onScroll}>
           {chatMessages.map((msg) => {
             const date = new Date(msg.sent_at);
             const hours = date.getHours().toString();
@@ -73,6 +98,7 @@ function Chat({ roomId, shown }: ChatProps) {
               </div>
             );
           })}
+          <div ref={bottomIndicatorRef} className={styles["bottom-indicator"]}></div>
         </div>
         <form onSubmit={onSubmit}>
           <input
