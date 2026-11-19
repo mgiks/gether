@@ -15,7 +15,7 @@ import type { VideoElement } from "../../features/room/types/videoElement";
 import UserListButton from "../../features/room/components/UserListButton";
 
 function RoomPage() {
-  const [roomComponentsShown, setRoomComponentsShown] = useState(false);
+  const [userJoined, setUserJoined] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [resultsOpened, setResultsOpened] = useState(true);
 
@@ -48,18 +48,22 @@ function RoomPage() {
             />
           </section>
           <div className={styles["player-section"]}>
-            <div className={styles["player-wrapper"]}>
-              <Player ref={playerRef} />
-            </div>
+            {userJoined && (
+              <div className={styles["player-wrapper"]}>
+                <Player ref={playerRef} />
+              </div>
+            )}
           </div>
-          <JoinRoomModal roomId={roomId} onJoin={() => setRoomComponentsShown(true)} />
+          <JoinRoomModal roomId={roomId} onJoin={() => setUserJoined(true)} />
         </main>
         <section className={styles["social-section"]}>
-          <div className={styles["social-section__user-list-button"]}>
-            <UserListButton />
-          </div>
-          <div className={styles["social-section__chat"]}>
-            <Chat roomId={roomId} shown={roomComponentsShown} />
+          {userJoined && (
+            <div className={styles["social-section__users"]}>
+              <UserListButton />
+            </div>
+          )}
+          <div className={styles["social-section__chat"]} hidden={!userJoined}>
+            <Chat roomId={roomId} />
           </div>
         </section>
       </div>
