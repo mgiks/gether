@@ -72,6 +72,7 @@ function JoinRoomModal({ roomId, onJoin }: JoinRoomModalProps) {
             name="userName"
             placeholder="Username"
             defaultValue={defaultUserName}
+            maxLength={30}
           />
           <button className={styles.button} type="submit">
             Join
