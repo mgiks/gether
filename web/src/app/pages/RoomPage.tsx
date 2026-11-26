@@ -15,6 +15,8 @@ import type { VideoElement } from "../../features/room/types/videoElement";
 import UserListButton from "../../features/room/components/UserListButton";
 import { useUsers } from "../../features/room/stores/userStore";
 import { useUserId } from "../../features/auth/stores/authStore";
+import { getUserRoleIconElem } from "../../features/room/utils/getUserRoleIconElem";
+import { UserRole } from "../../features/room/types/user";
 
 function RoomPage() {
   const [userJoined, setUserJoined] = useState(false);
@@ -65,7 +67,10 @@ function RoomPage() {
         <section className={styles["social-section"]}>
           {userJoined && (
             <div className={styles["social-section__users"]}>
-              <p className={styles["social-section__username"]}>{user?.name || ""}</p>
+              <p className={styles["social-section__username"]}>
+                {getUserRoleIconElem(user?.role) || ""}
+                {user?.name || ""}
+              </p>
               <UserListButton />
             </div>
           )}

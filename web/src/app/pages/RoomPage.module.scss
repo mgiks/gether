@@ -67,6 +67,9 @@
   }
 
   &__username {
+    display: flex;
+    gap: 0.2rem;
+    align-items: center;
     color: colors.$platinum-color;
   }
 

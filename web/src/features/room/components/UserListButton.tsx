@@ -2,7 +2,8 @@ import { useRef } from "react";
 import { useUserId } from "../../auth/stores/authStore";
 import { useUsers } from "../stores/userStore";
 import styles from "./UserListButton.module.scss";
-import { UserRole, type User } from "../types/user";
+import { type User } from "../types/user";
+import { getUserRoleIconElem } from "../utils/getUserRoleIconElem";
 
 function UserListButton() {
   const modalRef = useRef<HTMLDialogElement>(null);
@@ -40,13 +41,7 @@ function UserList({ ref, users }: UserListProps) {
           return (
             user.connected && (
               <li key={user.id} className={styles.list__item}>
-                <i
-                  className={
-                    user.role === UserRole.Owner
-                      ? styles["crown-icon"] + " " + "fas fa-web-awesome"
-                      : styles["user-icon"] + " " + "fa-solid fa-user"
-                  }
-                />
+                {getUserRoleIconElem(user.role)}
                 <p>{user.name}</p>
               </li>
             )

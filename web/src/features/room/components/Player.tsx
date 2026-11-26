@@ -27,7 +27,10 @@ function Player({ ref }: PlayerProps) {
   });
 
   useEffect(() => {
-    pRef.current && (pRef.current.playState = PlayState.UNSTARTED);
+    if (!pRef.current) {
+      return;
+    }
+    pRef.current.playState = PlayState.UNSTARTED;
   }, [videoId]);
 
   return (
