@@ -26,7 +26,7 @@ export function usePlayerActions() {
 
   const { sendWsMsg } = useWs();
 
-  const setVideo = async (videoId: string) => {
+  const setVideo = (videoId: string) => {
     if (user?.role !== "owner") {
       return;
     }
@@ -40,7 +40,7 @@ export function usePlayerActions() {
     setPlayStateUnstarted();
   };
 
-  const play = async (secondsElapsed: number) => {
+  const play = (secondsElapsed: number) => {
     if (secondsElapsed < 0) {
       return;
     }
@@ -53,7 +53,7 @@ export function usePlayerActions() {
     });
   };
 
-  const seek = async (secondToSeekTo: number) => {
+  const seek = (secondToSeekTo: number) => {
     if (secondToSeekTo < 0) {
       return;
     }
@@ -66,7 +66,7 @@ export function usePlayerActions() {
     });
   };
 
-  const pause = async (secondsElapsed: number) => {
+  const pause = (secondsElapsed: number) => {
     if (secondsElapsed < 0) {
       return;
     }
@@ -79,7 +79,7 @@ export function usePlayerActions() {
     });
   };
 
-  const end = async (secondsElapsed: number) => {
+  const end = (secondsElapsed: number) => {
     if (secondsElapsed < 0) {
       return;
     }
@@ -92,7 +92,7 @@ export function usePlayerActions() {
     });
   };
 
-  const wait = async () => {
+  const wait = () => {
     if (user?.role === "owner") {
       setPlayStateBuffering();
     }
