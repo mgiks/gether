@@ -241,8 +241,8 @@ func (r *liveRoom) SetVideoSecondsElapsed(val float64, msgType contracts.Contrac
 }
 
 func (r *liveRoom) VideoSecondsElapsed() float64 {
-	r.videoState.mu.Lock()
-	defer r.videoState.mu.Unlock()
+	r.videoState.mu.RLock()
+	defer r.videoState.mu.RUnlock()
 
 	s := r.videoState.videoSecondsElapsed
 	if r.videoState.videoStartedPlayingAt != nil {
@@ -261,8 +261,8 @@ func (r *liveRoom) SetVideoId(val string, msgType contracts.Contract) {
 }
 
 func (r *liveRoom) VideoId() string {
-	r.videoState.mu.Lock()
-	defer r.videoState.mu.Unlock()
+	r.videoState.mu.RLock()
+	defer r.videoState.mu.RUnlock()
 
 	return r.videoState.videoId
 }
