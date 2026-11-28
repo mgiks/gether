@@ -1,5 +1,11 @@
 import type { RoomIncoming, RoomOutgoing } from "./contracts";
 
+export type WsConn = {
+  intentionalDisconnect: boolean;
+  conn: WebSocket | null;
+  connect: () => void;
+};
+
 export type WsMsgOutgoing = {
   [K in keyof RoomOutgoing]: {
     type: K;

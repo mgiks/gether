@@ -2,7 +2,6 @@ import { useParams } from "react-router";
 import JoinRoomModal from "../../features/room/components/JoinRoomModal";
 import styles from "./RoomPage.module.scss";
 import { useEffect, useRef, useState } from "react";
-import { useWs } from "../../features/room/hooks/useWs";
 import Chat from "../../features/room/components/Chat";
 import { clearRoomState } from "../../features/room/utils/clearRoomStates";
 import SearchBar from "../../features/room/components/SearchBar";
@@ -16,7 +15,6 @@ import UserListButton from "../../features/room/components/UserListButton";
 import { useUsers } from "../../features/room/stores/userStore";
 import { useUserId } from "../../features/auth/stores/authStore";
 import { getUserRoleIconElem } from "../../features/room/utils/getUserRoleIconElem";
-import { UserRole } from "../../features/room/types/user";
 
 function RoomPage() {
   const [userJoined, setUserJoined] = useState(false);
@@ -27,7 +25,6 @@ function RoomPage() {
 
   const { roomId } = useParams();
   const { player } = usePlayer(playerRef);
-  const { closeWsConn } = useWs();
 
   const users = useUsers();
   const userId = useUserId();
@@ -37,7 +34,6 @@ function RoomPage() {
 
   useEffect(() => {
     clearRoomState();
-    closeWsConn();
   }, []);
 
   return (

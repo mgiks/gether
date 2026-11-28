@@ -1,18 +1,19 @@
 import React, { createContext, useRef } from "react";
+import type { WsConn } from "../types/ws";
 
 export const WsConnContext = createContext<{
-  getWsConn: () => WebSocket | undefined;
-  setWsConn: (conn: WebSocket) => void;
+  getWsConn: () => WsConn | null;
+  setWsConn: (wsConn: WsConn) => void;
 }>({
-  getWsConn: () => undefined,
+  getWsConn: () => null,
   setWsConn: () => {},
 });
 
 function WsConnProvider({ children }: React.PropsWithChildren) {
-  const wsConnRef = useRef<WebSocket | undefined>(undefined);
+  const wsConnRef = useRef<WsConn | null>(null);
 
-  const setWsConn = (conn: WebSocket) => {
-    wsConnRef.current = conn;
+  const setWsConn = (wsConn: WsConn) => {
+    wsConnRef.current = wsConn;
   };
 
   const getWsConn = () => {

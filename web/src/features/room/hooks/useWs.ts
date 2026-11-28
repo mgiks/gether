@@ -1,21 +1,21 @@
 import { useContext } from "react";
 import { WsConnContext } from "../context/WsConnContext";
-import type { WsMsgOutgoing } from "../types/ws";
+import type { WsConn, WsMsgOutgoing } from "../types/ws";
 
 export function useWs() {
   const { getWsConn, setWsConn: setWsConnTo } = useContext(WsConnContext);
 
   const sendWsMsg = (msg: WsMsgOutgoing) => {
-    getWsConn()?.send(JSON.stringify(msg));
+    getWsConn()?.conn?.send(JSON.stringify(msg));
   };
 
   const closeWsConn = (code?: number, reason?: string) => {
-    getWsConn()?.close(code, reason);
+    getWsConn()?.conn?.close(code, reason);
   };
 
-  const setWsConn = (conn: WebSocket) => {
+  const setWsConn = (wsConn: WsConn) => {
     closeWsConn();
-    setWsConnTo(conn);
+    setWsConnTo(wsConn);
   };
 
   return { sendWsMsg, closeWsConn, setWsConn };
